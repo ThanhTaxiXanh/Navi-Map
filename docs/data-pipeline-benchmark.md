@@ -15,7 +15,7 @@
 - Output: `benchmark-data/bac-giang-bac-ninh.mbtiles`; artifact chỉ giữ 3 ngày.
 
 ## Kết quả benchmark thực tế — 2026-11-30
-Workflow hoàn tất thành công trên GitHub Actions; dữ liệu lấy từ artifact `navi-map-planetiler-benchmark` do chủ dự án cung cấp.
+Workflow run #1 đã hoàn tất `success` trên GitHub Actions (run ID `46387662243`, commit `de08ca75ac2b1405f8820c48236427fb6dfc9808`); dữ liệu lấy từ artifact `navi-map-planetiler-benchmark` do chủ dự án cung cấp. [Mở run benchmark](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46387662243).
 
 | Chỉ số | Kết quả |
 |---|---:|
