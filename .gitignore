@@ -1,0 +1,27 @@
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+
+# Signing material and secrets
+*.jks
+*.keystore
+keystore/
+*.pem
+*.p12
+.env
+.env.*
+
+# Map and generated datasets
+*.mbtiles
+*.pmtiles
+places.db
+*.part
+*.sqlite-wal
+*.sqlite-shm
+
+# Web build output
+web3d/node_modules/
+web3d/dist/
