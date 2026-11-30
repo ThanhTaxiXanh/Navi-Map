@@ -1,6 +1,6 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY  
+Trạng thái: ĐÃ BÀN GIAO  
 Phiên số: 3 · AI/mode: GPT-6 · Ngày: 2026-11-30  
 Commit trước phiên: `c49524f64ddede909f4b462b5aaa705a890c4f79`  
 Commit cập nhật README: `448def6fe02494b52627573b50d5137641e2fa21`  
