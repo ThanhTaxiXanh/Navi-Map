@@ -2,7 +2,7 @@
 
 ## Trạng thái hiện tại
 - Ngày khởi tạo: 2026-11-30.
-- Giai đoạn: GĐ1 — Dữ liệu (đã chuẩn bị workflow benchmark; chờ chạy thủ công trên Actions).
+- Giai đoạn: GĐ1 — Dữ liệu (benchmark vùng Bắc Giang–Bắc Ninh đã chạy thành công; chuẩn bị kiểm thử MBTiles trên app và thiết kế benchmark mở rộng).
 - Trạng thái repo lúc khởi tạo: public; nhánh mặc định `main`; trước phiên khởi tạo chỉ có 1 commit `Initial commit`; README ban đầu chỉ có tiêu đề `# vn-map`.
 - Ba tài liệu nền tảng đã được tạo và xác minh đọc lại từ nhánh main theo sự đồng ý của chủ dự án. Đã bổ sung hướng dẫn cho AI agents, README và thư mục khung GĐ0.
 - Đã tạo mã Android khởi tạo, workflow CI và tích hợp style online. CI run #4 build APK debug thành công. Chủ dự án xác nhận đã tải APK, cài đặt thành công trên Android thật và bản đồ hiển thị. GĐ0 đã qua cổng kiểm tra; chưa có dữ liệu offline.
@@ -14,7 +14,7 @@
 - [x] Chọn Geofabrik snapshot cố định `vietnam-261127.osm.pbf`, có MD5 sidecar; dùng Osmium cắt vùng Bắc Giang–Bắc Ninh trước khi Planetiler xử lý để giảm RAM/disk.
 - [x] Tạo script `data-pipeline/scripts/benchmark-planetiler.sh`, workflow manual-only `.github/workflows/build-data-benchmark.yml` và tài liệu `docs/data-pipeline-benchmark.md`.
 - [x] Cập nhật README hướng dẫn chạy benchmark từ điện thoại; workflow chỉ `contents: read`, artifact retention 3 ngày, không publish.
-- [ ] Chạy workflow benchmark trên GitHub Actions và phân tích artifact (chưa có kết quả).
+- [x] Chủ dự án chạy workflow thành công và gửi artifact ZIP; đã phân tích toàn bộ log, MBTiles và giải mã vector tile.
 - [x] Kiểm tra quyền truy cập repo và quyền push.
 - [x] Kiểm tra nhánh, commit, root tree và GitHub Actions.
 - [x] Đọc Master Prompt gốc được cung cấp trong hội thoại.
@@ -39,11 +39,11 @@
 - [x] Xác nhận cài đặt, mở ứng dụng và bản đồ online hiển thị trên Android thật (chủ dự án xác nhận ngày 2026-11-30).
 
 ### GĐ1 — Dữ liệu
-- [x] Rà soát ban đầu nguồn OSM/Geofabrik, Planetiler, điều khoản và giới hạn runner; tạo cấu hình benchmark nhỏ. Khả năng build dữ liệu vẫn CHƯA XÁC MINH cho tới khi chạy.
+- [x] Rà soát nguồn OSM/Geofabrik, Planetiler, điều khoản và giới hạn runner; benchmark khu vực đã chạy thành công. Chỉ chứng minh pipeline vùng nhỏ, không chứng minh build toàn quốc.
 - [x] Chọn vùng benchmark bounding box `105.9,21.0,106.5,21.6` (W,S,E,N), cắt từ Geofabrik Vietnam snapshot bằng Osmium `complete_ways`; script sẽ kiểm tra MD5 và ghi SHA-256.
-- [ ] Chạy workflow benchmark Geofabrik + Planetiler; ghi số liệu thực tế.
-- [ ] Đo tài nguyên và quyết định cách chia vùng/zoom.
-- [ ] Tạo MBTiles; kiểm tra metadata, độ phủ, đảo/biển.
+- [x] Chạy workflow benchmark Geofabrik + Planetiler; exit code 0, tạo MBTiles 716.800 bytes, 33 tiles, zoom 0–11; SQLite integrity ok.
+- [x] Ghi số đo benchmark: Planetiler khoảng 66–69 giây; Docker memory sample cao nhất 1,798 GiB/12 GiB; runner RAM 15 GiB, root disk 145 GiB. Chưa dùng số này suy rộng toàn quốc.
+- [x] Tạo MBTiles thử nghiệm; kiểm tra metadata, bounds, attribution, tile count, SQLite integrity và nội dung vector tile. Chưa kiểm tra Hoàng Sa/Trường Sa/độ phủ toàn quốc.
 - [ ] Tạo places.db và chuẩn hóa tìm kiếm tiếng Việt.
 - [ ] Xác minh license/attribution DEM trước khi tạo terrain.mbtiles.
 - [ ] Tạo manifest versioned, SHA-256 và quy trình release/rollback.
@@ -87,7 +87,7 @@
 | 2026-11-30 | Osmium tool | Ubuntu 24.04 package `osmium-tool 1.16.0-1build1`. Nguồn: https://packages.ubuntu.com/noble/osmium-tool |
 | 2026-11-30 | Geofabrik dated snapshot | `vietnam-261127.osm.pbf` xuất hiện trong index Vietnam; sidecar `.md5` tồn tại. Script kiểm tra MD5 và ghi SHA-256 thực tế khi chạy. Nguồn: https://download.geofabrik.de/asia/vietnam/index.html |
 | 2026-11-30 | Planetiler disk guidance | README Planetiler khuyến nghị khoảng 1GB + 5–10 lần kích thước PBF; do đó pipeline cắt PBF vùng nhỏ trước khi tạo MBTiles. Nguồn: https://github.com/onthegomap/planetiler/blob/main/README.md |
-| 2026-11-30 | Benchmark workflow | Đã commit workflow manual-only và script. Chưa chạy; chưa có kết quả benchmark. |
+| 2026-11-30 | Benchmark workflow | Chủ dự án chạy workflow xanh; artifact được phân tích. Planetiler exit 0, MBTiles 716.800 bytes, 33 tiles z0–11, 4.416 feature giải mã từ tile, SQLite integrity ok. `name:vi` xuất hiện 699 lần; glyph UI chưa thử. |
 | 2026-11-30 | GĐ0 nghiệm thu | Chủ dự án xác nhận APK cài thành công trên Android thật và bản đồ hiển thị; GĐ0 đạt. |
 | 2026-11-30 | Geofabrik Vietnam | vietnam-latest.osm.pbf khoảng 319 MB; public extract bỏ user name/ID/changeset metadata. https://download.geofabrik.de/asia/vietnam/index.html |
 | 2026-11-30 | Geofabrik license | Dữ liệu OSM-derived theo ODbL 1.0; cần ghi nguồn và giữ license cho derived database. https://www.geofabrik.de/en/data/download.html |
@@ -105,23 +105,35 @@
 | 2026-11-30 | Android WebView | addJavascriptInterface có thể lộ cho mọi frame; cần kiểm tra origin/bridge và chỉ nạp nội dung tin cậy. |
 | 2026-11-30 | OSM attribution | Cần attribution hiển thị rõ và tuân thủ ODbL/attribution guidelines. |
 
+## Số liệu benchmark GĐ1 (artifact do chủ dự án gửi, 2026-11-30)
+- Source PBF: 334.653.206 bytes; SHA-256 `7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38`.
+- Extract vùng: 16.026.600 bytes; Osmium 7,21 giây, max RSS 3.331.276 KiB; SHA-256 `463f6165c6ad4eae3ced4b6a6b5fd6f91f711cb497423121ed15d5f11aab8397`.
+- Planetiler: exit 0; 1:06.32 theo `/usr/bin/time`, 69 giây theo script. Docker stats sample peak 1,798 GiB/12 GiB (chu kỳ 2 giây).
+- Runner báo RAM 15 GiB; `/dev/root` 145 GiB, 85 GiB available trước, 84 GiB sau. Peak disk sample 66.630.762.496 bytes so với baseline ban đầu khoảng 60 GiB; đây là toàn filesystem, không phải disk usage riêng tiến trình.
+- MBTiles 716.800 bytes; SHA-256 `dc1ab483ac97765dd013c90fc5a33cd8930262a0f68bb62577f3d5bbf589126d`; 33 tiles (z0–8 mỗi zoom 1, z9=4, z10=4, z11=16); SQLite integrity ok; metadata name/format/zoom/bounds/attribution đủ.
+- Planetiler log feature counter 45.646; giải mã protobuf tile có 4.416 features. Layers gồm place, water, transportation, transportation_name, landcover, landuse, waterway, boundary, aeroway, aerodrome_label, mountain_peak. Thuộc tính `name:vi` xuất hiện 699 lần; xác minh mẫu Kinh Bắc, Quế Võ, Yên Phong, Thuận Thành. Đây không phải kiểm tra glyph trên app.
+- Planetiler log data errors: render_snap_fix_input=288; osm_multipolygon_missing_way=282; một số lỗi multipolygon khác. Job vẫn thành công, cần theo dõi ở vùng lớn hơn.
+
 ## Số liệu đã đo
 - Repo ban đầu: size metadata 0 KB; root chỉ README.md (8 bytes).
 - Commits ban đầu: 1.
 - Actions runs ban đầu: 0.
 - Android CI run #4: `success`; job `Build debug APK` và cả 8 bước đều thành công. Artifact `navi-map-debug-apk`, ID `15351266222`, dung lượng ZIP 30,562,716 bytes, SHA-256 `122dd9d8b539238346baeb6121aa4d056f0e68701f7d35d83128f83f4518d3e0`, hết hạn 2026-12-14 05:52 UTC. Run #1 failure; #2 và #3 cancelled.
 - Xác nhận thiết bị thật (chủ dự án): APK cài đặt thành công, ứng dụng mở được và bản đồ hiển thị; chưa có ảnh/log hoặc kiểm tra airplane mode.
-- Chưa có benchmark Planetiler, kích thước MBTiles, thời gian build, RAM/disk. Geofabrik Vietnam PBF hiện khoảng 319 MB; không suy ra kích thước MBTiles hoặc peak disk từ kích thước PBF.
-- Workflow `.github/workflows/build-data-benchmark.yml` chạy thủ công trên `ubuntu-24.04`, timeout 60 phút, quyền `contents: read`; artifact giữ 3 ngày. Script dùng Osmium 1.16.0-1build1 và Docker image Planetiler OpenMapTiles v3.16 pin SHA-256. Chưa chạy nên chưa thể xác nhận workflow thực thi thành công.
+- Benchmark vùng nhỏ thành công nhưng không thể suy rộng tuyến tính thành MBTiles/RAM/disk/thời gian toàn quốc. Cần benchmark các vùng lớn hơn và zoom cao hơn trước quyết định kiến trúc.
+- Workflow `.github/workflows/build-data-benchmark.yml` chạy thủ công trên `ubuntu-24.04`, timeout 60 phút, quyền `contents: read`; artifact giữ 3 ngày. Script dùng Osmium 1.16.0-1build1 và Docker image Planetiler OpenMapTiles v3.16 pin SHA-256. Chủ dự án đã chạy thành công; kết quả chi tiết ở `docs/data-pipeline-benchmark.md`.
 
 ## Vấn đề mở / rủi ro
-- Cần benchmark dữ liệu nhỏ trước khi quyết định phạm vi offline toàn quốc. Public runner có 16 GB RAM nhưng chỉ 14 GB SSD; phải đo peak disk.
+- Cần benchmark vùng lớn hơn trước khi quyết định phạm vi offline toàn quốc. Run thực tế vừa qua báo 15 GiB RAM và 145 GiB root filesystem; khác thông số runner chung 16GB RAM/14GB SSD trong tài liệu đã tham khảo. Phải lấy số đo thực tế từng runner/run.
 - Planetiler OpenMapTiles v3.16: README tại tag yêu cầu Java 21+ nếu build source; image Docker cố định đã xác định digest. Nhánh main hiện có snapshot mới dùng Java 25; không dùng snapshot cho benchmark. Attribution OpenMapTiles.org và OpenStreetMap contributors; code BSD, cartographic decisions CC-BY.
 - Cần xác minh style/TileJSON OpenFreeMap, attribution và điều khoản trước tích hợp.
 - Cần kiểm tra runner và cách tạo Release asset an toàn; tránh quyền workflow dư thừa.
 - Cần chọn nguồn DEM có license phân phối rõ ràng.
 - Cần kiểm tra Geofabrik có đủ dữ liệu Hoàng Sa/Trường Sa; không tự suy đoán.
 - Chủ dự án đã cài APK và xác nhận bản đồ hiển thị trên Android thật. Chưa kiểm tra offline/airplane mode.
+
+## Kết quả và commit sau khi nhận artifact
+- `3b0272f7c70bfdd6c4acfe1388592b8971b5649b`: cập nhật docs benchmark với số liệu thật, tile counts, hash và giới hạn.
 
 ## Commit phiên 6
 - `86c5662b7cbaa83779e997db33a1614c9c54efb4`: Handover bắt đầu phiên 6.
