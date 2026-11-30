@@ -2,10 +2,10 @@
 
 ## Trạng thái hiện tại
 - Ngày khởi tạo: 2026-11-30.
-- Giai đoạn: GĐ0 — Nền móng.
+- Giai đoạn: GĐ1 — Dữ liệu.
 - Trạng thái repo lúc khởi tạo: public; nhánh mặc định `main`; trước phiên khởi tạo chỉ có 1 commit `Initial commit`; README ban đầu chỉ có tiêu đề `# vn-map`.
 - Ba tài liệu nền tảng đã được tạo và xác minh đọc lại từ nhánh main theo sự đồng ý của chủ dự án. Đã bổ sung hướng dẫn cho AI agents, README và thư mục khung GĐ0.
-- Đã tạo mã Android khởi tạo, workflow CI và tích hợp style online. CI run #4 đã build APK debug thành công; artifact `navi-map-debug-apk` đã được tạo. Chưa kiểm thử cài đặt/chạy trên điện thoại và chưa có dữ liệu offline.
+- Đã tạo mã Android khởi tạo, workflow CI và tích hợp style online. CI run #4 build APK debug thành công. Chủ dự án xác nhận đã tải APK, cài đặt thành công trên Android thật và bản đồ hiển thị. GĐ0 đã qua cổng kiểm tra; chưa có dữ liệu offline.
 - Run #1 thất bại do SDK platform 37; cấu hình đã chuyển sang SDK 36 và Compose BOM 2026.06.01. Run #4 trên commit `3e3ed009141e3bca86f7bfcbe62858218d956955` hoàn tất success.
 
 ## Việc hôm nay
@@ -17,7 +17,7 @@
 - [x] Tạo cấu trúc Android/Gradle tối thiểu.
 - [x] Tạo CI build APK debug cơ bản; run #4 thành công.
 - [x] Tạo artifact APK debug từ Actions.
-- [ ] Chủ dự án cài APK và xác nhận bản đồ hiển thị trên Android thật.
+- [x] Chủ dự án cài APK và xác nhận bản đồ hiển thị trên Android thật.
 
 ## Kế hoạch và task
 ### GĐ0 — Nền móng
@@ -30,9 +30,11 @@
 - [x] Tích hợp MapLibre Native với style online đã xác minh.
 - [x] Tạo workflow build APK debug với action pin SHA và upload artifact; build thực tế đang chờ xác minh.
 - [x] Build APK debug thành công trên Actions và upload artifact.
-- [ ] Xác nhận cài/mở và tải bản đồ online trên Android thật.
+- [x] Xác nhận cài đặt, mở ứng dụng và bản đồ online hiển thị trên Android thật (chủ dự án xác nhận ngày 2026-11-30).
 
 ### GĐ1 — Dữ liệu
+- [ ] Rà soát nguồn OSM/Geofabrik, Planetiler, điều khoản và khả năng dựng dữ liệu trên GitHub Actions.
+- [ ] Chọn vùng benchmark nhỏ có ranh giới rõ, tải extract và ghi checksum.
 - [ ] Benchmark Geofabrik + Planetiler trên phạm vi nhỏ trước.
 - [ ] Đo tài nguyên và quyết định cách chia vùng/zoom.
 - [ ] Tạo MBTiles; kiểm tra metadata, độ phủ, đảo/biển.
@@ -92,15 +94,16 @@
 - Commits ban đầu: 1.
 - Actions runs ban đầu: 0.
 - Android CI run #4: `success`; job `Build debug APK` và cả 8 bước đều thành công. Artifact `navi-map-debug-apk`, ID `15351266222`, dung lượng ZIP 30,562,716 bytes, SHA-256 `122dd9d8b539238346baeb6121aa4d056f0e68701f7d35d83128f83f4518d3e0`, hết hạn 2026-12-14 05:52 UTC. Run #1 failure; #2 và #3 cancelled.
-- Chưa có benchmark Planetiler, kích thước MBTiles, thời gian build, RAM/disk hay số liệu thiết bị.
+- Xác nhận thiết bị thật (chủ dự án): APK cài đặt thành công, ứng dụng mở được và bản đồ hiển thị; chưa có ảnh/log hoặc kiểm tra airplane mode.
+- Chưa có benchmark Planetiler, kích thước MBTiles, thời gian build, RAM/disk.
 
 ## Vấn đề mở / rủi ro
-- Cần chủ dự án tải artifact, cài APK và kiểm tra bản đồ online trên Android thật; CI chỉ xác minh build.
+- Cần benchmark dữ liệu nhỏ trước khi quyết định phạm vi offline toàn quốc.
 - Cần xác minh style/TileJSON OpenFreeMap, attribution và điều khoản trước tích hợp.
 - Cần kiểm tra runner và cách tạo Release asset an toàn; tránh quyền workflow dư thừa.
 - Cần chọn nguồn DEM có license phân phối rõ ràng.
 - Cần kiểm tra Geofabrik có đủ dữ liệu Hoàng Sa/Trường Sa; không tự suy đoán.
-- Chủ dự án chưa cài APK; hiện đã có artifact debug nhưng chưa xác minh runtime.
+- Chủ dự án đã cài APK và xác nhận bản đồ hiển thị trên Android thật. Chưa kiểm tra offline/airplane mode.
 
 ## Bài học
 - Không commit secrets/keystore vào repo public.
