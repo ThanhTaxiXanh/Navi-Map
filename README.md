@@ -3,9 +3,9 @@
 Navi-Map là dự án ứng dụng bản đồ Việt Nam ưu tiên Android, hướng tới hoạt động online và offline. Dự án dùng dữ liệu OpenStreetMap và các thành phần mã nguồn mở; chế độ 3D và iOS được triển khai ở các giai đoạn sau.
 
 ## Trạng thái
-- Giai đoạn hiện tại: GĐ0 — Nền móng.
-- Android debug APK đã build thành công trên GitHub Actions (run #4).
-- Chưa kiểm thử cài đặt/chạy trên điện thoại thật; chưa có gói dữ liệu offline.
+- Giai đoạn hiện tại: GĐ1 — Dữ liệu.
+- GĐ0 hoàn tất: Android debug APK build thành công trên GitHub Actions; chủ dự án đã cài thành công trên Android thật và xác nhận bản đồ hiển thị.
+- Chưa có gói dữ liệu offline.
 
 ## Tải APK thử nghiệm trên điện thoại Android
 1. Mở [Android CI — lần build thành công](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46361635671).
