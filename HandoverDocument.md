@@ -40,15 +40,13 @@ Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), An
 - Chưa xác minh Hoàng Sa, Trường Sa, Biển Đông và dữ liệu/nhãn liên quan.
 
 ## Việc tiếp theo
-1. Tạo PR từ nhánh `wip/2026-11-30-offline-glyphs`; chờ Android CI và chạy workflow Android MBTiles + Vietnamese labels test trên nhánh WIP. Nếu CI đỏ, sửa trước khi yêu cầu chủ dự án tải APK.
-2. Chủ dự án cài APK từ artifact `navi-map-mbtiles-vietnamese-label-test-apk`, bật airplane mode, kiểm tra nhãn địa danh/đường có dấu tiếng Việt. Nếu không có nhãn, lấy logcat/error style và chuyển sang glyph PBF local qua `asset://` hoặc LocalTileServer.
-3. Nếu nhãn đạt, kiểm tra mật độ nhãn, pan/zoom và bounds; sau đó mới mở rộng benchmark vùng lớn hơn, không chạy full Vietnam đột ngột.
-2. Bổ sung glyph/font và sprite offline; tạo style local có nhãn tiếng Việt dùng `name:vi` ưu tiên, fallback hợp lý.
-3. Kiểm tra attribution luôn hiển thị và rà soát license của từng nguồn.
-4. Thiết kế/hoàn thiện TileRepository, xác minh protocol MBTiles/TMS-Y/gzip và kiểm thử ranh giới tile; chỉ thêm LocalTileServer khi cần theo kiến trúc đã chốt.
-5. Kiểm thử thiết bị: pan/zoom ở nhiều mức, di chuyển ra ngoài bounds rồi quay lại, đóng/mở app khi airplane mode, kiểm tra không request mạng.
-6. Xây dựng quy trình vùng dữ liệu/manifest/checksum và sau đó mới triển khai quản lý tải, cập nhật, rollback.
-7. Audit dữ liệu Hoàng Sa, Trường Sa, Biển Đông trước khi mở rộng thành gói Việt Nam.
+1. Chờ Android CI PR #1 xanh; kiểm tra logs nếu build lỗi. Sau đó chạy workflow **Android MBTiles + Vietnamese labels test (manual)** trên nhánh WIP.
+2. Chủ dự án tải artifact `navi-map-mbtiles-vietnamese-label-test-apk`, cài trên Android, bật airplane mode và kiểm tra nhãn địa danh/đường có dấu tiếng Việt. Nếu không có nhãn, yêu cầu logcat/style error và chuyển sang glyph PBF local qua `asset://` hoặc LocalTileServer.
+3. Nếu nhãn đạt, kiểm tra mật độ nhãn, pan/zoom, bounds và mở lại app khi airplane mode.
+4. Mở rộng benchmark theo từng vùng/zoom, đo tài nguyên thực tế; không chạy full Vietnam đột ngột.
+5. Kiểm tra attribution luôn hiển thị và rà soát license từng nguồn.
+6. Hoàn thiện TileRepository/LocalTileServer theo kiến trúc đã chốt, TMS-Y, gzip và xử lý lỗi file/metadata.
+7. Audit dữ liệu Hoàng Sa, Trường Sa, Biển Đông trước khi mở rộng gói Việt Nam.
 
 ## Quyết định
 - Giữ thử nghiệm native `mbtiles://` vì đã qua kiểm thử offline đầu tiên trên SDK hiện dùng; chưa thay kiến trúc.
