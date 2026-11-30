@@ -1,11 +1,11 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO — workflow benchmark toàn quốc đã chuẩn bị; chờ chủ dự án chạy thủ công
+Trạng thái: ĐANG TRIỂN KHAI — benchmark toàn quốc z0–11 đã thành công; cần đóng gói MBTiles vào APK và nghiệm thu hiển thị trên thiết bị
 Phiên số: 12 · AI/mode: GPT-6 · Ngày: 2026-12-01
 Commit Memory mới nhất: f42eeb6e6f883c6000a4245c5a48f6a0f2f7ea55
 Commit workflow WIP: bd91693c4662e6a79c1f842a3b8e160c67b7059d; workflow dispatch main: ed726c17169572b393d8ebd6d60fe7ef987b31a0; script benchmark mới nhất: 23aa8990273fc7b248d9c4a4591beafdf6a7dfc8
-Giai đoạn: GĐ1 — dữ liệu MBTiles; offline mới được xác nhận trong phạm vi gói thử nghiệm, chưa có độ phủ chi tiết toàn quốc
-Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), Android CI run #14 SUCCESS (46528228949, trên nhánh font WIP), Data benchmark vùng run #1 SUCCESS (46387662243). Workflow benchmark toàn quốc mới được thêm, CHƯA CHẠY.
+Giai đoạn: GĐ1 — MBTiles toàn bộ Geofabrik Vietnam z0–11 đã tạo hợp lệ; offline toàn quốc và nhãn đường trên thiết bị chưa nghiệm thu
+Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), Android CI run #14 SUCCESS (46528228949), benchmark vùng SUCCESS (46387662243), benchmark toàn quốc SUCCESS (46539680700; artifact 15435852771).
 
 ## Mục tiêu phiên
 Điều chỉnh lại bằng chứng thiết bị: chỉ Bắc Giang hiển thị tên đường tiếng Việt; Bắc Ninh và các tỉnh/thành khác chưa hiển thị. Xây dựng workflow benchmark trực tiếp toàn bộ Geofabrik Vietnam PBF bằng Planetiler, zoom 0–11, đo RAM/disk/thời gian/dung lượng và kiểm tra layer `transportation_name` tại các đô thị đại diện. Giữ thay đổi trên nhánh WIP, không đưa PBF/MBTiles vào Git.
@@ -89,3 +89,15 @@ Chủ dự án cần chạy workflow bằng GitHub mobile: Actions → **Nationa
 - Đã thêm bản workflow dispatch manual-only lên `main` (commit `9811f45053186a4ad888f890905d1a18ba0dc37f`) vì GitHub yêu cầu file `workflow_dispatch` nằm trên default branch; input `source_ref` trỏ tới nhánh WIP chứa script. Bản WIP được đồng bộ ở commit `78e41a1eaae754c53fe30fa8c6d98e4388e9fb95`.
 
 - Lưu ý dispatch: chọn branch `main`, input `source_ref=wip/2026-12-01-national-benchmark`; trigger trên default branch checkout mã benchmark ở WIP. Không cần merge PR #2 để chạy.
+
+
+## Phiên 13 — kết quả benchmark toàn quốc (2026-12-01)
+- Chủ dự án gửi artifact run 46539680700; ZIP được tải qua GitHub Actions artifact API và kiểm tra trực tiếp.
+- Planetiler xử lý Geofabrik Vietnam PBF đầy đủ theo regional extract, z0–11, 4 threads, heap 8 GiB, Docker cap 12 GiB; exit 0 trong 155 giây.
+- MBTiles 31.051.776 bytes (~29,6 MiB), 8.386 tiles, SQLite integrity ok, metadata đủ, 13 vector layers. SHA-256: 66d51c4a2873d2e1db52d21bccbb60fc40c6093d6982d1c32fe0acaf1491aa7d.
+- QA mẫu đường có tên ở Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng và TP.HCM tại z10/z11; 0 lỗi decode. named_features gồm name, name:vi, name:latin hoặc ref; đây không phải bằng chứng tất cả nhãn là tiếng Việt hoặc được render.
+- RAM Docker stats max mẫu 2.949 GiB/12 GiB. Phát hiện parser awk báo nhầm 1024 GiB do đọc unit ở mẫu số / 12GiB; đã sửa parser trong benchmark-planetiler-national.sh trên nhánh WIP để chỉ đọc unit của trường đầu.
+- Runner root filesystem 145 GiB; used 38 GiB trước Planetiler, mẫu cao nhất 42.501.066.752 bytes, 39 GiB sau job. Đây là toàn filesystem.
+- Planetiler data counters gồm render_snap_fix_input=10.635, osm_multipolygon_missing_way=783, osm_boundary_missing_way=78; không làm job thất bại.
+- Quyết định: benchmark z0–11 ĐẠT về kỹ thuật. Không merge PR #2 vội; cần đưa MBTiles vào APK thử nghiệm và kiểm tra hiển thị nhãn đường trên thiết bị tại 5 đô thị. Chưa có bằng chứng offline chi tiết toàn quốc hoặc phủ đầy đủ đảo/ranh giới pháp lý.
+- Artifact: https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46539680700/artifacts/15435852771
