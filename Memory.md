@@ -13,7 +13,8 @@
 - [x] Khảo sát MapLibre Style Spec: `font-faces` Native Android hỗ trợ từ 11.13.0; URI asset dùng `asset://`, không dùng `file:///android_asset`.
 - [x] Thêm thử `font-faces` Noto Sans Regular, symbol layers place/transportation_name ưu tiên `name:vi`.
 - [x] Workflow tải Noto Sans và OFL license từ openmaptiles/fonts commit cố định; kiểm tra Git blob SHA trước đóng gói.
-- [ ] Xác minh CI build APK và kiểm tra font/nhãn trên Android thật ở chế độ máy bay.
+- [x] Android CI PR #1 run `46396835446` trên head `f921eff83eaf6b70c85bb057d353d46f563640b2` SUCCESS; artifact debug APK upload thành công. Build chỉ xác minh compile/package, chưa kiểm tra font renderer.
+- [ ] Chủ dự án chạy workflow Android MBTiles + Vietnamese labels test trên nhánh WIP, cài APK artifact và xác minh nhãn tiếng Việt khi airplane mode.
 - [x] Phiên 8: đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md; đối soát 10 commit gần nhất, mã Android và hai workflow.
 - [x] Kiểm tra job của Android CI run #4 (46361635671) và Data benchmark run #1 (46387662243): đều SUCCESS. Connector hiện không có API liệt kê 10 Actions runs mới nhất; ghi rõ giới hạn.
 - [x] Xác minh hướng nạp MBTiles qua MapLibre Native: tài liệu/maintainer xác nhận giao thức mbtiles://; file phải nằm trên filesystem. Chưa xác minh riêng SDK 13.5.4.
@@ -192,3 +193,5 @@
 - Workflow manual tải font/license từ immutable commit, xác minh Git blob SHA, thêm vào assets APK; không commit font binary.
 - MainActivity thử font-face `asset://fonts/NotoSans-Regular.ttf`, lớp nhãn place và transportation_name với `name:vi` ưu tiên. Chưa build/test thiết bị; đang chờ CI và kiểm tra thủ công.
 - Tài liệu: `docs/offline-fonts.md`.
+
+- PR #1: https://github.com/ThanhTaxiXanh/Navi-Map/pull/1 — mở, chưa merge; Android CI run `46396835446` SUCCESS; manual MBTiles+font workflow và test thiết bị đang chờ chủ dự án khởi chạy.
