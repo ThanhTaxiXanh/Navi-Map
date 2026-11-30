@@ -1,14 +1,14 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO — kiểm thử offline vùng thử nghiệm đạt; tiếp tục hoàn thiện GĐ1/GĐ2
-Phiên số: 9 · AI/mode: GPT-6 · Ngày: 2026-11-30
+Trạng thái: ĐANG CHẠY — phiên 10, khảo sát và triển khai glyph/font offline tiếng Việt
+Phiên số: 10 · AI/mode: GPT-6 · Ngày: 2026-11-30
 Commit Memory mới nhất: 2457bf674df0cd3739fd82adf4f841bfbe137e50
 Commit mã/workflow gần nhất: 3f01b3b6441cb41513885c5e639013e450b096e3
 Giai đoạn: GĐ1 — dữ liệu MBTiles; đã có bằng chứng offline thiết bị thật cho vùng thử nghiệm
 Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), Android CI run (46391207981) SUCCESS, Data benchmark run #1 SUCCESS (46387662243).
 
 ## Mục tiêu phiên
-Ghi nhận phản hồi chủ dự án về APK MBTiles: đã tải và cài bản mới nhất; bật chế độ máy bay vẫn mở và xem được bản đồ. Cập nhật Memory, Handover, README; xác định bước kiểm thử kế tiếp.
+Đối soát phiên 9; khảo sát cách MapLibre Native Android 13.5.4 dùng glyph/font local; triển khai thử nghiệm glyph PBF đóng gói trong APK và symbol layers tiếng Việt nếu xác minh được giải pháp tương thích. Giữ thay đổi rủi ro trên nhánh WIP, không đưa binary dữ liệu lớn vào Git.
 
 ## Giai đoạn và cổng
 - GĐ0: ĐẠT — APK build, cài đặt và bản đồ online hiển thị trên Android thật.
@@ -58,6 +58,7 @@ Hiện chưa cần thao tác mới. Khi có APK kiểm thử glyph/style hoặc 
 - Benchmark spec: docs/data-pipeline-benchmark.md
 
 ## Nhật ký
+- Phiên 10: ĐANG CHẠY — khảo sát font-faces/glyphs, chưa sửa mã.
 - Phiên 9: xác nhận offline trên Android thật theo phản hồi chủ dự án; cập nhật trạng thái nghiệm thu một phần, kế hoạch glyph/style và vùng dữ liệu lớn hơn.
 - Phiên 8: thêm chế độ đọc MBTiles cục bộ, workflow APK thử nghiệm và hướng dẫn.
 - Phiên 7: phân tích artifact benchmark; MBTiles vùng nhỏ hợp lệ; cập nhật docs.
