@@ -2,7 +2,7 @@
 
 Trạng thái: ĐÃ BÀN GIAO — workflow benchmark toàn quốc đã chuẩn bị; chờ chủ dự án chạy thủ công
 Phiên số: 12 · AI/mode: GPT-6 · Ngày: 2026-12-01
-Commit Memory mới nhất: 92380a055eb6a0bc497a7e0d56385476920a41f7
+Commit Memory mới nhất: 9dca820bde618fef01bd8f99750244275ef9339b
 Commit workflow WIP: bd91693c4662e6a79c1f842a3b8e160c67b7059d; workflow dispatch main: ed726c17169572b393d8ebd6d60fe7ef987b31a0
 Giai đoạn: GĐ1 — dữ liệu MBTiles; offline mới được xác nhận trong phạm vi gói thử nghiệm, chưa có độ phủ chi tiết toàn quốc
 Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), Android CI run #14 SUCCESS (46528228949, trên nhánh font WIP), Data benchmark vùng run #1 SUCCESS (46387662243). Workflow benchmark toàn quốc mới được thêm, CHƯA CHẠY.
