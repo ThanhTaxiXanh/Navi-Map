@@ -110,7 +110,7 @@ else
 fi
 
 if [ -s "$LOG_DIR/docker-memory-samples.txt" ]; then
-  awk -F'|' 'BEGIN{m=0} {v=$1; sub(/[^0-9.].*$/, "", v); if ($1 ~ /GiB/) g=v+0; else if ($1 ~ /MiB/) g=(v+0)/1024; else if ($1 ~ /KiB/) g=(v+0)/1048576; else g=0; if (g>m) m=g} END{printf "docker_memory_sample_max_gib=%.3f\n",m}' "$LOG_DIR/docker-memory-samples.txt" | tee -a "$LOG_DIR/benchmark-info.txt"
+  awk -F'|' 'BEGIN{m=0} {v=$1; unit=$1; sub(/^[0-9.]+/, "", unit); sub(/[^0-9.].*$/, "", v); if (unit == "GiB") g=v+0; else if (unit == "MiB") g=(v+0)/1024; else if (unit == "KiB") g=(v+0)/1048576; else g=0; if (g>m) m=g} END{printf "docker_memory_sample_max_gib=%.3f\\n",m}' "$LOG_DIR/docker-memory-samples.txt" | tee -a "$LOG_DIR/benchmark-info.txt"
 fi
 if [ -s "$LOG_DIR/disk-used-samples-bytes.txt" ]; then
   awk 'BEGIN{m=0} {if ($1>m) m=$1} END{printf "sampled_peak_disk_used_bytes=%.0f\n",m}' "$LOG_DIR/disk-used-samples-bytes.txt" | tee -a "$LOG_DIR/benchmark-info.txt"
