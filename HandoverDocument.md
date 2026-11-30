@@ -1,74 +1,65 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO — chờ chạy workflow thử nghiệm
-Phiên số: 8 · AI/mode: GPT-6 · Ngày: 2026-11-30
-Commit Memory mới nhất: c17591944647b40b939ca828d62bf6fe15265a18
-Giai đoạn: GĐ1 — thử tích hợp MBTiles vào Android
-Actions đã đối soát: Android CI run #4 SUCCESS (46361635671); Data benchmark run #1 SUCCESS (46387662243). Chưa truy xuất được trạng thái run Android CI mới do connector không cung cấp danh sách runs.
+Trạng thái: ĐÃ BÀN GIAO — kiểm thử offline vùng thử nghiệm đạt; tiếp tục hoàn thiện GĐ1/GĐ2
+Phiên số: 9 · AI/mode: GPT-6 · Ngày: 2026-11-30
+Commit Memory mới nhất: 2457bf674df0cd3739fd82adf4f841bfbe137e50
+Commit mã/workflow gần nhất: 3f01b3b6441cb41513885c5e639013e450b096e3
+Giai đoạn: GĐ1 — dữ liệu MBTiles; đã có bằng chứng offline thiết bị thật cho vùng thử nghiệm
+Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), Android CI run (46391207981) SUCCESS, Data benchmark run #1 SUCCESS (46387662243).
 
 ## Mục tiêu phiên
-Đọc đủ ba tài liệu chuẩn; đối soát repo; xác minh cách MapLibre Native Android nạp MBTiles; triển khai thử nghiệm đọc dữ liệu cục bộ và workflow đóng gói APK không commit dữ liệu.
+Ghi nhận phản hồi chủ dự án về APK MBTiles: đã tải và cài bản mới nhất; bật chế độ máy bay vẫn mở và xem được bản đồ. Cập nhật Memory, Handover, README; xác định bước kiểm thử kế tiếp.
 
 ## Giai đoạn và cổng
-- GĐ0: ĐẠT — APK build, cài đặt và bản đồ online hiển thị trên Android thật theo xác nhận chủ dự án.
-- GĐ1: ĐANG TRIỂN KHAI — benchmark vùng Bắc Giang–Bắc Ninh thành công; đã thêm code thử MBTiles và workflow thủ công. Chưa xác minh APK thử nghiệm hoặc offline trên thiết bị.
+- GĐ0: ĐẠT — APK build, cài đặt và bản đồ online hiển thị trên Android thật.
+- GĐ1: benchmark vùng Bắc Giang–Bắc Ninh đạt; tạo MBTiles, kiểm tra metadata/SQLite/MVT; APK thử nghiệm tích hợp dữ liệu cục bộ. Chưa đạt độ phủ toàn quốc, nhãn tiếng Việt, glyph/sprite và kiểm tra đảo/biển.
+- GĐ2: ĐẠT MỘT PHẦN — chủ dự án xác nhận bật chế độ máy bay vẫn mở và xem được bản đồ trên APK MBTiles. Đây là kiểm thử offline thực tế đầu tiên, chỉ trong phạm vi dữ liệu đóng gói.
 
-## Đã làm trong phiên
-- Đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md; đối soát 10 commit gần nhất, mã Android, version catalog và hai workflow.
-- Xác minh Android CI #4 và Data benchmark #1 có job SUCCESS. Connector hiện không có API liệt kê 10 Actions runs mới nhất; không tuyên bố đã kiểm tra danh sách runs mới nhất.
-- Xác minh MapLibre Native có thể đọc MBTiles qua `mbtiles://` từ file trên filesystem; không cần LocalTileServer cho thử nghiệm đầu. Tài liệu Compose yêu cầu copy asset ra filesystem; maintainer xác nhận dùng được trên Android.
-- Sửa `MainActivity.kt`: nếu APK có `benchmark.mbtiles` và checksum asset hợp lệ, copy ra `filesDir`, xác minh SHA-256 theo luồng (không nạp cả file lớn vào RAM), rồi dùng style vector local với source `mbtiles://`. Nếu không có asset hợp lệ, app giữ chế độ online cũ.
-- Style offline thử nghiệm vẽ background, landcover, landuse, water, waterway, transportation, boundary. Không dùng glyph/sprite và không có nhãn địa danh trong bước đầu.
-- Có attribution overlay: `© OpenMapTiles © OpenStreetMap contributors` cho dữ liệu offline; online hiển thị nguồn tương ứng.
-- Tạo workflow thủ công `.github/workflows/android-mbtiles-test.yml`: cài Osmium, chạy lại pipeline benchmark cố định, copy MBTiles tạm vào Android assets, tạo SHA-256, build APK debug, upload artifact APK 14 ngày và logs/MBTiles 3 ngày. Không secret, chỉ `contents: read`, không commit file MBTiles.
-- Cập nhật README với hướng dẫn chạy workflow và kiểm tra trên Android. Lưu ý gỡ APK cũ nếu cài đè bị xung đột chữ ký debug giữa các runner.
-- Commit phiên:
-  - `e322c9d`: Handover bắt đầu phiên.
-  - `c2ac483`: Memory ghi nhận đối soát và nghiên cứu.
-  - `f95a5f4`: MainActivity thử MBTiles.
-  - `31f9ec3`: workflow APK thử MBTiles.
-  - `e4a1d14`: SHA-256 streaming.
-  - `2ec734e`: README hướng dẫn.
-  - `2178c23`: Memory trạng thái triển khai.
-- `c175919`: đối soát commit bàn giao cuối phiên.
+## Đã làm và bằng chứng
+- Đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md; đối soát 15 commit gần nhất và Actions gần nhất.
+- Xác minh workflow Android MBTiles test run #1: `46392968204`, commit `3f01b3b6441cb41513885c5e639013e450b096e3`, job `Build APK with regional MBTiles` SUCCESS.
+- Chủ dự án xác nhận (2026-11-30): đã tải và cài APK mới nhất; bật chế độ máy bay vẫn mở và xem được bản đồ.
+- Kết luận hợp lệ: MapLibre Native nạp MBTiles local và render được trên thiết bị thật mà không cần Internet, trong vùng MBTiles thử nghiệm Bắc Giang–Bắc Ninh.
+- Chưa có ảnh/log thiết bị đính kèm; kết quả hiện dựa trên xác nhận trực tiếp của chủ dự án.
+- Không được suy rộng kết quả thành offline toàn Việt Nam hoặc bản đồ dẫn đường đã sẵn sàng.
 
-## Chưa xác minh / rủi ro
-- Chưa chạy workflow Android MBTiles test; chưa có APK artifact.
-- Chưa có bằng chứng build Android sau thay đổi MainActivity. Android CI tự động có thể được kích hoạt theo push, nhưng connector hiện không cho truy xuất danh sách runs mới.
-- Chưa xác minh thực nghiệm protocol `mbtiles://` riêng trên dependency MapLibre Android 13.5.4.
-- Chưa thử mở app khi bật airplane mode; chưa xác minh tile render, pan/zoom, Vietnamese labels, glyph/sprite.
-- Style thử nghiệm không có nhãn; cần xử lý glyph/sprite local trước khi tuyên bố offline hoàn chỉnh.
-- Chưa xác minh độ phủ Hoàng Sa, Trường Sa, Biển Đông; chưa benchmark vùng lớn hơn hoặc toàn quốc.
-- Workflow test lặp lại benchmark và có thể mất vài phút tải PBF/Docker; job timeout 90 phút.
+## Các giới hạn còn lại
+- Gói thử nghiệm chỉ có 33 vector tiles ở zoom 0–11 và phạm vi bounding box benchmark; ngoài bounds có thể trống.
+- Style offline thử nghiệm chỉ vẽ các lớp cơ bản; chưa có nhãn địa danh, glyph tiếng Việt và sprite local.
+- Chưa xác minh pan/zoom qua toàn bộ bounds, ranh giới tile, hành vi ngoài vùng phủ, attribution trong mọi trạng thái, hay không có request mạng ở tầng log.
+- Chưa kiểm thử file thiếu, checksum sai, metadata lỗi, dung lượng thấp và xử lý phục hồi.
+- Chưa có places.db, tìm kiếm offline, GPS, tải/cập nhật dữ liệu hoặc full Vietnam.
+- Chưa xác minh Hoàng Sa, Trường Sa, Biển Đông và dữ liệu/nhãn liên quan.
 
 ## Việc tiếp theo
-1. Chủ dự án chạy workflow **Android MBTiles test (manual)** từ điện thoại: Actions → workflow → Run workflow → main → Run workflow.
-2. Chờ job xanh; tải artifact `navi-map-mbtiles-test-apk`. Nếu đỏ, gửi ảnh/log bước lỗi; không đánh dấu hoàn thành.
-3. Gỡ bản Navi-Map cũ nếu Android từ chối cài do chữ ký debug khác runner; cài APK mới.
-4. Bật chế độ máy bay trước khi mở app. Xác nhận có nhãn “DỮ LIỆU OFFLINE THỬ NGHIỆM”, bản đồ có lớp đường/nước, thử pan/zoom quanh tâm Bắc Giang (21.3,106.2). Gửi ảnh và mô tả.
-5. Nếu tile không hiển thị, xem log MapLibre; kiểm tra MBTiles URL, TMS/XYZ, metadata format=pbf, MVT gzip và source-layer.
-6. Sau khi tile local hoạt động, bổ sung glyph/sprite offline, nhãn tiếng Việt, attribution UI và test không mạng đầy đủ.
-7. Sau khi ổn định, benchmark vùng lớn hơn; chưa chạy full Vietnam.
+1. Tiếp tục mở rộng dữ liệu theo từng vùng/zoom sau benchmark; trước mắt chuẩn bị benchmark vùng lớn hơn và đo tài nguyên, không chạy full Vietnam đột ngột.
+2. Bổ sung glyph/font và sprite offline; tạo style local có nhãn tiếng Việt dùng `name:vi` ưu tiên, fallback hợp lý.
+3. Kiểm tra attribution luôn hiển thị và rà soát license của từng nguồn.
+4. Thiết kế/hoàn thiện TileRepository, xác minh protocol MBTiles/TMS-Y/gzip và kiểm thử ranh giới tile; chỉ thêm LocalTileServer khi cần theo kiến trúc đã chốt.
+5. Kiểm thử thiết bị: pan/zoom ở nhiều mức, di chuyển ra ngoài bounds rồi quay lại, đóng/mở app khi airplane mode, kiểm tra không request mạng.
+6. Xây dựng quy trình vùng dữ liệu/manifest/checksum và sau đó mới triển khai quản lý tải, cập nhật, rollback.
+7. Audit dữ liệu Hoàng Sa, Trường Sa, Biển Đông trước khi mở rộng thành gói Việt Nam.
 
 ## Quyết định
-- Ưu tiên thử nghiệm native `mbtiles://` trước LocalTileServer; nếu SDK hiện tại không tương thích hoặc thiếu chức năng, quay lại LocalTileServer localhost theo SKILL.
-- Không đưa MBTiles hoặc dữ liệu lớn vào Git.
-- Style OpenFreeMap online không được coi là offline. Offline hoàn chỉnh phải xử lý tile, style, glyph, sprite và attribution.
-- Chưa đổi phiên bản MapLibre SDK hoặc kiến trúc đã chốt.
+- Giữ thử nghiệm native `mbtiles://` vì đã qua kiểm thử offline đầu tiên trên SDK hiện dùng; chưa thay kiến trúc.
+- Không đưa MBTiles hoặc dữ liệu lớn vào Git; chỉ dùng artifact/release phù hợp.
+- Kết quả offline hiện chỉ áp dụng cho vùng thử nghiệm; không tuyên bố phủ toàn quốc.
+- Ưu tiên hoàn thiện glyph/sprite/style và benchmark vùng lớn hơn trước khi xây pipeline phát hành dữ liệu rộng.
+
+## Thao tác chủ dự án
+Hiện chưa cần thao tác mới. Khi có APK kiểm thử glyph/style hoặc vùng dữ liệu mở rộng, sẽ gửi workflow và các bước test ngắn qua GitHub mobile.
 
 ## Nguồn khảo sát
 - MapLibre Android VectorSource API: https://maplibre.org/maplibre-native/android/api/-map-libre%20-native%20-android/org.maplibre.android.style.sources/-vector-source/-vector-source.html
 - MapLibre Android Style.Builder.fromJson: https://maplibre.org/maplibre-native/android/api/-map-libre%20-native%20-android/org.maplibre.android.maps/-style/-builder/from-json.html
-- MapLibre Android setStyle: https://maplibre.org/maplibre-native/android/api/-map-libre%20-native%20-android/org.maplibre.android.maps/-map-libre-map/set-style.html
+- MapLibre Android setStyle: https://maplibre.org/maplibre-native/android/api/-maplibre%20-native%20-android/org.maplibre.android.maps/-map-libre-map/set-style.html
 - MapLibre MBTiles guide: https://maplibre.org/flutter-maplibre-gl/advanced/mbtiles/
 - MapLibre maintainer discussion: https://github.com/maplibre/maplibre-native/discussions/3650
 - Benchmark spec: docs/data-pipeline-benchmark.md
 
-## Việc chủ dự án cần làm
-Chạy workflow **Android MBTiles test (manual)** theo hướng dẫn trong README. Chỉ cần thao tác trên GitHub mobile; không gửi token/mật khẩu.
-
 ## Nhật ký
-- Phiên 8: thêm chế độ đọc MBTiles cục bộ, workflow APK thử nghiệm và hướng dẫn; chờ build và kiểm tra thiết bị.
+- Phiên 9: xác nhận offline trên Android thật theo phản hồi chủ dự án; cập nhật trạng thái nghiệm thu một phần, kế hoạch glyph/style và vùng dữ liệu lớn hơn.
+- Phiên 8: thêm chế độ đọc MBTiles cục bộ, workflow APK thử nghiệm và hướng dẫn.
 - Phiên 7: phân tích artifact benchmark; MBTiles vùng nhỏ hợp lệ; cập nhật docs.
 - Phiên 6: tạo pipeline benchmark Planetiler.
 - Phiên 2–4: tạo Android app, CI và nghiệm thu bản đồ online trên thiết bị.
