@@ -3,9 +3,9 @@
 Trạng thái: ĐANG KIỂM CHỨNG — nhãn đường tiếng Việt chỉ được xác nhận trong vùng MBTiles Bắc Giang–Bắc Ninh; các đô thị ngoài vùng chưa có dữ liệu đường chi tiết
 Phiên số: 11 · AI/mode: GPT-6 · Ngày: 2026-12-01
 Commit Memory mới nhất: af19602352c5fc92fd44a6d08e4d3c7f2a92645b
-Commit mã/workflow gần nhất: d117ae82b6663d2c8d54530f7d65a630706ca59b (tài liệu; không đổi mã)
+Commit bàn giao/tài liệu mới nhất: a9e8f623ed4045e590282519327b638b0352d6ce (không đổi mã)
 Giai đoạn: GĐ1 — dữ liệu MBTiles; đã có bằng chứng offline thiết bị thật cho vùng thử nghiệm
-Actions đã đối soát: PR #1 Android CI run #8 SUCCESS (46396835446); Android MBTiles test run #1 SUCCESS (46392968204); Data benchmark run #1 SUCCESS (46387662243).
+Actions đã đối soát: Android CI run #14 SUCCESS (46528228949); PR #1 Android CI run #8 SUCCESS (46396835446); Android MBTiles test run #1 SUCCESS (46392968204); Data benchmark run #1 SUCCESS (46387662243).
 
 ## Mục tiêu phiên
 Đối soát phản hồi thiết bị mới nhất: tên đường tiếng Việt chỉ xuất hiện tại Bắc Giang–Bắc Ninh; Hà Nội, Đà Nẵng và TP. Hồ Chí Minh không hiển thị tên đường.
@@ -82,7 +82,7 @@ Hiện chưa cần thao tác mới trên điện thoại. PR #1 tiếp tục ở
 - Chủ dự án báo đã tải lại APK và cài đặt thành công sau lỗi “Đã xảy ra sự cố khi phân tích cú pháp gói”.
 - Xác nhận trực tiếp: bản đồ hiển thị toàn Việt Nam và tên địa danh tiếng Việt trên Android thật.
 - Chưa xác nhận trạng thái kết nối Internet khi chụp/quan sát; do MBTiles thử nghiệm chỉ có phạm vi Bắc Giang–Bắc Ninh, không được suy luận rằng toàn bộ Việt Nam đã chạy offline. Cổng kiểm thử tiếp theo là airplane mode + force stop/reopen + pan/zoom ngoài vùng thử nghiệm.
-- PR #1 vẫn draft, head `6c6f7e224f6a164fb4a4fa101954d62c3731a7a8`; chưa merge.
+- PR #1 vẫn draft, head `a9e8f623ed4045e590282519327b638b0352d6ce`; chưa merge.
 
 
 ## Phiên 11 — đối soát nhãn đường theo khu vực (2026-12-01)
@@ -90,5 +90,5 @@ Hiện chưa cần thao tác mới trên điện thoại. PR #1 tiếp tục ở
 - Benchmark MBTiles hiện dùng bbox `105.9,21.0,106.5,21.6` (W,S,E,N); tile chi tiết z9–11 chỉ được sinh trong vùng này. z0–8 là mức overview, không chứng minh độ phủ đường chi tiết toàn quốc.
 - Kết luận tạm thời: thiếu dữ liệu `transportation_name`/vector tiles ngoài vùng benchmark là lời giải thích phù hợp nhất. Chưa có căn cứ quy lỗi cho Noto Sans hoặc `font-faces`; không thay font/style trước khi kiểm tra coverage.
 - Đã cập nhật `Memory.md`, `README.md`, `docs/offline-fonts.md` và mô tả PR để phản ánh giới hạn thực tế.
-- PR #1 vẫn OPEN + DRAFT, chưa merge. Nhánh WIP ahead main 15 commits, behind 0 tại thời điểm đối soát.
+- PR #1 vẫn OPEN + DRAFT, chưa merge. Nhánh WIP ahead main 19 commits, behind 0 tại thời điểm đối soát.
 - Android CI run #14 `46528228949` SUCCESS; đây là build CI, không thay thế kiểm thử thiết bị hoặc xác minh coverage.
