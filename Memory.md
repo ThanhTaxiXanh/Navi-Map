@@ -189,3 +189,10 @@
 - Đã cập nhật `docs/data-pipeline-benchmark.md` và README hướng dẫn chạy từ GitHub mobile.
 - Trạng thái: mã/workflow mới được ghi lên nhánh WIP; **chưa chạy benchmark toàn quốc**, chưa có kết quả RAM/disk/time/size hoặc kiểm chứng nhãn đường ngoài Bắc Giang.
 - Cấu hình zoom 0–11 là benchmark quốc gia bước đầu. Chỉ quyết định mở rộng zoom 12–14 sau khi đo thực tế; không tuyên bố đây là bộ dữ liệu điều hướng chi tiết hoàn chỉnh.
+
+
+## PR benchmark toàn quốc — 2026-12-01
+- Đã mở PR #2 dạng Draft: https://github.com/ThanhTaxiXanh/Navi-Map/pull/2, head ban đầu `8b9457f2f8db6165d58f13ce8e25e7837ccd5579`; base `main`. PR tách biệt với PR #1 thử nghiệm font.
+- Kiểm tra tĩnh tại môi trường làm việc: `bash -n` cho script benchmark thành công; `python3 -m py_compile` cho script QA thành công; workflow YAML parse thành công bằng PyYAML. Đây không phải GitHub Actions run và không xác minh Planetiler thực tế.
+- Workflow toàn quốc chưa được dispatch; chưa có artifact, số đo hoặc kết luận coverage. Chờ chủ dự án chạy thủ công từ GitHub mobile.
+- Runner GitHub standard public hiện được tài liệu chính thức mô tả là 4 vCPU/16 GB RAM/14 GB SSD; một benchmark trước đây quan sát filesystem lớn hơn nhiều. Vì vậy workflow ghi số đo thực tế từng run và có disk preflight, không giả định dung lượng cố định.
