@@ -214,3 +214,26 @@
 - Chưa dispatch workflow; chờ chủ dự án khởi chạy. Không có benchmark result/artifact ở thời điểm bàn giao.
 
 - Sửa bước tổng hợp RAM container để quy đổi chính xác `GiB`/`MiB`/`KiB`; script benchmark hiện ở commit `23aa8990273fc7b248d9c4a4591beafdf6a7dfc8`.
+
+
+## Kết quả benchmark toàn bộ Vietnam PBF — 2026-12-01
+Workflow run #1 hoàn tất SUCCESS (run ID 46539680700); artifact navi-map-national-benchmark, ID 15435852771. ZIP đã được tải và kiểm tra trực tiếp.
+- Nguồn: Geofabrik snapshot vietnam-261127.osm.pbf, 334.653.206 bytes; SHA-256 7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38.
+- PBF data bounds: 100.606793,6.218352,114.640789,23.502469. Đây là bounds của Geofabrik Vietnam regional extract, không phải xác nhận đầy đủ ranh giới pháp lý/đảo.
+- Planetiler OpenMapTiles v3.16, z0–11, 4 threads, JVM heap 8 GiB, Docker cap 12 GiB; exit 0, 155 giây.
+- MBTiles: 31.051.776 bytes (~29,6 MiB), SHA-256 66d51c4a2873d2e1db52d21bccbb60fc40c6093d6982d1c32fe0acaf1491aa7d; 8.386 tiles. Zoom counts: z0=1, z1=1, z2=1, z3=1, z4=4, z5=9, z6=16, z7=42, z8=138, z9=471, z10=1.636, z11=6.066. SQLite integrity ok; metadata đủ; 13 vector layers gồm transportation_name.
+- QA cửa sổ 3×3 tile ở z10/z11: Bắc Giang 328/138 named road features; Bắc Ninh 386/241; Hà Nội 386/302; Đà Nẵng 54/47; TP.HCM 209/162. Tất cả 10 mẫu có 0 decode errors. named_features là feature có ít nhất một trong name, name:vi, name:latin, ref; không đồng nghĩa mọi nhãn đều là tên tiếng Việt.
+- Riêng thuộc tính name:vi ít xuất hiện (2–29 feature mỗi cửa sổ); nhiều nhãn địa phương có thể nằm trong name. Style Android hiện ưu tiên name:vi rồi fallback name, do đó số name:vi thấp không tự chứng minh thiếu tên tiếng Việt.
+- Tài nguyên: mẫu Docker stats lớn nhất thực tế là 2.949 GiB/12 GiB. Script ban đầu báo sai 1024 GiB vì awk nhận diện GiB cả ở mẫu số / 12GiB khi giá trị đầu là 1024MiB. Đã sửa parser trong script trên nhánh WIP để chỉ đọc unit của trường đầu tiên; kết quả đúng xấp xỉ 2.949 GiB. Đây là số đo lấy mẫu 5 giây, không phải peak kernel chính xác.
+- Runner root filesystem: 145 GiB; used trước download 37 GiB, trước Planetiler 38 GiB, sau job 39 GiB; mẫu used cao nhất 42.501.066.752 bytes. Mức tăng so với trước Planetiler khoảng 4,5 GB; đây là mức dùng toàn filesystem, không phải phân bổ riêng chính xác cho Planetiler.
+- Planetiler data counters: render_snap_fix_input=10.635, osm_multipolygon_missing_way=783, osm_boundary_missing_way=78, cùng một số sửa hình học khác. Job vẫn thành công; cần lưu ý khi QA polygon/ranh giới.
+
+### Kết luận kỹ thuật
+1. ĐẠT: Có thể xử lý toàn bộ Geofabrik Vietnam PBF ở zoom 0–11 trên runner này trong 155 giây, không gặp OOM/disk failure; MBTiles đầu ra hợp lệ và nhỏ hơn ngưỡng artifact.
+2. ĐẠT MỘT PHẦN: Dữ liệu đường có tên đã tồn tại trong các mẫu ở cả 5 đô thị. Vì vậy không nên tiếp tục quy lỗi chung cho thiếu dữ liệu nguồn hoặc chỉ riêng font Noto Sans.
+3. CHƯA ĐẠT: Chưa chứng minh tên đường hiển thị trên Android ở 5 đô thị; đây mới là kiểm tra nội dung MVT. Cần build APK với MBTiles quốc gia và kiểm thử thiết bị ở các vị trí/zoom tương ứng.
+4. Zoom 0–11 chỉ là lớp nền/overview; chưa đủ điều hướng chi tiết. Bước tiếp theo là tích hợp artifact quốc gia vào APK thử nghiệm, kiểm tra style, glyph/font, zoom và khả năng pan/zoom offline. Sau đó mới benchmark z12–14 hoặc phân vùng nếu cần.
+5. Không được tuyên bố phủ đầy đủ Hoàng Sa/Trường Sa hoặc ranh giới pháp lý từ bounds của Geofabrik extract này.
+
+Run: https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46539680700
+Artifact: https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46539680700/artifacts/15435852771
