@@ -1,53 +1,48 @@
 # HandoverDocument.md — Bản bàn giao
 
 Trạng thái: ĐÃ BÀN GIAO  
-Phiên số: 3 · AI/mode: GPT-6 · Ngày: 2026-11-30  
-Commit trước phiên: `c49524f64ddede909f4b462b5aaa705a890c4f79`  
-Commit cập nhật README: `448def6fe02494b52627573b50d5137641e2fa21`  
-Commit cập nhật Memory: `9ebb58972e27d08f24a322e3fef435d80994382a`  
-Actions: Android CI run #4 — SUCCESS; artifact APK đã upload.
+Phiên số: 4 · AI/mode: GPT-6 · Ngày: 2026-11-30  
+Commit trước phiên: `9f3e02aab07f1063515a46ef0a475d1c6d5680ad`  
+Actions: Android CI run #4 — SUCCESS; artifact debug APK tồn tại.
 
 ## Mục tiêu phiên
-Xác minh kết quả CI Android, cung cấp đường dẫn tải APK và bàn giao bước kiểm tra trên thiết bị thật.
+Ghi nhận xác nhận thử nghiệm trên Android thật và mở GĐ1 — dữ liệu bản đồ offline.
 
 ## Mục tiêu dự án
-Xây dựng ứng dụng bản đồ Việt Nam chạy online và offline, Android trước, iOS sau v1.0.
+Xây dựng Navi-Map cho Việt Nam, online/offline; Android trước, iOS sau v1.0.
 
 ## Giai đoạn và cổng
-GĐ0 — Nền móng. Build APK từ Actions: ĐẠT. Cài đặt, mở app và xác nhận bản đồ online trên Android thật: CHƯA XÁC MINH. Chưa qua cổng GĐ0.
+- GĐ0 — Nền móng: **ĐẠT**. CI build APK debug thành công; chủ dự án xác nhận tải, cài APK thành công trên Android thật và bản đồ hiển thị.
+- GĐ1 — Dữ liệu: **ĐANG BẮT ĐẦU**. Chưa có MBTiles, places DB hoặc terrain data.
 
 ## Đã làm
-- Đọc lại đầy đủ SKILL.md, Memory.md và HandoverDocument.md.
-- Đối soát 15 commit gần nhất và lịch sử Actions.
-- Xác minh run #4 (commit `3e3ed009141e3bca86f7bfcbe62858218d956955`) có trạng thái success.
-- Job `Build debug APK` thành công; các bước checkout, JDK, Android SDK, Gradle, generate wrapper, assembleDebug và upload artifact đều thành công.
-- Artifact `navi-map-debug-apk`, ID `15351266222`, dung lượng ZIP 30,562,716 bytes, SHA-256 `122dd9d8b539238346baeb6121aa4d056f0e68701f7d35d83128f83f4518d3e0`, hết hạn 2026-12-14 05:52 UTC.
-- Cập nhật README với hướng dẫn tải/cài APK trên Android.
-- Cập nhật Memory với kết quả CI đã xác minh.
+- Đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md; kiểm tra 10 commit gần nhất.
+- Đối chiếu trạng thái cũ: tài liệu trước chưa ghi nhận kiểm thử thiết bị.
+- Chủ dự án xác nhận trong hội thoại ngày 2026-11-30: đã tải APK, cài đặt thành công và bản đồ hiển thị.
+- Cập nhật trạng thái dự án sang GĐ1; cập nhật README và Memory.
 
-## Việc đang dở
-- Chưa tải/cài/chạy APK trên thiết bị Android thật.
-- Chưa xác minh MapLibre tải style/tile online thực tế.
-- Chưa có dữ liệu MBTiles/offline; chưa bắt đầu GĐ1.
+## Việc đang dở / chưa xác minh
+- Chưa thử chế độ máy bay; chưa chứng minh offline.
+- Chưa đo pan/zoom lâu, GPS, tìm kiếm, độ ổn định hoặc hiệu năng.
+- Chưa benchmark Planetiler; chưa tạo dữ liệu bản đồ offline.
 
 ## Việc tiếp theo
-1. Chờ chủ dự án cài APK theo README; ghi nhận lỗi hoặc xác nhận bản đồ tải được.
-2. Nếu app crash/không hiện bản đồ, thu thập ảnh màn hình và xử lý lỗi runtime trước khi mở GĐ1.
-3. Khi cổng GĐ0 đạt, bắt đầu benchmark dữ liệu nhỏ Geofabrik + Planetiler; đo RAM, disk, thời gian và kích thước.
-4. Rà soát attribution và dữ liệu Hoàng Sa, Trường Sa, Biển Đông trước khi tạo gói.
-5. Chỉ sau benchmark mới quyết định phạm vi và cách chia dữ liệu offline.
+1. Rà soát phiên bản hiện hành, license và cách lấy extract OSM Việt Nam từ Geofabrik; xác định dữ liệu biên đảo/biển.
+2. Rà soát Planetiler, profile OpenMapTiles và khả năng chạy trong GitHub Actions public runner.
+3. Thiết kế benchmark nhỏ có thể lặp lại; ghi input checksum, tool version, CPU/RAM/disk/thời gian/output size.
+4. Chạy thử một vùng nhỏ; không build toàn quốc trước khi có số liệu.
+5. Kiểm tra MBTiles metadata, bounds, zoom, tile coverage, glyph/sprite và attribution.
 
-## Việc chủ dự án cần làm trên điện thoại
-- Mở https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46361635671
-- Trong mục Artifacts, tải `navi-map-debug-apk`, giải nén ZIP và cài APK.
-- Mở app khi có Internet. Xác nhận có thấy bản đồ Việt Nam và có thể phóng to/thu nhỏ; nếu lỗi, gửi ảnh màn hình.
+## Việc chủ dự án cần làm
+Hiện chưa cần thao tác điện thoại. Khi có bản APK chứa dữ liệu offline, sẽ hướng dẫn bật chế độ máy bay để nghiệm thu offline.
 
 ## Quyết định đang chờ
-Không có quyết định kiến trúc cần chủ dự án duyệt. Chỉ cần kết quả thử APK trên thiết bị thật.
+Không có thay đổi kiến trúc. Mọi nguồn dữ liệu mới phải qua license audit trước khi phân phối.
 
 ## Đối soát
-So với Handover trước: các run #1–#3 đã kết thúc; run #4 không còn pending mà đã success. APK artifact hiện hữu. README và Memory đã được cập nhật để phản ánh bằng chứng mới. Không coi CI success là xác nhận runtime.
+So với bàn giao phiên 3: cổng Android thật đã được chủ dự án xác nhận đạt; cập nhật GĐ0 từ chưa xác minh sang hoàn tất. Không suy rộng xác nhận này thành kiểm thử offline hoặc kiểm thử mọi chức năng.
 
 ## Nhật ký
-- Phiên 2: tạo Android Compose + MapLibre online và workflow CI; sửa SDK 37 sang SDK 36.
-- Phiên 3: xác minh CI build APK thành công, cập nhật README/Memory, chờ thử trên Android thật.
+- Phiên 2: tạo Android Compose + MapLibre online và workflow CI.
+- Phiên 3: xác minh CI build APK, cập nhật hướng dẫn cài.
+- Phiên 4: chủ dự án xác nhận APK cài thành công và bản đồ hiển thị; mở GĐ1.
