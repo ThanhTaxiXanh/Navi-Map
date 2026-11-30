@@ -1,0 +1,105 @@
+# Memory.md — Navi-Map
+
+## Trạng thái hiện tại
+- Ngày khởi tạo: 2026-11-30.
+- Giai đoạn: GĐ0 — Nền móng.
+- Trạng thái repo lúc khởi tạo: public; nhánh mặc định `main`; trước phiên khởi tạo chỉ có 1 commit `Initial commit`; README ban đầu chỉ có tiêu đề `# vn-map`.
+- Ba tài liệu nền tảng được tạo trong phiên này theo sự đồng ý của chủ dự án.
+- Chưa có mã Android, workflow CI, APK hoặc dữ liệu bản đồ.
+- Không có workflow run nào được ghi nhận tại thời điểm kiểm tra ban đầu.
+
+## Việc hôm nay
+- [x] Kiểm tra quyền truy cập repo và quyền push.
+- [x] Kiểm tra nhánh, commit, root tree và GitHub Actions.
+- [x] Đọc Master Prompt gốc được cung cấp trong hội thoại.
+- [x] Tạo SKILL.md phiên bản 2.0 với các sửa đổi bảo mật P0.
+- [ ] Tạo cấu trúc Android/Gradle tối thiểu.
+- [ ] Tạo CI build/test cơ bản.
+- [ ] Build APK debug từ Actions và nhờ chủ dự án cài thử.
+
+## Kế hoạch và task
+### GĐ0 — Nền móng
+- [x] Tạo tài liệu vận hành nền tảng.
+- [ ] Tạo AGENTS.md, CLAUDE.md, .github/copilot-instructions.md.
+- [ ] Tạo README hướng dẫn dự án và trạng thái.
+- [ ] Tạo khung thư mục theo SKILL.md.
+- [ ] Tạo Android Gradle project Kotlin DSL + version catalog.
+- [ ] Tạo module app và màn hình Compose tối thiểu.
+- [ ] Tích hợp MapLibre Native với style online đã xác minh.
+- [ ] Tạo workflow build APK debug; test và lưu artifact/release theo quyền an toàn.
+- [ ] Build thành công trên Actions; xác nhận cài/mở trên Android thật.
+
+### GĐ1 — Dữ liệu
+- [ ] Benchmark Geofabrik + Planetiler trên phạm vi nhỏ trước.
+- [ ] Đo tài nguyên và quyết định cách chia vùng/zoom.
+- [ ] Tạo MBTiles; kiểm tra metadata, độ phủ, đảo/biển.
+- [ ] Tạo places.db và chuẩn hóa tìm kiếm tiếng Việt.
+- [ ] Xác minh license/attribution DEM trước khi tạo terrain.mbtiles.
+- [ ] Tạo manifest versioned, SHA-256 và quy trình release/rollback.
+
+### GĐ2 — Offline lõi
+- [ ] TileRepository, LocalTileServer localhost, TMS-Y, gzip, glyph/sprite.
+- [ ] SourceResolver và chuyển nguồn không mất camera.
+- [ ] Unit/integration tests; kiểm thử airplane mode thực tế.
+
+### GĐ3 — Tính năng
+- [ ] WorkManager Range/resume/.part/hash/atomic rename/rollback.
+- [ ] Quản lý gói offline, dung lượng, xóa/cập nhật.
+- [ ] Search FTS5 có dấu/không dấu và xếp hạng.
+- [ ] GPS, vị trí lưu, công tắc offline-only.
+
+### GĐ4 — 3D
+- [ ] Vite + TypeScript; MapLibre GL JS + three.js custom layer.
+- [ ] WebViewAssetLoader và bridge giới hạn origin/API.
+- [ ] Terrain/building/model; fallback, memory và performance tests.
+
+### GĐ5 — v1.0
+- [ ] Tối ưu trên thiết bị thật; attribution; README.
+- [ ] Ký release bằng GitHub Secrets; không lưu keystore trong repo.
+- [ ] Một tuần sử dụng thực tế không lỗi nghiêm trọng.
+
+### GĐ6 — iOS
+- [ ] PWA trên GitHub Pages sau v1.0; đánh giá tải và lưu offline trên iPhone.
+- [ ] Chỉ đề xuất native iOS nếu PWA không đủ; nêu rõ chi phí và yêu cầu.
+
+## Quyết định đã chốt
+| Ngày | Quyết định | Lý do |
+|---|---|---|
+| 2026-11-30 | Giữ kiến trúc Android Kotlin/Compose + MapLibre Native; 3D qua WebView local + MapLibre GL JS/three.js; dữ liệu offline MBTiles tự dựng. | Theo đặc tả gốc của chủ dự án. |
+| 2026-11-30 | Không lưu keystore trong repo public; dùng GitHub Secrets cho ký release. | Ngăn lộ khóa ký APK và nguy cơ chiếm quyền phát hành. Đây là sửa đổi bắt buộc so với Master Prompt gốc. |
+| 2026-11-30 | Không bulk-download tile OpenFreeMap để tạo gói offline; offline chính phải tự dựng từ nguồn được cấp phép. | Tôn trọng điều khoản dịch vụ và tính bền vững dữ liệu. |
+| 2026-11-30 | Không build toàn bộ Việt Nam trước khi benchmark runner/dung lượng. | Tránh workflow thất bại do giới hạn CPU/RAM/disk/thời gian. |
+| 2026-11-30 | WebView không được tải nội dung tùy ý; bridge chỉ expose API tối thiểu cho origin tin cậy. | Giảm bề mặt tấn công JavaScript interface. |
+
+## Đã kiểm chứng
+| Ngày | Nội dung | Kết quả / nguồn |
+|---|---|---|
+| 2026-11-30 | Repo | `ThanhTaxiXanh/Navi-Map` public; default branch `main`; quyền kết nối có push/admin. |
+| 2026-11-30 | Lịch sử | Ban đầu có 1 commit `Initial commit`; root chỉ có README.md 8 bytes. |
+| 2026-11-30 | Actions | API trả về 0 workflow runs; chưa có .github/workflows. |
+| 2026-11-30 | Tài liệu gốc | Đọc file Master Prompt do chủ dự án tải lên trong hội thoại. |
+| 2026-11-30 | GitHub runner | Public standard runner: 4 vCPU, 16 GB RAM, 14 GB SSD; job giới hạn thời gian theo tài liệu GitHub Actions. Cần kiểm tra lại trước pipeline dữ liệu. |
+| 2026-11-30 | OpenFreeMap | Điều khoản được kiểm tra trong phiên nghiên cứu trước; giới hạn offline tải tile nhỏ (50 MB/3.000 tiles mỗi download) và giới hạn song song. Không dùng làm nguồn bulk offline. Kiểm tra lại điều khoản hiện hành trước khi tích hợp. |
+| 2026-11-30 | Android WebView | addJavascriptInterface có thể lộ cho mọi frame; cần kiểm tra origin/bridge và chỉ nạp nội dung tin cậy. |
+| 2026-11-30 | OSM attribution | Cần attribution hiển thị rõ và tuân thủ ODbL/attribution guidelines. |
+
+## Số liệu đã đo
+- Repo ban đầu: size metadata 0 KB; root chỉ README.md (8 bytes).
+- Commits ban đầu: 1.
+- Actions runs ban đầu: 0.
+- Chưa có benchmark Planetiler, kích thước MBTiles, thời gian build, RAM/disk hay số liệu thiết bị.
+
+## Vấn đề mở / rủi ro
+- Cần xác minh trạng thái sau commit tài liệu, gồm 3 commit tạo file và Actions.
+- Cần xác định API tạo Android project/Gradle tương thích và pin phiên bản ổn định.
+- Cần xác minh style/TileJSON OpenFreeMap, attribution và điều khoản trước tích hợp.
+- Cần kiểm tra runner và cách tạo Release asset an toàn; tránh quyền workflow dư thừa.
+- Cần chọn nguồn DEM có license phân phối rõ ràng.
+- Cần kiểm tra Geofabrik có đủ dữ liệu Hoàng Sa/Trường Sa; không tự suy đoán.
+- Chủ dự án chưa cài APK vì chưa có APK.
+
+## Bài học
+- Không commit secrets/keystore vào repo public.
+- Không giả định Actions có đủ tài nguyên dựng dữ liệu toàn quốc; benchmark trước.
+- Không dùng tile online làm kho offline trái điều khoản.
+- CI xanh không đồng nghĩa app đã được cài và chạy trên điện thoại thật.
