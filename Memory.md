@@ -2,13 +2,17 @@
 
 ## Trạng thái hiện tại
 - Ngày khởi tạo: 2026-11-30.
-- Giai đoạn: GĐ1 — Dữ liệu (benchmark vùng Bắc Giang–Bắc Ninh đã chạy thành công; chuẩn bị kiểm thử MBTiles trên app và thiết kế benchmark mở rộng).
+- Giai đoạn: GĐ1 — thử tích hợp MBTiles vào Android. Benchmark vùng Bắc Giang–Bắc Ninh đã chạy thành công; chưa xác nhận offline trên thiết bị.
 - Trạng thái repo lúc khởi tạo: public; nhánh mặc định `main`; trước phiên khởi tạo chỉ có 1 commit `Initial commit`; README ban đầu chỉ có tiêu đề `# vn-map`.
 - Ba tài liệu nền tảng đã được tạo và xác minh đọc lại từ nhánh main theo sự đồng ý của chủ dự án. Đã bổ sung hướng dẫn cho AI agents, README và thư mục khung GĐ0.
 - Đã tạo mã Android khởi tạo, workflow CI và tích hợp style online. CI run #4 build APK debug thành công. Chủ dự án xác nhận đã tải APK, cài đặt thành công trên Android thật và bản đồ hiển thị. GĐ0 đã qua cổng kiểm tra; chưa có dữ liệu offline.
 - Run #1 thất bại do SDK platform 37; cấu hình đã chuyển sang SDK 36 và Compose BOM 2026.06.01. Run #4 trên commit `3e3ed009141e3bca86f7bfcbe62858218d956955` hoàn tất success.
 
 ## Việc hôm nay
+- [x] Phiên 8: đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md; đối soát 10 commit gần nhất, mã Android và hai workflow.
+- [x] Kiểm tra job của Android CI run #4 (46361635671) và Data benchmark run #1 (46387662243): đều SUCCESS. Connector hiện không có API liệt kê 10 Actions runs mới nhất; ghi rõ giới hạn.
+- [x] Xác minh hướng nạp MBTiles qua MapLibre Native: tài liệu/maintainer xác nhận giao thức mbtiles://; file phải nằm trên filesystem. Chưa xác minh riêng SDK 13.5.4.
+- [x] Cập nhật Handover sang ĐANG CHẠY phiên 8; commit e322c9d.
 - [x] Đối soát đầu phiên: đọc đầy đủ ba tài liệu nền tảng, kiểm tra 15 commit gần nhất và 10 Actions runs; main không có thay đổi sau phiên 5, Android CI run #4 vẫn success.
 - [x] Đọc README/`pom.xml` đúng tag Planetiler OpenMapTiles v3.16; xác minh tag commit `5be22807170439320354b39ed9b390aa796a2cee`, Docker image digest Linux AMD64 và yêu cầu Java 21 của tag.
 - [x] Chọn Geofabrik snapshot cố định `vietnam-261127.osm.pbf`, có MD5 sidecar; dùng Osmium cắt vùng Bắc Giang–Bắc Ninh trước khi Planetiler xử lý để giảm RAM/disk.
@@ -39,6 +43,9 @@
 - [x] Xác nhận cài đặt, mở ứng dụng và bản đồ online hiển thị trên Android thật (chủ dự án xác nhận ngày 2026-11-30).
 
 ### GĐ1 — Dữ liệu
+- [ ] Tích hợp thử MBTiles MVT vào MapLibre Android 13.5.4 bằng mbtiles://; cần xác minh API/SDK thực tế trước khi kết luận.
+- [ ] Tạo workflow thủ công tái tạo MBTiles thử nghiệm trong CI và đóng gói vào APK artifact, không commit file dữ liệu.
+- [ ] Xây dựng style local và xử lý glyph/sprite; style online hiện tại không đáp ứng offline hoàn chỉnh.
 - [x] Rà soát nguồn OSM/Geofabrik, Planetiler, điều khoản và giới hạn runner; benchmark khu vực đã chạy thành công. Chỉ chứng minh pipeline vùng nhỏ, không chứng minh build toàn quốc.
 - [x] Chọn vùng benchmark bounding box `105.9,21.0,106.5,21.6` (W,S,E,N), cắt từ Geofabrik Vietnam snapshot bằng Osmium `complete_ways`; script sẽ kiểm tra MD5 và ghi SHA-256.
 - [x] Chạy workflow benchmark Geofabrik + Planetiler; exit code 0, tạo MBTiles 716.800 bytes, 33 tiles, zoom 0–11; SQLite integrity ok.
@@ -124,6 +131,8 @@
 - Workflow `.github/workflows/build-data-benchmark.yml` chạy thủ công trên `ubuntu-24.04`, timeout 60 phút, quyền `contents: read`; artifact giữ 3 ngày. Script dùng Osmium 1.16.0-1build1 và Docker image Planetiler OpenMapTiles v3.16 pin SHA-256. Chủ dự án đã chạy thành công; kết quả chi tiết ở `docs/data-pipeline-benchmark.md`.
 
 ## Vấn đề mở / rủi ro
+- Giao thức mbtiles:// được tài liệu MapLibre hỗ trợ ở Native, nhưng cần kiểm tra trực tiếp với dependency hiện tại org.maplibre.gl:android-sdk:13.5.4; không nâng SDK trước khi thử.
+- MBTiles benchmark là vector MVT OpenMapTiles. Style hiện tại là OpenFreeMap online; glyph/sprite có thể vẫn gọi mạng. Thay riêng nguồn tile không đủ để xác nhận offline.
 - Cần benchmark vùng lớn hơn trước khi quyết định phạm vi offline toàn quốc. Run thực tế vừa qua báo 15 GiB RAM và 145 GiB root filesystem; khác thông số runner chung 16GB RAM/14GB SSD trong tài liệu đã tham khảo. Phải lấy số đo thực tế từng runner/run.
 - Planetiler OpenMapTiles v3.16: README tại tag yêu cầu Java 21+ nếu build source; image Docker cố định đã xác định digest. Nhánh main hiện có snapshot mới dùng Java 25; không dùng snapshot cho benchmark. Attribution OpenMapTiles.org và OpenStreetMap contributors; code BSD, cartographic decisions CC-BY.
 - Cần xác minh style/TileJSON OpenFreeMap, attribution và điều khoản trước tích hợp.
@@ -147,3 +156,9 @@
 - Không giả định Actions có đủ tài nguyên dựng dữ liệu toàn quốc; benchmark trước.
 - Không dùng tile online làm kho offline trái điều khoản.
 - CI xanh không đồng nghĩa app đã được cài và chạy trên điện thoại thật.
+
+## Đối soát phiên 8
+- Commit đầu phiên: 3f86cdd32d50ffa367eacac06e1fa2a7f1e18ba0.
+- Commit bàn giao đang chạy: e322c9dfe313e3e41bb46bdf443f87d4058f93e1.
+- MainActivity chưa có tích hợp MBTiles; workflow build APK hiện không đưa MBTiles vào app.
+- MapLibre Native Android có API VectorSource/TileSet và tài liệu chính thức MVT; protocol mbtiles:// có xác nhận trong tài liệu MapLibre Native/Flutter và maintainer discussion. Phiên bản 13.5.4 chưa được kiểm thử.
