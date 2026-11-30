@@ -1,8 +1,10 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO  
-Phiên số: 1 · AI/mode: GPT-6 · Bắt đầu: 2026-11-30 · Kết thúc: 2026-11-30  
+Trạng thái: ĐANG CHẠY  
+Phiên số: 1 · AI/mode: GPT-6 · Bắt đầu: 2026-11-30 · Kết thúc: Đang thực hiện  
 Commit cuối: `4f3fdeb328d1d56c718afaa6c1fbd03dd15fbb86` · Actions: chưa có workflow / chưa chạy
+
+Mục tiêu phiên 2: hoàn tất tài liệu điều hướng AI, README và khung thư mục GĐ0.
 
 ## Mục tiêu dự án
 Xây dựng ứng dụng bản đồ Việt Nam chạy online và offline, Android trước, iOS sau v1.0.
