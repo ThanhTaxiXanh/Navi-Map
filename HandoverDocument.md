@@ -2,7 +2,7 @@
 
 Trạng thái: ĐÃ BÀN GIAO — chờ chạy workflow thử nghiệm
 Phiên số: 8 · AI/mode: GPT-6 · Ngày: 2026-11-30
-Commit cuối: 2178c23be78e1461f9080d4c7daa3a9369f57e26
+Commit Memory mới nhất: c17591944647b40b939ca828d62bf6fe15265a18
 Giai đoạn: GĐ1 — thử tích hợp MBTiles vào Android
 Actions đã đối soát: Android CI run #4 SUCCESS (46361635671); Data benchmark run #1 SUCCESS (46387662243). Chưa truy xuất được trạng thái run Android CI mới do connector không cung cấp danh sách runs.
 
@@ -30,6 +30,7 @@ Actions đã đối soát: Android CI run #4 SUCCESS (46361635671); Data benchma
   - `e4a1d14`: SHA-256 streaming.
   - `2ec734e`: README hướng dẫn.
   - `2178c23`: Memory trạng thái triển khai.
+- `c175919`: đối soát commit bàn giao cuối phiên.
 
 ## Chưa xác minh / rủi ro
 - Chưa chạy workflow Android MBTiles test; chưa có APK artifact.
