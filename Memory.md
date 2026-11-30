@@ -12,6 +12,10 @@
 - [x] Phiên 8: đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md; đối soát 10 commit gần nhất, mã Android và hai workflow.
 - [x] Kiểm tra job của Android CI run #4 (46361635671) và Data benchmark run #1 (46387662243): đều SUCCESS. Connector hiện không có API liệt kê 10 Actions runs mới nhất; ghi rõ giới hạn.
 - [x] Xác minh hướng nạp MBTiles qua MapLibre Native: tài liệu/maintainer xác nhận giao thức mbtiles://; file phải nằm trên filesystem. Chưa xác minh riêng SDK 13.5.4.
+- [x] Thêm nhánh đọc MBTiles trong MainActivity: copy asset ra filesDir, kiểm tra SHA-256 theo luồng, dùng style vector local không phụ thuộc glyph/sprite.
+- [x] Tạo workflow Android MBTiles test (manual): tái tạo MBTiles trong CI, đóng gói tạm vào APK và upload artifact; không commit file MBTiles.
+- [x] Cập nhật README hướng dẫn chạy workflow và thử nghiệm trên điện thoại.
+- [ ] Chạy workflow Android MBTiles test (manual), xác minh APK build và thử cài/airplane mode trên Android thật.
 - [x] Cập nhật Handover sang ĐANG CHẠY phiên 8; commit e322c9d.
 - [x] Đối soát đầu phiên: đọc đầy đủ ba tài liệu nền tảng, kiểm tra 15 commit gần nhất và 10 Actions runs; main không có thay đổi sau phiên 5, Android CI run #4 vẫn success.
 - [x] Đọc README/`pom.xml` đúng tag Planetiler OpenMapTiles v3.16; xác minh tag commit `5be22807170439320354b39ed9b390aa796a2cee`, Docker image digest Linux AMD64 và yêu cầu Java 21 của tag.
@@ -158,6 +162,11 @@
 - CI xanh không đồng nghĩa app đã được cài và chạy trên điện thoại thật.
 
 ## Đối soát phiên 8
+- Commit triển khai MainActivity: f95a5f4ce035b741eaadabb20d537bc0ee89eb8f.
+- Commit kiểm tra SHA-256 streaming: e4a1d14df7e3271628775983331c9e8cc5307020.
+- Commit workflow test thủ công: 31f9ec34f21a3b3d360d054f9758e17e0843ea0f.
+- Commit hướng dẫn README: 2ec734e97ae980664d408023493344a224ce909f.
+- Workflow Android MBTiles test chưa được chạy; chưa có APK thử nghiệm. Connector không cung cấp thao tác dispatch/list workflow runs nên chủ dự án cần khởi chạy từ GitHub mobile.
 - Commit đầu phiên: 3f86cdd32d50ffa367eacac06e1fa2a7f1e18ba0.
 - Commit bàn giao đang chạy: e322c9dfe313e3e41bb46bdf443f87d4058f93e1.
 - MainActivity chưa có tích hợp MBTiles; workflow build APK hiện không đưa MBTiles vào app.
