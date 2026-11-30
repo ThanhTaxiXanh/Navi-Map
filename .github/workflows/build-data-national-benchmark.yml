@@ -1,0 +1,53 @@
+name: National data benchmark (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: navi-map-national-data-benchmark
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    name: Build and inspect Vietnam-wide MBTiles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Install pinned Osmium tool
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes osmium-tool=1.16.0-1build1
+          osmium --version
+
+      - name: Run nationwide Planetiler benchmark
+        id: benchmark
+        run: bash data-pipeline/scripts/benchmark-planetiler-national.sh
+
+      - name: Upload MBTiles and benchmark evidence
+        if: always() && steps.benchmark.outputs.mbtiles_upload == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: navi-map-national-benchmark
+          path: |
+            benchmark-logs/
+            benchmark-data/vietnam-national-z0-11.mbtiles
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 3
+
+      - name: Upload diagnostics only
+        if: always() && steps.benchmark.outputs.mbtiles_upload != 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: navi-map-national-benchmark
+          path: benchmark-logs/
+          if-no-files-found: warn
+          retention-days: 3
