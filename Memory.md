@@ -89,10 +89,11 @@
 - Repo ban đầu: size metadata 0 KB; root chỉ README.md (8 bytes).
 - Commits ban đầu: 1.
 - Actions runs ban đầu: 0.
+- Chưa có APK build thành công; workflow run #1 thất bại do SDK platform 37 không có trên runner/sdkmanager. Run #2 đang in_progress nhưng chưa có steps; run #4 pending sau khi cập nhật workflow sang SDK 36.
 - Chưa có benchmark Planetiler, kích thước MBTiles, thời gian build, RAM/disk hay số liệu thiết bị.
 
 ## Vấn đề mở / rủi ro
-- Cần xác minh workflow run sau khi hạ SDK về 36; run đầu tiên lỗi do platform 37 không tồn tại trên sdkmanager.
+- Cần theo dõi run #4 (commit workflow đã dùng platform 36); run #2 là attempt cũ dùng workflow chưa sửa và có thể kết thúc lỗi/cancel.
 - Cần xác định API tạo Android project/Gradle tương thích và pin phiên bản ổn định.
 - Cần xác minh style/TileJSON OpenFreeMap, attribution và điều khoản trước tích hợp.
 - Cần kiểm tra runner và cách tạo Release asset an toàn; tránh quyền workflow dư thừa.
