@@ -1,14 +1,14 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 10, khảo sát và triển khai glyph/font offline tiếng Việt
-Phiên số: 10 · AI/mode: GPT-6 · Ngày: 2026-11-30
+Trạng thái: ĐANG CHẠY — phiên 12, benchmark Planetiler toàn Việt Nam zoom 0–11
+Phiên số: 12 · AI/mode: GPT-6 · Ngày: 2026-12-01
 Commit Memory mới nhất: 2457bf674df0cd3739fd82adf4f841bfbe137e50
-Commit mã/workflow gần nhất: 3f01b3b6441cb41513885c5e639013e450b096e3
+Commit nền main: 7e932f30271232c0249b6f4992c20a880e2d0e1b
 Giai đoạn: GĐ1 — dữ liệu MBTiles; đã có bằng chứng offline thiết bị thật cho vùng thử nghiệm
 Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), Android CI run (46391207981) SUCCESS, Data benchmark run #1 SUCCESS (46387662243).
 
 ## Mục tiêu phiên
-Đối soát phiên 9; khảo sát cách MapLibre Native Android 13.5.4 dùng glyph/font local; triển khai thử nghiệm glyph PBF đóng gói trong APK và symbol layers tiếng Việt nếu xác minh được giải pháp tương thích. Giữ thay đổi rủi ro trên nhánh WIP, không đưa binary dữ liệu lớn vào Git.
+Điều chỉnh lại bằng chứng thiết bị: chỉ Bắc Giang hiển thị tên đường tiếng Việt; Bắc Ninh và các tỉnh/thành khác chưa hiển thị. Xây dựng workflow benchmark trực tiếp toàn bộ Geofabrik Vietnam PBF bằng Planetiler, zoom 0–11, đo RAM/disk/thời gian/dung lượng và kiểm tra layer `transportation_name` tại các đô thị đại diện. Giữ thay đổi trên nhánh WIP, không đưa PBF/MBTiles vào Git.
 
 ## Giai đoạn và cổng
 - GĐ0: ĐẠT — APK build, cài đặt và bản đồ online hiển thị trên Android thật.
@@ -64,3 +64,10 @@ Hiện chưa cần thao tác mới. Khi có APK kiểm thử glyph/style hoặc 
 - Phiên 7: phân tích artifact benchmark; MBTiles vùng nhỏ hợp lệ; cập nhật docs.
 - Phiên 6: tạo pipeline benchmark Planetiler.
 - Phiên 2–4: tạo Android app, CI và nghiệm thu bản đồ online trên thiết bị.
+
+
+## Phiên 12 — bắt đầu benchmark toàn quốc (2026-12-01)
+- Chủ dự án đính chính: chỉ Bắc Giang hiển thị tên đường tiếng Việt; Bắc Ninh cũng chưa hiển thị. Hà Nội, Đà Nẵng, TP. Hồ Chí Minh và các tỉnh thành còn lại chưa hiển thị.
+- Không dùng kết quả quan sát cũ để kết luận Bắc Ninh đã có nhãn đường. Cần đối chiếu trực tiếp tile data theo tọa độ.
+- Quyết định triển khai benchmark toàn bộ Vietnam PBF, không cắt vùng Osmium. Lần đầu giữ zoom 0–11 để đo an toàn trên standard GitHub runner 4 vCPU/16 GB RAM; sau khi có số liệu mới quyết định zoom 12–14.
+- Cần xác minh layer `transportation_name`, số feature có `name`, `name:vi` tại Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng và TP.HCM.
