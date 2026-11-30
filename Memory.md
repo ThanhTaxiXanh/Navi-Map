@@ -2,7 +2,7 @@
 
 ## Trạng thái hiện tại
 - Ngày khởi tạo: 2026-11-30.
-- Giai đoạn: GĐ1 — tích hợp dữ liệu MBTiles. Benchmark vùng Bắc Giang–Bắc Ninh thành công; APK MBTiles build thành công và chủ dự án xác nhận bản đồ hiển thị khi bật chế độ máy bay trên Android thật. Offline đã được xác minh trong phạm vi vùng thử nghiệm; chưa có độ phủ toàn quốc.
+- Giai đoạn: GĐ1 — tích hợp dữ liệu MBTiles. Benchmark vùng nhỏ thành công; APK MBTiles mở offline trên Android thật trong phạm vi gói thử nghiệm. Chưa có MBTiles chi tiết toàn quốc. Chủ dự án đính chính tên đường tiếng Việt chỉ hiển thị tại Bắc Giang; Bắc Ninh và các tỉnh/thành khác chưa hiển thị.
 - Trạng thái repo lúc khởi tạo: public; nhánh mặc định `main`; trước phiên khởi tạo chỉ có 1 commit `Initial commit`; README ban đầu chỉ có tiêu đề `# vn-map`.
 - Ba tài liệu nền tảng đã được tạo và xác minh đọc lại từ nhánh main theo sự đồng ý của chủ dự án. Đã bổ sung hướng dẫn cho AI agents, README và thư mục khung GĐ0.
 - Đã tạo mã Android khởi tạo, workflow CI và tích hợp style online. CI run #4 build APK debug thành công. Chủ dự án xác nhận đã tải APK, cài đặt thành công trên Android thật và bản đồ hiển thị. GĐ0 đã qua cổng kiểm tra; chưa có dữ liệu offline.
@@ -178,3 +178,14 @@
 ## Nhật ký xác minh thiết bị mới nhất
 - 2026-11-30: Chủ dự án báo đã tải/cài APK MBTiles mới nhất, bật chế độ máy bay vẫn mở và xem được bản đồ. Đây là xác nhận thiết bị thật; chưa có ảnh/log đính kèm. Chứng minh luồng MBTiles local hoạt động cho vùng dữ liệu đóng gói; không chứng minh độ phủ ngoài bounds, nhãn tiếng Việt, glyph/sprite hoặc toàn quốc.
 - Android MBTiles test workflow run #1: `46392968204`, commit `3f01b3b6441cb41513885c5e639013e450b096e3`, job `Build APK with regional MBTiles` SUCCESS. URL: https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46392968204.
+
+
+## Đính chính kiểm thử nhãn đường và chuẩn bị benchmark toàn quốc — 2026-12-01
+- Chủ dự án đính chính kết quả thiết bị: tên đường tiếng Việt chỉ hiển thị ở Bắc Giang; Bắc Ninh cũng chưa hiển thị, tương tự Hà Nội, Đà Nẵng, TP. Hồ Chí Minh và các tỉnh/thành khác. Không dùng ghi nhận cũ rằng Bắc Ninh có nhãn đường.
+- Đã tạo nhánh `wip/2026-12-01-national-benchmark` từ main để tách riêng pipeline benchmark toàn quốc khỏi PR font Noto Sans #1.
+- Đã thêm `data-pipeline/scripts/benchmark-planetiler-national.sh`: tải snapshot Geofabrik cố định, kiểm tra MD5 + SHA-256, đọc bounds từ PBF, chạy Planetiler trực tiếp trên toàn bộ PBF (không cắt vùng), zoom 0–11, 4 threads, heap 8 GiB, container 12 GiB; đo thời gian/RAM/disk và kiểm tra MBTiles.
+- Đã thêm `data-pipeline/scripts/inspect-national-mbtiles.py`: kiểm tra SQLite/metadata/tile counts và giải mã MVT để đếm layer `transportation_name`, feature có tên và `name:vi` trong cửa sổ 3×3 tiles z10/z11 tại Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng, TP.HCM.
+- Đã thêm workflow manual-only `.github/workflows/build-data-national-benchmark.yml`, timeout 180 phút, quyền `contents: read`, không secrets, không publish. MBTiles chỉ đính kèm artifact nếu <=350 MiB; nếu lớn hơn chỉ upload diagnostics để hạn chế dùng quota artifact.
+- Đã cập nhật `docs/data-pipeline-benchmark.md` và README hướng dẫn chạy từ GitHub mobile.
+- Trạng thái: mã/workflow mới được ghi lên nhánh WIP; **chưa chạy benchmark toàn quốc**, chưa có kết quả RAM/disk/time/size hoặc kiểm chứng nhãn đường ngoài Bắc Giang.
+- Cấu hình zoom 0–11 là benchmark quốc gia bước đầu. Chỉ quyết định mở rộng zoom 12–14 sau khi đo thực tế; không tuyên bố đây là bộ dữ liệu điều hướng chi tiết hoàn chỉnh.
