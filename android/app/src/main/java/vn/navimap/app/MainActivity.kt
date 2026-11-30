@@ -53,9 +53,6 @@ class MainActivity : ComponentActivity() {
     private fun installBundledOfflineTiles(): File? {
         val target = File(filesDir, OFFLINE_FILE_NAME)
         return try {
-            assets.open(OFFLINE_ASSET_NAME).use { input ->
-                target.outputStream().use { output -> input.copyTo(output) }
-            }
             val expectedHash = assets.open(OFFLINE_HASH_ASSET_NAME)
                 .bufferedReader()
                 .use { it.readText().trim().lowercase() }
@@ -63,10 +60,12 @@ class MainActivity : ComponentActivity() {
                 target.delete()
                 return null
             }
-            val actualHash = MessageDigest.getInstance("SHA-256")
-                .digest(target.readBytes())
-                .joinToString("") { "%02x".format(it) }
-            if (actualHash != expectedHash || target.length() == 0L) {
+            if (!target.isFile || sha256(target) != expectedHash) {
+                assets.open(OFFLINE_ASSET_NAME).use { input ->
+                    target.outputStream().use { output -> input.copyTo(output) }
+                }
+            }
+            if (target.length() == 0L || sha256(target) != expectedHash) {
                 target.delete()
                 null
             } else {
@@ -75,6 +74,21 @@ class MainActivity : ComponentActivity() {
         } catch (_: IOException) {
             target.delete()
             null
+        }
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().buffered().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") {
+            "%02x".format(it.toInt() and 0xff)
         }
     }
 
