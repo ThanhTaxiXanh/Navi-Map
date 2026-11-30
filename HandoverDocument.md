@@ -2,29 +2,29 @@
 
 Trạng thái: ĐANG CHẠY — phiên 12, benchmark Planetiler toàn Việt Nam zoom 0–11
 Phiên số: 12 · AI/mode: GPT-6 · Ngày: 2026-12-01
-Commit Memory mới nhất: 2457bf674df0cd3739fd82adf4f841bfbe137e50
-Commit nền main: 7e932f30271232c0249b6f4992c20a880e2d0e1b
-Giai đoạn: GĐ1 — dữ liệu MBTiles; đã có bằng chứng offline thiết bị thật cho vùng thử nghiệm
-Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), Android CI run (46391207981) SUCCESS, Data benchmark run #1 SUCCESS (46387662243).
+Commit Memory mới nhất: 86131a772d8d4d63f909579d9786755a91da060f
+Commit workflow gần nhất: 1e75ef62abcf561742ad87cc224203a0319bbdd6
+Giai đoạn: GĐ1 — dữ liệu MBTiles; offline mới được xác nhận trong phạm vi gói thử nghiệm, chưa có độ phủ chi tiết toàn quốc
+Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), Android CI run #14 SUCCESS (46528228949, trên nhánh font WIP), Data benchmark vùng run #1 SUCCESS (46387662243). Workflow benchmark toàn quốc mới được thêm, CHƯA CHẠY.
 
 ## Mục tiêu phiên
 Điều chỉnh lại bằng chứng thiết bị: chỉ Bắc Giang hiển thị tên đường tiếng Việt; Bắc Ninh và các tỉnh/thành khác chưa hiển thị. Xây dựng workflow benchmark trực tiếp toàn bộ Geofabrik Vietnam PBF bằng Planetiler, zoom 0–11, đo RAM/disk/thời gian/dung lượng và kiểm tra layer `transportation_name` tại các đô thị đại diện. Giữ thay đổi trên nhánh WIP, không đưa PBF/MBTiles vào Git.
 
 ## Giai đoạn và cổng
 - GĐ0: ĐẠT — APK build, cài đặt và bản đồ online hiển thị trên Android thật.
-- GĐ1: benchmark vùng Bắc Giang–Bắc Ninh đạt; tạo MBTiles, kiểm tra metadata/SQLite/MVT; APK thử nghiệm tích hợp dữ liệu cục bộ. Chưa đạt độ phủ toàn quốc, nhãn tiếng Việt, glyph/sprite và kiểm tra đảo/biển.
+- GĐ1: benchmark vùng nhỏ đã tạo MBTiles hợp lệ; dữ liệu đường tiếng Việt chỉ được chủ dự án xác nhận hiển thị ở Bắc Giang, không hiển thị ở Bắc Ninh hay các tỉnh/thành khác. Benchmark toàn quốc zoom 0–11 đã được chuẩn bị nhưng chưa chạy.
 - GĐ2: ĐẠT MỘT PHẦN — chủ dự án xác nhận bật chế độ máy bay vẫn mở và xem được bản đồ trên APK MBTiles. Đây là kiểm thử offline thực tế đầu tiên, chỉ trong phạm vi dữ liệu đóng gói.
 
 ## Đã làm và bằng chứng
 - Đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md; đối soát 15 commit gần nhất và Actions gần nhất.
 - Xác minh workflow Android MBTiles test run #1: `46392968204`, commit `3f01b3b6441cb41513885c5e639013e450b096e3`, job `Build APK with regional MBTiles` SUCCESS.
-- Chủ dự án xác nhận (2026-11-30): đã tải và cài APK mới nhất; bật chế độ máy bay vẫn mở và xem được bản đồ.
-- Kết luận hợp lệ: MapLibre Native nạp MBTiles local và render được trên thiết bị thật mà không cần Internet, trong vùng MBTiles thử nghiệm Bắc Giang–Bắc Ninh.
+- Chủ dự án xác nhận (2026-11-30): đã tải và cài APK MBTiles; bật chế độ máy bay vẫn mở và xem được bản đồ trong vùng thử nghiệm.
+- Chủ dự án đính chính ngày 2026-12-01: tên đường tiếng Việt chỉ hiển thị tại Bắc Giang; Bắc Ninh, Hà Nội, Đà Nẵng, TP. Hồ Chí Minh và các tỉnh/thành khác chưa hiển thị.
 - Chưa có ảnh/log thiết bị đính kèm; kết quả hiện dựa trên xác nhận trực tiếp của chủ dự án.
 - Không được suy rộng kết quả thành offline toàn Việt Nam hoặc bản đồ dẫn đường đã sẵn sàng.
 
 ## Các giới hạn còn lại
-- Gói thử nghiệm chỉ có 33 vector tiles ở zoom 0–11 và phạm vi bounding box benchmark; ngoài bounds có thể trống.
+- Gói thử nghiệm chỉ có 33 vector tiles ở zoom 0–11 và phạm vi bbox benchmark; ngoài bounds có thể trống. Việc chỉ thấy nhãn đường tại Bắc Giang là quan sát thiết bị, chưa xác định được thiếu feature, thiếu tên trong thuộc tính hay lỗi style.
 - Style offline thử nghiệm chỉ vẽ các lớp cơ bản; chưa có nhãn địa danh, glyph tiếng Việt và sprite local.
 - Chưa xác minh pan/zoom qua toàn bộ bounds, ranh giới tile, hành vi ngoài vùng phủ, attribution trong mọi trạng thái, hay không có request mạng ở tầng log.
 - Chưa kiểm thử file thiếu, checksum sai, metadata lỗi, dung lượng thấp và xử lý phục hồi.
@@ -32,22 +32,23 @@ Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), An
 - Chưa xác minh Hoàng Sa, Trường Sa, Biển Đông và dữ liệu/nhãn liên quan.
 
 ## Việc tiếp theo
-1. Tiếp tục mở rộng dữ liệu theo từng vùng/zoom sau benchmark; trước mắt chuẩn bị benchmark vùng lớn hơn và đo tài nguyên, không chạy full Vietnam đột ngột.
-2. Bổ sung glyph/font và sprite offline; tạo style local có nhãn tiếng Việt dùng `name:vi` ưu tiên, fallback hợp lý.
-3. Kiểm tra attribution luôn hiển thị và rà soát license của từng nguồn.
-4. Thiết kế/hoàn thiện TileRepository, xác minh protocol MBTiles/TMS-Y/gzip và kiểm thử ranh giới tile; chỉ thêm LocalTileServer khi cần theo kiến trúc đã chốt.
-5. Kiểm thử thiết bị: pan/zoom ở nhiều mức, di chuyển ra ngoài bounds rồi quay lại, đóng/mở app khi airplane mode, kiểm tra không request mạng.
-6. Xây dựng quy trình vùng dữ liệu/manifest/checksum và sau đó mới triển khai quản lý tải, cập nhật, rollback.
-7. Audit dữ liệu Hoàng Sa, Trường Sa, Biển Đông trước khi mở rộng thành gói Việt Nam.
+1. Chạy workflow **National data benchmark (manual)** trên nhánh `wip/2026-12-01-national-benchmark`; tải artifact và phân tích RAM/disk/time/size, MBTiles integrity và báo cáo city road layers.
+2. Nếu workflow thất bại, phân tích log/nguồn tài nguyên; nếu thành công, xác định layer `transportation_name` và tên `name`/`name:vi` ở Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng, TP.HCM.
+3. Dựa trên số liệu thực tế, quyết định build zoom 12–14 toàn quốc hay chia vùng có overlap; không hạ chất lượng âm thầm.
+4. Nếu tile có tên nhưng app không vẽ, kiểm tra style/font/zoom filter trên Android thật; nếu tile thiếu feature hoặc tên, kiểm tra nguồn OSM/profile trước.
+5. Kiểm tra attribution và license; audit Hoàng Sa, Trường Sa, Biển Đông.
+6. Hoàn thiện TileRepository, TMS-Y/gzip, glyph/sprite offline, manifest/checksum và xử lý lỗi.
+7. Sau khi coverage và renderer được xác minh, kiểm thử offline sâu trên thiết bị.
 
 ## Quyết định
 - Giữ thử nghiệm native `mbtiles://` vì đã qua kiểm thử offline đầu tiên trên SDK hiện dùng; chưa thay kiến trúc.
 - Không đưa MBTiles hoặc dữ liệu lớn vào Git; chỉ dùng artifact/release phù hợp.
-- Kết quả offline hiện chỉ áp dụng cho vùng thử nghiệm; không tuyên bố phủ toàn quốc.
-- Ưu tiên hoàn thiện glyph/sprite/style và benchmark vùng lớn hơn trước khi xây pipeline phát hành dữ liệu rộng.
+- Kết quả offline hiện chỉ áp dụng cho gói thử nghiệm; không tuyên bố phủ toàn quốc.
+- Đã được chủ dự án đồng ý mở rộng benchmark trực tiếp toàn bộ Vietnam PBF ở zoom 0–11 trước; chỉ nâng zoom sau khi có số đo tài nguyên.
+- Không thay font/style chỉ dựa trên việc tên đường vắng mặt ở đô thị; trước tiên xác minh dữ liệu `transportation_name` và thuộc tính tên trong MBTiles.
 
 ## Thao tác chủ dự án
-Hiện chưa cần thao tác mới. Khi có APK kiểm thử glyph/style hoặc vùng dữ liệu mở rộng, sẽ gửi workflow và các bước test ngắn qua GitHub mobile.
+Chủ dự án cần chạy workflow bằng GitHub mobile: Actions → **National data benchmark (manual)** → Run workflow → chọn `wip/2026-12-01-national-benchmark` → Run workflow. Chờ tối đa theo job (timeout 180 phút), tải artifact `navi-map-national-benchmark` nếu được tạo; gửi lại ZIP hoặc ảnh/log nếu không tải được. Workflow chưa được chạy bởi trợ lý.
 
 ## Nguồn khảo sát
 - MapLibre Android VectorSource API: https://maplibre.org/maplibre-native/android/api/-map-libre%20-native%20-android/org.maplibre.android.style.sources/-vector-source/-vector-source.html
@@ -71,3 +72,12 @@ Hiện chưa cần thao tác mới. Khi có APK kiểm thử glyph/style hoặc 
 - Không dùng kết quả quan sát cũ để kết luận Bắc Ninh đã có nhãn đường. Cần đối chiếu trực tiếp tile data theo tọa độ.
 - Quyết định triển khai benchmark toàn bộ Vietnam PBF, không cắt vùng Osmium. Lần đầu giữ zoom 0–11 để đo an toàn trên standard GitHub runner 4 vCPU/16 GB RAM; sau khi có số liệu mới quyết định zoom 12–14.
 - Cần xác minh layer `transportation_name`, số feature có `name`, `name:vi` tại Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng và TP.HCM.
+
+
+## Phiên 12 — chuẩn bị benchmark toàn quốc (2026-12-01)
+- Đính chính thiết bị: chỉ Bắc Giang có tên đường tiếng Việt; Bắc Ninh cũng không hiển thị. Không dùng kết luận cũ rằng Bắc Ninh có nhãn.
+- Tạo nhánh `wip/2026-12-01-national-benchmark` từ main, tách biệt PR font Noto Sans #1.
+- Thêm script benchmark trực tiếp Geofabrik Vietnam PBF, bounds đọc từ dữ liệu thực, không cắt vùng; Planetiler OpenMapTiles v3.16, z0–11, 4 threads, heap 8 GiB, container 12 GiB, timeout 180 phút.
+- Thêm QA giải mã MVT, kiểm tra SQLite/metadata và đếm layer `transportation_name`/feature có `name`/`name:vi` trong cửa sổ 3×3 z10/z11 quanh 5 đô thị.
+- Thêm workflow manual-only, quyền `contents: read`, không secrets/publish. MBTiles chỉ upload nếu <=350 MiB; diagnostics luôn upload nếu job fail hoặc vượt ngưỡng.
+- Cập nhật README, Memory và docs benchmark. Không có MBTiles quốc gia nào được tạo trong phiên này; chưa chạy workflow.
