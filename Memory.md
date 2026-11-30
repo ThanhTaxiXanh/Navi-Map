@@ -4,7 +4,7 @@
 - Ngày khởi tạo: 2026-11-30.
 - Giai đoạn: GĐ0 — Nền móng.
 - Trạng thái repo lúc khởi tạo: public; nhánh mặc định `main`; trước phiên khởi tạo chỉ có 1 commit `Initial commit`; README ban đầu chỉ có tiêu đề `# vn-map`.
-- Ba tài liệu nền tảng đã được tạo và xác minh đọc lại từ nhánh main theo sự đồng ý của chủ dự án.
+- Ba tài liệu nền tảng đã được tạo và xác minh đọc lại từ nhánh main theo sự đồng ý của chủ dự án. Đã bổ sung hướng dẫn cho AI agents, README và thư mục khung GĐ0.
 - Chưa có mã Android, workflow CI, APK hoặc dữ liệu bản đồ.
 - Không có workflow run nào được ghi nhận tại thời điểm kiểm tra ban đầu.
 
@@ -21,9 +21,9 @@
 ## Kế hoạch và task
 ### GĐ0 — Nền móng
 - [x] Tạo tài liệu vận hành nền tảng.
-- [ ] Tạo AGENTS.md, CLAUDE.md, .github/copilot-instructions.md.
-- [ ] Tạo README hướng dẫn dự án và trạng thái.
-- [ ] Tạo khung thư mục theo SKILL.md.
+- [x] Tạo AGENTS.md, CLAUDE.md, .github/copilot-instructions.md.
+- [x] Cập nhật README hướng dẫn dự án và trạng thái.
+- [x] Tạo khung thư mục theo SKILL.md.
 - [ ] Tạo Android Gradle project Kotlin DSL + version catalog.
 - [ ] Tạo module app và màn hình Compose tối thiểu.
 - [ ] Tích hợp MapLibre Native với style online đã xác minh.
