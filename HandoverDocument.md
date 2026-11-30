@@ -2,8 +2,8 @@
 
 Trạng thái: ĐÃ BÀN GIAO — workflow benchmark toàn quốc đã chuẩn bị; chờ chủ dự án chạy thủ công
 Phiên số: 12 · AI/mode: GPT-6 · Ngày: 2026-12-01
-Commit Memory mới nhất: 9dca820bde618fef01bd8f99750244275ef9339b
-Commit workflow WIP: bd91693c4662e6a79c1f842a3b8e160c67b7059d; workflow dispatch main: ed726c17169572b393d8ebd6d60fe7ef987b31a0
+Commit Memory mới nhất: 17335b1d8cb3410d4dca7391cc328707f68e7236
+Commit workflow WIP: bd91693c4662e6a79c1f842a3b8e160c67b7059d; workflow dispatch main: ed726c17169572b393d8ebd6d60fe7ef987b31a0; script benchmark mới nhất: 23aa8990273fc7b248d9c4a4591beafdf6a7dfc8
 Giai đoạn: GĐ1 — dữ liệu MBTiles; offline mới được xác nhận trong phạm vi gói thử nghiệm, chưa có độ phủ chi tiết toàn quốc
 Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), Android CI run #14 SUCCESS (46528228949, trên nhánh font WIP), Data benchmark vùng run #1 SUCCESS (46387662243). Workflow benchmark toàn quốc mới được thêm, CHƯA CHẠY.
 
@@ -83,7 +83,7 @@ Chủ dự án cần chạy workflow bằng GitHub mobile: Actions → **Nationa
 - Thêm workflow manual-only, quyền `contents: read`, không secrets/publish. MBTiles chỉ upload nếu <=350 MiB; diagnostics luôn upload nếu job fail hoặc vượt ngưỡng.
 - Cập nhật README, Memory và docs benchmark. Không có MBTiles quốc gia nào được tạo trong phiên này; chưa chạy workflow.
 
-- PR #2 benchmark toàn quốc OPEN + DRAFT + mergeable, head `bd91693c4662e6a79c1f842a3b8e160c67b7059d`: https://github.com/ThanhTaxiXanh/Navi-Map/pull/2. PR #1 font Noto Sans vẫn là Draft riêng, chưa merge.
+- PR #2 benchmark toàn quốc OPEN + DRAFT, hiện mergeable: https://github.com/ThanhTaxiXanh/Navi-Map/pull/2. PR #1 font Noto Sans vẫn là Draft riêng, chưa merge.
 - Kiểm tra tĩnh script Bash, Python và YAML thành công trong môi trường làm việc; chưa chạy GitHub Actions benchmark và chưa có MBTiles toàn quốc.
 
 - Đã thêm bản workflow dispatch manual-only lên `main` (commit `9811f45053186a4ad888f890905d1a18ba0dc37f`) vì GitHub yêu cầu file `workflow_dispatch` nằm trên default branch; input `source_ref` trỏ tới nhánh WIP chứa script. Bản WIP được đồng bộ ở commit `78e41a1eaae754c53fe30fa8c6d98e4388e9fb95`.
