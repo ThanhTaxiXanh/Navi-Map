@@ -4,7 +4,7 @@
 - Ngày khởi tạo: 2026-11-30.
 - Giai đoạn: GĐ0 — Nền móng.
 - Trạng thái repo lúc khởi tạo: public; nhánh mặc định `main`; trước phiên khởi tạo chỉ có 1 commit `Initial commit`; README ban đầu chỉ có tiêu đề `# vn-map`.
-- Ba tài liệu nền tảng được tạo trong phiên này theo sự đồng ý của chủ dự án.
+- Ba tài liệu nền tảng đã được tạo và xác minh đọc lại từ nhánh main theo sự đồng ý của chủ dự án.
 - Chưa có mã Android, workflow CI, APK hoặc dữ liệu bản đồ.
 - Không có workflow run nào được ghi nhận tại thời điểm kiểm tra ban đầu.
 
@@ -13,6 +13,7 @@
 - [x] Kiểm tra nhánh, commit, root tree và GitHub Actions.
 - [x] Đọc Master Prompt gốc được cung cấp trong hội thoại.
 - [x] Tạo SKILL.md phiên bản 2.0 với các sửa đổi bảo mật P0.
+- [x] Tạo Memory.md và HandoverDocument.md; xác minh đọc lại được từ nhánh main.
 - [ ] Tạo cấu trúc Android/Gradle tối thiểu.
 - [ ] Tạo CI build/test cơ bản.
 - [ ] Build APK debug từ Actions và nhờ chủ dự án cài thử.
