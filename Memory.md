@@ -5,8 +5,8 @@
 - Giai đoạn: GĐ0 — Nền móng.
 - Trạng thái repo lúc khởi tạo: public; nhánh mặc định `main`; trước phiên khởi tạo chỉ có 1 commit `Initial commit`; README ban đầu chỉ có tiêu đề `# vn-map`.
 - Ba tài liệu nền tảng đã được tạo và xác minh đọc lại từ nhánh main theo sự đồng ý của chủ dự án. Đã bổ sung hướng dẫn cho AI agents, README và thư mục khung GĐ0.
-- Chưa có mã Android, workflow CI, APK hoặc dữ liệu bản đồ.
-- Không có workflow run nào được ghi nhận tại thời điểm kiểm tra ban đầu.
+- Đã tạo mã Android khởi tạo, workflow CI và tích hợp style online; chưa có APK được build thành công hoặc dữ liệu offline.
+- CI run đầu tiên thất bại do runner không tìm thấy SDK platform 37; đã hạ compileSdk/SDK package xuống 36 và Compose BOM về 2026.06.01. Run mới đang chờ chạy; chưa có build pass.
 
 ## Việc hôm nay
 - [x] Kiểm tra quyền truy cập repo và quyền push.
@@ -14,7 +14,7 @@
 - [x] Đọc Master Prompt gốc được cung cấp trong hội thoại.
 - [x] Tạo SKILL.md phiên bản 2.0 với các sửa đổi bảo mật P0.
 - [x] Tạo Memory.md và HandoverDocument.md; xác minh đọc lại được từ nhánh main.
-- [ ] Tạo cấu trúc Android/Gradle tối thiểu.
+- [x] Tạo cấu trúc Android/Gradle tối thiểu.
 - [ ] Tạo CI build/test cơ bản.
 - [ ] Build APK debug từ Actions và nhờ chủ dự án cài thử.
 
@@ -24,10 +24,10 @@
 - [x] Tạo AGENTS.md, CLAUDE.md, .github/copilot-instructions.md.
 - [x] Cập nhật README hướng dẫn dự án và trạng thái.
 - [x] Tạo khung thư mục theo SKILL.md.
-- [ ] Tạo Android Gradle project Kotlin DSL + version catalog.
-- [ ] Tạo module app và màn hình Compose tối thiểu.
-- [ ] Tích hợp MapLibre Native với style online đã xác minh.
-- [ ] Tạo workflow build APK debug; test và lưu artifact/release theo quyền an toàn.
+- [x] Tạo Android Gradle project Kotlin DSL + version catalog.
+- [x] Tạo module app và màn hình Compose tối thiểu.
+- [x] Tích hợp MapLibre Native với style online đã xác minh.
+- [x] Tạo workflow build APK debug với action pin SHA và upload artifact; build thực tế đang chờ xác minh.
 - [ ] Build thành công trên Actions; xác nhận cài/mở trên Android thật.
 
 ### GĐ1 — Dữ liệu
@@ -80,6 +80,7 @@
 | 2026-11-30 | Actions | API trả về 0 workflow runs; chưa có .github/workflows. |
 | 2026-11-30 | Tài liệu gốc | Đọc file Master Prompt do chủ dự án tải lên trong hội thoại. |
 | 2026-11-30 | GitHub runner | Public standard runner: 4 vCPU, 16 GB RAM, 14 GB SSD; job giới hạn thời gian theo tài liệu GitHub Actions. Cần kiểm tra lại trước pipeline dữ liệu. |
+| 2026-11-30 | Android toolchain | AGP 9.3.3 yêu cầu Gradle tối thiểu 9.5/JDK 17; Kotlin 2.4.21 stable; Gradle 9.9.3; Compose BOM 2026.06.01 chọn để tương thích compileSdk 36; MapLibre Android 13.5.4. Nguồn: Android AGP release notes, Kotlin release docs, Gradle releases, MapLibre release. |
 | 2026-11-30 | OpenFreeMap | Điều khoản được kiểm tra trong phiên nghiên cứu trước; giới hạn offline tải tile nhỏ (50 MB/3.000 tiles mỗi download) và giới hạn song song. Không dùng làm nguồn bulk offline. Kiểm tra lại điều khoản hiện hành trước khi tích hợp. |
 | 2026-11-30 | Android WebView | addJavascriptInterface có thể lộ cho mọi frame; cần kiểm tra origin/bridge và chỉ nạp nội dung tin cậy. |
 | 2026-11-30 | OSM attribution | Cần attribution hiển thị rõ và tuân thủ ODbL/attribution guidelines. |
@@ -91,7 +92,7 @@
 - Chưa có benchmark Planetiler, kích thước MBTiles, thời gian build, RAM/disk hay số liệu thiết bị.
 
 ## Vấn đề mở / rủi ro
-- Cần xác minh trạng thái sau commit tài liệu, gồm 3 commit tạo file và Actions.
+- Cần xác minh workflow run sau khi hạ SDK về 36; run đầu tiên lỗi do platform 37 không tồn tại trên sdkmanager.
 - Cần xác định API tạo Android project/Gradle tương thích và pin phiên bản ổn định.
 - Cần xác minh style/TileJSON OpenFreeMap, attribution và điều khoản trước tích hợp.
 - Cần kiểm tra runner và cách tạo Release asset an toàn; tránh quyền workflow dư thừa.
