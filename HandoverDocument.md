@@ -1,14 +1,14 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG KIỂM CHỨNG — APK thử nghiệm cài được; bản đồ toàn Việt Nam và nhãn tiếng Việt đã hiển thị trên Android thật; chờ xác minh airplane mode
-Phiên số: 10 · AI/mode: GPT-6 · Ngày: 2026-11-30
-Commit Memory mới nhất: 47e581db16ec6ea57438067511b5dc9589ed6d24
-Commit mã/workflow gần nhất: f921eff83eaf6b70c85bb057d353d46f563640b2
+Trạng thái: ĐANG KIỂM CHỨNG — nhãn đường tiếng Việt chỉ được xác nhận trong vùng MBTiles Bắc Giang–Bắc Ninh; các đô thị ngoài vùng chưa có dữ liệu đường chi tiết
+Phiên số: 11 · AI/mode: GPT-6 · Ngày: 2026-12-01
+Commit Memory mới nhất: af19602352c5fc92fd44a6d08e4d3c7f2a92645b
+Commit mã/workflow gần nhất: d117ae82b6663d2c8d54530f7d65a630706ca59b (tài liệu; không đổi mã)
 Giai đoạn: GĐ1 — dữ liệu MBTiles; đã có bằng chứng offline thiết bị thật cho vùng thử nghiệm
 Actions đã đối soát: PR #1 Android CI run #8 SUCCESS (46396835446); Android MBTiles test run #1 SUCCESS (46392968204); Data benchmark run #1 SUCCESS (46387662243).
 
 ## Mục tiêu phiên
-Đối soát phản hồi thiết bị ngày 2026-12-01 sau lỗi phân tích gói; cập nhật bằng chứng cài APK và hiển thị nhãn tiếng Việt.
+Đối soát phản hồi thiết bị mới nhất: tên đường tiếng Việt chỉ xuất hiện tại Bắc Giang–Bắc Ninh; Hà Nội, Đà Nẵng và TP. Hồ Chí Minh không hiển thị tên đường.
 
 Đối soát phiên 9; khảo sát cách MapLibre Native Android 13.5.4 dùng font/glyph local; triển khai thử nghiệm font-face Noto Sans đóng gói trong APK và symbol layers tiếng Việt. Giữ thay đổi trên nhánh WIP, không đưa binary font/dữ liệu lớn vào Git.
 
@@ -34,20 +34,20 @@ Actions đã đối soát: PR #1 Android CI run #8 SUCCESS (46396835446); Androi
 - Không được suy rộng kết quả thành offline toàn Việt Nam hoặc bản đồ dẫn đường đã sẵn sàng.
 
 ## Các giới hạn còn lại
-- Chủ dự án hiện xác nhận font/nhãn tiếng Việt hiển thị trên thiết bị thật. Cần xác minh riêng các ký tự/dấu tổ hợp và hoạt động khi airplane mode trước khi chốt tính năng offline.
+- Chủ dự án xác nhận nhãn đường tiếng Việt hiển thị trên Android thật trong vùng Bắc Giang–Bắc Ninh; không hiển thị tại Hà Nội, Đà Nẵng và TP. Hồ Chí Minh.
 - Chưa biết mọi ký tự tiếng Việt/combining marks đều được render từ Noto Sans qua font-faces; cần thử tên thực tế và dấu tổ hợp.
 - Gói thử nghiệm chỉ có 33 vector tiles ở zoom 0–11 và phạm vi bounding box benchmark; ngoài bounds có thể trống.
-- Chủ dự án báo bản đồ toàn Việt Nam và tên tiếng Việt hiển thị. Chưa xác minh nguồn dữ liệu cho toàn bộ màn hình là MBTiles local hay có nguồn online; chưa xác minh sprite/glyph offline.
+- Bản đồ overview toàn Việt Nam không đồng nghĩa dữ liệu đường chi tiết toàn quốc. MBTiles benchmark chỉ có bbox `105.9,21.0,106.5,21.6` và tile chi tiết zoom 9–11 trong vùng Bắc Giang–Bắc Ninh; ngoài vùng, thiếu vector features đường là nguyên nhân phù hợp nhất với kết quả quan sát.
 - Chưa xác minh pan/zoom qua toàn bộ bounds, ranh giới tile, hành vi ngoài vùng phủ, attribution trong mọi trạng thái, hay không có request mạng ở tầng log.
 - Chưa kiểm thử file thiếu, checksum sai, metadata lỗi, dung lượng thấp và xử lý phục hồi.
 - Chưa có places.db, tìm kiếm offline, GPS, tải/cập nhật dữ liệu hoặc full Vietnam.
 - Chưa xác minh Hoàng Sa, Trường Sa, Biển Đông và dữ liệu/nhãn liên quan.
 
 ## Việc tiếp theo
-1. Chủ dự án đã cài APK thử nghiệm và xác nhận bản đồ toàn Việt Nam cùng tên tiếng Việt hiển thị trên Android thật (2026-12-01). Lỗi phân tích gói trước đó được khắc phục bằng tải lại APK.
-2. Cần chủ dự án bật airplane mode (Wi-Fi và dữ liệu di động tắt), buộc đóng app rồi mở lại; kiểm tra zoom/pan ở nhiều vùng, nhất là ngoài Bắc Giang–Bắc Ninh. Ghi rõ khu vực/zoom nào còn nhãn.
-3. Nếu bản đồ/nhãn toàn quốc vẫn hiện trong airplane mode, thu thập thêm bằng chứng phạm vi MBTiles và xác minh nguồn dữ liệu. Nếu chỉ hiện khi có mạng, cần phân tách rõ online style với offline MBTiles và không tuyên bố offline toàn quốc.
-4. Mở rộng benchmark theo từng vùng/zoom, đo tài nguyên thực tế; không chạy full Vietnam đột ngột.
+1. Đã ghi nhận kiểm tra thiết bị: tên đường tiếng Việt có ở Bắc Giang–Bắc Ninh, không có ở Hà Nội, Đà Nẵng, TP. Hồ Chí Minh.
+2. Trước khi sửa font/style, kiểm tra coverage của MBTiles: bounds, tile matrix và layer `transportation_name`; đối chiếu các tọa độ đô thị ngoài vùng benchmark.
+3. Tạo benchmark dữ liệu riêng cho Hà Nội, Đà Nẵng và TP. Hồ Chí Minh (hoặc các vùng bao phủ liên tục), đo RAM/disk/thời gian/kích thước; không build toàn quốc đột ngột.
+4. Sau khi có tile đô thị, build APK thử nghiệm và kiểm tra nhãn tiếng Việt có dấu trên Android thật, cả online-offline nếu mục tiêu là offline.
 5. Kiểm tra attribution luôn hiển thị và rà soát license từng nguồn.
 6. Hoàn thiện TileRepository/LocalTileServer theo kiến trúc đã chốt, TMS-Y, gzip và xử lý lỗi file/metadata.
 7. Audit dữ liệu Hoàng Sa, Trường Sa, Biển Đông trước khi mở rộng gói Việt Nam.
@@ -56,10 +56,10 @@ Actions đã đối soát: PR #1 Android CI run #8 SUCCESS (46396835446); Androi
 - Giữ thử nghiệm native `mbtiles://` vì đã qua kiểm thử offline đầu tiên trên SDK hiện dùng; chưa thay kiến trúc.
 - Không đưa MBTiles hoặc dữ liệu lớn vào Git; chỉ dùng artifact/release phù hợp.
 - Kết quả offline hiện chỉ áp dụng cho vùng thử nghiệm; không tuyên bố phủ toàn quốc.
-- Ưu tiên hoàn thiện glyph/sprite/style và benchmark vùng lớn hơn trước khi xây pipeline phát hành dữ liệu rộng.
+- Ưu tiên mở rộng độ phủ vector tiles trước khi thay font/style: kết quả hiện tại chỉ ra giới hạn dữ liệu đường ngoài bbox, không phải bằng chứng font lỗi.
 
 ## Thao tác chủ dự án
-Cần chủ dự án thao tác trên GitHub mobile: Actions → Android MBTiles + Vietnamese labels test (manual) → Run workflow → chọn nhánh `wip/2026-11-30-offline-glyphs` → Run workflow. Chờ job xanh, tải artifact `navi-map-mbtiles-vietnamese-label-test-apk`; cài và kiểm tra nhãn ở chế độ máy bay. Không merge PR trước khi kiểm thử thiết bị.
+Hiện chưa cần thao tác mới trên điện thoại. PR #1 tiếp tục ở trạng thái draft; không merge cho tới khi coverage ngoài vùng benchmark được mở rộng và kiểm tra lại trên thiết bị.
 
 ## Nguồn khảo sát
 - MapLibre Android VectorSource API: https://maplibre.org/maplibre-native/android/api/-map-libre%20-native%20-android/org.maplibre.android.style.sources/-vector-source/-vector-source.html
@@ -83,3 +83,12 @@ Cần chủ dự án thao tác trên GitHub mobile: Actions → Android MBTiles 
 - Xác nhận trực tiếp: bản đồ hiển thị toàn Việt Nam và tên địa danh tiếng Việt trên Android thật.
 - Chưa xác nhận trạng thái kết nối Internet khi chụp/quan sát; do MBTiles thử nghiệm chỉ có phạm vi Bắc Giang–Bắc Ninh, không được suy luận rằng toàn bộ Việt Nam đã chạy offline. Cổng kiểm thử tiếp theo là airplane mode + force stop/reopen + pan/zoom ngoài vùng thử nghiệm.
 - PR #1 vẫn draft, head `6c6f7e224f6a164fb4a4fa101954d62c3731a7a8`; chưa merge.
+
+
+## Phiên 11 — đối soát nhãn đường theo khu vực (2026-12-01)
+- Chủ dự án xác nhận: tên đường tiếng Việt chỉ hiển thị tại Bắc Giang–Bắc Ninh; Hà Nội, Đà Nẵng và TP. Hồ Chí Minh không hiển thị tên đường tiếng Việt.
+- Benchmark MBTiles hiện dùng bbox `105.9,21.0,106.5,21.6` (W,S,E,N); tile chi tiết z9–11 chỉ được sinh trong vùng này. z0–8 là mức overview, không chứng minh độ phủ đường chi tiết toàn quốc.
+- Kết luận tạm thời: thiếu dữ liệu `transportation_name`/vector tiles ngoài vùng benchmark là lời giải thích phù hợp nhất. Chưa có căn cứ quy lỗi cho Noto Sans hoặc `font-faces`; không thay font/style trước khi kiểm tra coverage.
+- Đã cập nhật `Memory.md`, `README.md`, `docs/offline-fonts.md` và mô tả PR để phản ánh giới hạn thực tế.
+- PR #1 vẫn OPEN + DRAFT, chưa merge. Nhánh WIP ahead main 15 commits, behind 0 tại thời điểm đối soát.
+- Android CI run #14 `46528228949` SUCCESS; đây là build CI, không thay thế kiểm thử thiết bị hoặc xác minh coverage.
