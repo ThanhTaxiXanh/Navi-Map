@@ -45,7 +45,7 @@ stat --printf='source_bytes=%s\n' "$OSM_FILE" | tee -a "$LOG_DIR/benchmark-info.
 
 echo "== Reading actual PBF data bounds =="
 RAW_BOUNDS="$(osmium fileinfo --extended --get=data.bbox "$OSM_FILE" | tee "$LOG_DIR/source-data-bbox.txt")"
-OSM_BOUNDS="$(python3 -c 'import re,sys; v=[float(x) for x in re.findall(r"-?\d+(?:\.\d+)?",sys.argv[1])]; assert len(v)>=4, f"Cannot parse PBF bbox: {sys.argv[1]}"; w,s,e,n=v[:4]; assert -180<=w<e<=180 and -90<=s<n<=90, f"Invalid PBF bbox: {v[:4]}"; print(f"{w:.6f},{s:.6f},{e:.6f},{n:.6f}")' "$RAW_BOUNDS")"
+OSM_BOUNDS="$(python3 -c 'import re,sys; v=[float(x) for x in re.findall(r"-?\d+(?:\.\d+)?",sys.argv[1])]; assert len(v)>=4, f"Cannot parse PBF bbox: {sys.argv[1]}"; w,s,e,n=v[:4]; assert -180<=w<e<=180 and -90<=s<n<=90, f"Invalid PBF bbox: {v[:4]}"; cities=[(106.1946,21.2731),(106.0763,21.1861),(105.8342,21.0278),(108.2022,16.0544),(106.6297,10.8231)]; assert all(w<=x<=e and s<=y<=n for x,y in cities), f"PBF bbox does not cover all QA cities: {v[:4]}"; print(f"{w:.6f},{s:.6f},{e:.6f},{n:.6f}")' "$RAW_BOUNDS")"
 echo "osm_data_bounds=$OSM_BOUNDS" | tee -a "$LOG_DIR/benchmark-info.txt"
 
 echo "== Pulling pinned Planetiler image =="
