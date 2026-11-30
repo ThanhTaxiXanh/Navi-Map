@@ -210,7 +210,7 @@
 - Workflow trigger trên `main` được bổ sung input `source_ref`, checkout mã từ nhánh WIP; commit tạo file `9811f45053186a4ad888f890905d1a18ba0dc37f`, hardening checkout `persist-credentials: false` ở commit mới nhất `ed726c17169572b393d8ebd6d60fe7ef987b31a0`.
 - Workflow trên nhánh WIP đồng bộ với main, commit mới nhất `bd91693c4662e6a79c1f842a3b8e160c67b7059d`.
 - README/docs hướng dẫn chủ dự án chọn branch `main`, input `source_ref=wip/2026-12-01-national-benchmark`.
-- PR #2 OPEN + DRAFT + mergeable; nhánh WIP ahead 26 / behind 2 do hai commit trigger được thêm vào main sau khi tạo nhánh; nội dung workflow ở main và WIP đã được xác nhận giống nhau. PR #1 font vẫn Draft riêng.
+- PR #2 OPEN + DRAFT + mergeable; nhánh WIP có lịch sử phân kỳ nhẹ do trigger manual được thêm vào main sau khi tạo nhánh; PR vẫn mergeable và nội dung workflow ở main/WIP đã được xác nhận giống nhau. PR #1 font vẫn Draft riêng.
 - Chưa dispatch workflow; chờ chủ dự án khởi chạy. Không có benchmark result/artifact ở thời điểm bàn giao.
 
 - Sửa bước tổng hợp RAM container để quy đổi chính xác `GiB`/`MiB`/`KiB`; script benchmark hiện ở commit `23aa8990273fc7b248d9c4a4591beafdf6a7dfc8`.
