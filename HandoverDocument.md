@@ -2,8 +2,8 @@
 
 Trạng thái: ĐANG CHẠY — phiên 12, benchmark Planetiler toàn Việt Nam zoom 0–11
 Phiên số: 12 · AI/mode: GPT-6 · Ngày: 2026-12-01
-Commit Memory mới nhất: 86131a772d8d4d63f909579d9786755a91da060f
-Commit workflow gần nhất: 1e75ef62abcf561742ad87cc224203a0319bbdd6
+Commit Memory mới nhất: 4ca6028d7d7a97857851631f0bf6902189496a73
+Commit workflow gần nhất: 1e75ef62abcf561742ad87cc224203a0319bbdd6; commit docs benchmark: 3fa5327492b18bb436697c82b4bd05d19e7be2ed
 Giai đoạn: GĐ1 — dữ liệu MBTiles; offline mới được xác nhận trong phạm vi gói thử nghiệm, chưa có độ phủ chi tiết toàn quốc
 Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), Android CI run #14 SUCCESS (46528228949, trên nhánh font WIP), Data benchmark vùng run #1 SUCCESS (46387662243). Workflow benchmark toàn quốc mới được thêm, CHƯA CHẠY.
 
@@ -81,3 +81,6 @@ Chủ dự án cần chạy workflow bằng GitHub mobile: Actions → **Nationa
 - Thêm QA giải mã MVT, kiểm tra SQLite/metadata và đếm layer `transportation_name`/feature có `name`/`name:vi` trong cửa sổ 3×3 z10/z11 quanh 5 đô thị.
 - Thêm workflow manual-only, quyền `contents: read`, không secrets/publish. MBTiles chỉ upload nếu <=350 MiB; diagnostics luôn upload nếu job fail hoặc vượt ngưỡng.
 - Cập nhật README, Memory và docs benchmark. Không có MBTiles quốc gia nào được tạo trong phiên này; chưa chạy workflow.
+
+- PR #2 benchmark toàn quốc đã mở dạng Draft: https://github.com/ThanhTaxiXanh/Navi-Map/pull/2. PR #1 font Noto Sans vẫn là Draft riêng, chưa merge.
+- Kiểm tra tĩnh script Bash, Python và YAML thành công trong môi trường làm việc; chưa chạy GitHub Actions benchmark và chưa có MBTiles toàn quốc.
