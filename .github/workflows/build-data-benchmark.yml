@@ -1,0 +1,43 @@
+name: Data benchmark (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    name: Benchmark Vietnam region with Planetiler
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Install pinned Osmium tool
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes osmium-tool=1.16.0-1build1
+          osmium --version
+
+      - name: Run reproducible benchmark
+        run: bash data-pipeline/scripts/benchmark-planetiler.sh
+
+      - name: Upload benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: navi-map-planetiler-benchmark
+          path: |
+            benchmark-logs/
+            benchmark-data/*.osm.pbf
+            benchmark-data/*.mbtiles
+          if-no-files-found: warn
+          retention-days: 3
