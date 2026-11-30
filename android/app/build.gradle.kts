@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "vn.navimap.app"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "vn.navimap.app"
