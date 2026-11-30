@@ -1,18 +1,21 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO
-Phiên số: 5 · AI/mode: GPT-6 · Ngày: 2026-11-30
+Trạng thái: ĐANG CHẠY
+Phiên số: 6 · AI/mode: GPT-6 · Ngày: 2026-11-30
 Giai đoạn: GĐ1 — Dữ liệu
 Actions Android gần nhất: run #4 — SUCCESS.
 
 ## Mục tiêu phiên
-Ghi nhận GĐ0 đã được chủ dự án nghiệm thu trên Android thật; khảo sát sơ bộ nguồn OSM, Planetiler và giới hạn runner để chuẩn bị benchmark.
+Đối soát phiên trước; xác minh lại cách chạy Planetiler OpenMapTiles v3.16, digest Docker, tùy chọn giới hạn vùng/zoom và thiết kế benchmark Việt Nam nhỏ có thể tái lập.
 
 ## Giai đoạn và cổng
 - GĐ0: ĐẠT — APK build, cài đặt và bản đồ online hiển thị trên Android thật (chủ dự án xác nhận).
 - GĐ1: ĐANG TRIỂN KHAI — mới khảo sát nguồn và công cụ; chưa tạo MBTiles.
 
 ## Đã làm
+- Đọc lại đầy đủ SKILL.md, Memory.md, HandoverDocument.md; kiểm tra 15 commit gần nhất và 10 workflow runs gần nhất. Nhánh main chưa có thay đổi kể từ bàn giao phiên 5; Android CI run #4 vẫn SUCCESS.
+- Xác minh lại tài liệu upstream: README profile mô tả Docker command và `--area=monaco`; Docker Hub có tag `3.16` với digest amd64 hiển thị rút gọn `46152aa9794c`; cần lấy digest đầy đủ trước khi pin. POM trên nhánh main hiện là `3.16.1-SNAPSHOT`, Java 25; không dùng main/SNAPSHOT cho benchmark.
+- Tài liệu Planetiler chung nêu yêu cầu dung lượng trống khoảng 1GB + 5–10 lần kích thước PBF đầu vào; đây là lý do phải dùng extract nhỏ và đo peak disk, không dùng 319MB Việt Nam ngay trên runner 14GB.
 - Đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md và kiểm tra 10 commit gần nhất.
 - Đối soát xác nhận chủ dự án cài APK thành công và bản đồ hiển thị.
 - Cập nhật README, Memory, Handover sang GĐ1.
@@ -27,11 +30,11 @@ Ghi nhận GĐ0 đã được chủ dự án nghiệm thu trên Android thật; 
 - Chưa chốt profile/schema hoặc cách phân vùng.
 
 ## Việc tiếp theo
-1. Đọc README và options của Planetiler v3.16, xác định phương thức chạy có thể pin version/hash ổn định.
-2. Thiết kế benchmark tái lập được cho một khu vực nhỏ, giới hạn zoom và thời gian; lưu input URL, checksum, tool version, runner, RAM/disk/time/output.
-3. Thêm workflow manual-only build-data-benchmark.yml, quyền tối thiểu, timeout, concurrency, không tự publish dữ liệu.
-4. Chạy benchmark; nếu disk/RAM/timeout không đạt, thay đổi cách chia vùng trước khi build toàn quốc.
-5. Kiểm tra MBTiles metadata/bounds/zoom/tile content, glyph tiếng Việt, attribution và vùng biển/đảo.
+1. Lấy Docker manifest digest đầy đủ cho `openmaptiles/planetiler-openmaptiles:3.16` (linux/amd64), xác minh README tại tag v3.16 và các tham số profile.
+2. Chọn nguồn PBF vùng benchmark nhỏ của Việt Nam (ưu tiên custom extract có URL/checksum ổn định hoặc cắt từ Geofabrik Vietnam bằng công cụ pin phiên bản); kiểm tra license và giới hạn địa lý.
+3. Thiết kế benchmark manual-only với zoom thấp, quyền tối thiểu, timeout/concurrency; ghi input checksum, tool digest, runner, thời gian, peak RAM/disk, output MBTiles.
+4. Tạo workflow `.github/workflows/build-data-benchmark.yml`, không publish, artifact tạm thời có retention ngắn.
+5. Chạy benchmark; xác minh MBTiles metadata/bounds/zoom/tile content, glyph tiếng Việt, attribution và vùng biển/đảo.
 
 ## Quyết định
 - Chưa chốt build toàn quốc trên runner; 319 MB PBF không đủ để kết luận output MBTiles hoặc peak disk.
@@ -51,6 +54,7 @@ Chưa cần thao tác điện thoại trong bước benchmark. Khi có APK thử
 GĐ0 chuyển từ chờ xác nhận sang đạt dựa trên xác nhận trực tiếp của chủ dự án. GĐ1 hiện mới khảo sát nguồn; chưa có kết quả build dữ liệu.
 
 ## Nhật ký
+- Phiên 6: đối soát lại trạng thái; xác minh thêm Docker tag/digest và yêu cầu dung lượng Planetiler; thiết kế benchmark tiếp tục.
 - Phiên 2: tạo Android Compose + MapLibre online và CI.
 - Phiên 3: xác minh CI build APK.
 - Phiên 4: chủ dự án nghiệm thu APK trên Android; mở GĐ1.
