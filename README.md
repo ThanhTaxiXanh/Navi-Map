@@ -4,15 +4,25 @@ Navi-Map là dự án ứng dụng bản đồ Việt Nam ưu tiên Android, hư
 
 ## Trạng thái
 - Giai đoạn hiện tại: GĐ0 — Nền móng.
-- Chưa có APK phát hành hoặc gói dữ liệu offline.
-- Chưa có workflow build; hướng dẫn tải APK sẽ được bổ sung khi CI hoạt động.
+- Android debug APK đã build thành công trên GitHub Actions (run #4).
+- Chưa kiểm thử cài đặt/chạy trên điện thoại thật; chưa có gói dữ liệu offline.
+
+## Tải APK thử nghiệm trên điện thoại Android
+1. Mở [Android CI — lần build thành công](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46361635671).
+2. Đăng nhập GitHub nếu được yêu cầu.
+3. Kéo xuống mục **Artifacts**, chọn **navi-map-debug-apk** để tải file ZIP.
+4. Mở ứng dụng Tệp trên điện thoại, giải nén ZIP và chạm tệp APK.
+5. Nếu Android hỏi, cho phép cài ứng dụng từ nguồn này trong phần cài đặt được mở ra; sau đó quay lại cài APK.
+6. Mở Navi-Map khi có Internet để kiểm tra bản đồ. Đây là bản debug thử nghiệm, chưa phải bản phát hành chính thức.
+
+Artifact được lưu 14 ngày kể từ 2026-11-30; nếu hết hạn, cần chạy lại workflow.
 
 ## Tài liệu dự án
 - [SKILL.md](SKILL.md): kiến trúc, quy tắc kỹ thuật và quy trình làm việc.
 - [Memory.md](Memory.md): kế hoạch, quyết định và trạng thái task.
 - [HandoverDocument.md](HandoverDocument.md): bàn giao phiên gần nhất.
 
-## Công nghệ dự kiến
+## Công nghệ
 - Android: Kotlin, Jetpack Compose, MapLibre Native.
 - 3D: WebView local, MapLibre GL JS và three.js.
 - Dữ liệu: OpenStreetMap, MBTiles, SQLite/FTS5.
@@ -24,8 +34,8 @@ Navi-Map là dự án ứng dụng bản đồ Việt Nam ưu tiên Android, hư
 - Ký APK phát hành bằng GitHub Actions Secrets; không lưu keystore trong repository công khai.
 - Chỉ phân phối dữ liệu khi đã kiểm tra giấy phép và checksum.
 
-## Build và cài đặt
-Chưa áp dụng. Hướng dẫn build tự động, tải APK và cài đặt trên Android sẽ được cập nhật sau khi hoàn thành GĐ0.
+## Build
+Workflow tự động chạy khi có thay đổi trong `android/**` hoặc workflow Android CI. CI build `:app:assembleDebug` và lưu artifact trong 14 ngày.
 
 ## Giấy phép
 Giấy phép của mã nguồn và dữ liệu sẽ được công bố sau khi rà soát quyền sử dụng từng thành phần. Dữ liệu OpenStreetMap và các nguồn bên thứ ba có điều khoản riêng.
