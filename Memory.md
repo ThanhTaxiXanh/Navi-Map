@@ -2,13 +2,18 @@
 
 ## Trạng thái hiện tại
 - Ngày khởi tạo: 2026-11-30.
-- Giai đoạn: GĐ1 — tích hợp dữ liệu MBTiles. Benchmark vùng Bắc Giang–Bắc Ninh thành công; APK MBTiles build thành công và chủ dự án xác nhận bản đồ hiển thị khi bật chế độ máy bay trên Android thật. Offline đã được xác minh trong phạm vi vùng thử nghiệm; chưa có độ phủ toàn quốc.
+- Giai đoạn: GĐ1 — tích hợp dữ liệu MBTiles. Benchmark vùng Bắc Giang–Bắc Ninh thành công; APK MBTiles build thành công và chủ dự án xác nhận bản đồ hiển thị khi bật chế độ máy bay trên Android thật. Offline đã được xác minh trong phạm vi vùng thử nghiệm; nhánh WIP đang thử font Noto Sans local và nhãn tiếng Việt; chưa có độ phủ toàn quốc.
 - Trạng thái repo lúc khởi tạo: public; nhánh mặc định `main`; trước phiên khởi tạo chỉ có 1 commit `Initial commit`; README ban đầu chỉ có tiêu đề `# vn-map`.
 - Ba tài liệu nền tảng đã được tạo và xác minh đọc lại từ nhánh main theo sự đồng ý của chủ dự án. Đã bổ sung hướng dẫn cho AI agents, README và thư mục khung GĐ0.
 - Đã tạo mã Android khởi tạo, workflow CI và tích hợp style online. CI run #4 build APK debug thành công. Chủ dự án xác nhận đã tải APK, cài đặt thành công trên Android thật và bản đồ hiển thị. GĐ0 đã qua cổng kiểm tra; chưa có dữ liệu offline.
 - Run #1 thất bại do SDK platform 37; cấu hình đã chuyển sang SDK 36 và Compose BOM 2026.06.01. Run #4 trên commit `3e3ed009141e3bca86f7bfcbe62858218d956955` hoàn tất success.
 
 ## Việc hôm nay
+- [x] Phiên 10: đọc đầy đủ SKILL, Memory, Handover; đối soát lịch sử main và Actions; mở nhánh WIP cho font offline.
+- [x] Khảo sát MapLibre Style Spec: `font-faces` Native Android hỗ trợ từ 11.13.0; URI asset dùng `asset://`, không dùng `file:///android_asset`.
+- [x] Thêm thử `font-faces` Noto Sans Regular, symbol layers place/transportation_name ưu tiên `name:vi`.
+- [x] Workflow tải Noto Sans và OFL license từ openmaptiles/fonts commit cố định; kiểm tra Git blob SHA trước đóng gói.
+- [ ] Xác minh CI build APK và kiểm tra font/nhãn trên Android thật ở chế độ máy bay.
 - [x] Phiên 8: đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md; đối soát 10 commit gần nhất, mã Android và hai workflow.
 - [x] Kiểm tra job của Android CI run #4 (46361635671) và Data benchmark run #1 (46387662243): đều SUCCESS. Connector hiện không có API liệt kê 10 Actions runs mới nhất; ghi rõ giới hạn.
 - [x] Xác minh hướng nạp MBTiles qua MapLibre Native: tài liệu/maintainer xác nhận giao thức mbtiles://; file phải nằm trên filesystem. Chưa xác minh riêng SDK 13.5.4.
@@ -49,7 +54,7 @@
 ### GĐ1 — Dữ liệu
 - [x] Tích hợp thử MBTiles MVT vào MapLibre Android 13.5.4 bằng mbtiles://; APK thử nghiệm chạy offline trên Android thật theo xác nhận chủ dự án.
 - [x] Workflow thủ công tái tạo MBTiles thử nghiệm trong CI và đóng gói vào APK artifact, không commit file dữ liệu; run #1 SUCCESS.
-- [ ] Xây dựng style local và xử lý glyph/sprite; style online hiện tại không đáp ứng offline hoàn chỉnh.
+- [ ] Xây dựng style local và xử lý glyph/sprite; nhánh WIP thử `font-faces` local TTF, chưa nghiệm thu thiết bị.
 - [x] Rà soát nguồn OSM/Geofabrik, Planetiler, điều khoản và giới hạn runner; benchmark khu vực đã chạy thành công. Chỉ chứng minh pipeline vùng nhỏ, không chứng minh build toàn quốc.
 - [x] Chọn vùng benchmark bounding box `105.9,21.0,106.5,21.6` (W,S,E,N), cắt từ Geofabrik Vietnam snapshot bằng Osmium `complete_ways`; script sẽ kiểm tra MD5 và ghi SHA-256.
 - [x] Chạy workflow benchmark Geofabrik + Planetiler; exit code 0, tạo MBTiles 716.800 bytes, 33 tiles, zoom 0–11; SQLite integrity ok.
@@ -61,7 +66,7 @@
 
 ### GĐ2 — Offline lõi
 - [x] Kiểm thử offline đầu tiên trên Android thật: bật airplane mode, mở ứng dụng và xem được MBTiles vùng thử nghiệm (xác nhận của chủ dự án, 2026-11-30).
-- [ ] Hoàn thiện TileRepository/LocalTileServer theo kiến trúc chuẩn, TMS-Y, gzip, glyph/sprite và xử lý lỗi file/metadata.
+- [ ] Hoàn thiện TileRepository/LocalTileServer theo kiến trúc chuẩn, TMS-Y, gzip, glyph/sprite và xử lý lỗi file/metadata; hiện đang thử font-face local trước khi quyết định cần glyph server.
 - [ ] SourceResolver và chuyển nguồn không mất camera.
 - [ ] Kiểm thử pan/zoom sâu, ranh giới coverage, không request mạng; test thiếu file/hash sai và unit/integration tests.
 
@@ -178,3 +183,12 @@
 ## Nhật ký xác minh thiết bị mới nhất
 - 2026-11-30: Chủ dự án báo đã tải/cài APK MBTiles mới nhất, bật chế độ máy bay vẫn mở và xem được bản đồ. Đây là xác nhận thiết bị thật; chưa có ảnh/log đính kèm. Chứng minh luồng MBTiles local hoạt động cho vùng dữ liệu đóng gói; không chứng minh độ phủ ngoài bounds, nhãn tiếng Việt, glyph/sprite hoặc toàn quốc.
 - Android MBTiles test workflow run #1: `46392968204`, commit `3f01b3b6441cb41513885c5e639013e450b096e3`, job `Build APK with regional MBTiles` SUCCESS. URL: https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46392968204.
+
+
+## Phiên 10 — thử font/nhãn offline (đang thực hiện)
+- Nhánh: `wip/2026-11-30-offline-glyphs`.
+- MapLibre Style Spec ghi `font-faces` được MapLibre Native Android hỗ trợ từ 11.13.0; dependency dự án 13.5.4 cao hơn mốc này. `asset://` là scheme đúng để đọc APK assets; `file:///android_asset` không được Native Android hỗ trợ cho glyph resources.
+- Nguồn font: openmaptiles/fonts commit `d48c5fce2fc58b55c98d353558d807cac45e7262`; Noto Sans Regular blob `ebd7703f6906b4810dac8112f9188adfb0427495`; license OFL blob `d952d62c065f3f35fb83a173496e90b21525aef3`.
+- Workflow manual tải font/license từ immutable commit, xác minh Git blob SHA, thêm vào assets APK; không commit font binary.
+- MainActivity thử font-face `asset://fonts/NotoSans-Regular.ttf`, lớp nhãn place và transportation_name với `name:vi` ưu tiên. Chưa build/test thiết bị; đang chờ CI và kiểm tra thủ công.
+- Tài liệu: `docs/offline-fonts.md`.
