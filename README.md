@@ -59,7 +59,7 @@ Cách chạy trên điện thoại:
 7. Cài APK mới. Ứng dụng sẽ tự mở dữ liệu cục bộ nếu file và SHA-256 hợp lệ; màn hình sẽ ghi **DỮ LIỆU OFFLINE THỬ NGHIỆM**.
 8. Bật chế độ máy bay trước khi mở ứng dụng; thử kéo bản đồ và phóng to/thu nhỏ quanh Bắc Giang–Bắc Ninh. Chụp ảnh màn hình và báo nếu bản đồ trống hoặc có lỗi.
 
-Bản thử nghiệm chỉ vẽ một số lớp vector cơ bản, chưa có nhãn địa danh/glyph, tìm kiếm, tải dữ liệu hay độ phủ toàn quốc. Chủ dự án đã xác nhận APK mở và hiển thị bản đồ khi bật chế độ máy bay trên Android thật; đây là bằng chứng offline trong phạm vi MBTiles vùng thử nghiệm, không phải bản đồ dẫn đường thực tế.
+Bản MBTiles hiện tại đã được chủ dự án xác nhận mở và hiển thị khi bật chế độ máy bay trên Android thật, trong phạm vi vùng thử nghiệm. Nhánh WIP `wip/2026-11-30-offline-glyphs` đang thử nghiệm font Noto Sans đóng gói cục bộ và nhãn địa danh/đường tiếng Việt; chưa nghiệm thu trên thiết bị. Chưa có tìm kiếm, tải dữ liệu hoặc độ phủ toàn quốc. Không dùng làm bản đồ dẫn đường thực tế.
 
-## Giấy phép
+## Thử nghiệm nhãn tiếng Việt offline (đang phát triển trên nhánh WIP)\n\nNhánh `wip/2026-11-30-offline-glyphs` bổ sung `font-faces` trỏ tới `asset://fonts/NotoSans-Regular.ttf`, các lớp nhãn `place` và `transportation_name`, đồng thời workflow tải font Noto Sans từ commit cố định của `openmaptiles/fonts` và kiểm tra Git blob SHA trước khi đóng gói APK. Font được phân phối theo SIL Open Font License 1.1; bản sao license được đưa vào assets APK. Đây mới là thử nghiệm kỹ thuật, chưa xác minh build hoặc hiển thị trên thiết bị.\n\nTài liệu: [docs/offline-fonts.md](docs/offline-fonts.md).\n\n## Giấy phép
 Giấy phép của mã nguồn và dữ liệu sẽ được công bố sau khi rà soát quyền sử dụng từng thành phần. Dữ liệu OpenStreetMap và các nguồn bên thứ ba có điều khoản riêng.
