@@ -76,3 +76,42 @@ Không cần sửa mã hoặc cung cấp token. Workflow chỉ có quyền `cont
 - Docker image manifest: https://hub.docker.com/layers/openmaptiles/planetiler-openmaptiles/3.16/images/sha256-46152aa9794c0cda7eb6d622eb8ec63061fbb1ce0a5b622618c3fc1a27bd5b47
 - Planetiler resource guidance: https://github.com/onthegomap/planetiler/blob/main/README.md
 - Osmium tool package: https://packages.ubuntu.com/noble/osmium-tool
+
+
+## Benchmark toàn bộ Vietnam PBF — chuẩn bị chạy (2026-12-01)
+
+### Vì sao mở rộng
+Chủ dự án đính chính kết quả thiết bị: chỉ Bắc Giang hiển thị tên đường tiếng Việt; Bắc Ninh, Hà Nội, Đà Nẵng, TP. Hồ Chí Minh và các tỉnh/thành còn lại chưa hiển thị. Không được dùng kết quả cũ để khẳng định Bắc Ninh có nhãn đường.
+
+### Cấu hình benchmark quốc gia
+- Workflow mới: **National data benchmark (manual)** — `.github/workflows/build-data-national-benchmark.yml`.
+- Script: `data-pipeline/scripts/benchmark-planetiler-national.sh`.
+- Nguồn: Geofabrik Vietnam snapshot cố định `vietnam-261127.osm.pbf`; kiểm tra MD5 sidecar và ghi SHA-256.
+- Xử lý trực tiếp toàn bộ PBF, **không chạy Osmium extract/cắt vùng**. Bounds được đọc từ dữ liệu PBF bằng `osmium fileinfo --extended --get=data.bbox`, sau đó truyền cho Planetiler.
+- Profile/image: Planetiler OpenMapTiles v3.16, Docker digest cố định như benchmark vùng.
+- Zoom lần đầu: 0–11; 4 threads; JVM heap tối đa 8 GiB; Docker memory limit 12 GiB; runner `ubuntu-24.04`; timeout 180 phút.
+- Không dùng số liệu benchmark vùng nhỏ để dự đoán tuyến tính thời gian/dung lượng toàn quốc. Workflow đo RAM container theo mẫu, disk usage, thời gian, output size và hash thực tế.
+- Có preflight dừng an toàn nếu còn dưới 5 GiB disk trước khi chạy Planetiler.
+- MBTiles chỉ được đưa vào artifact nếu không vượt 350 MiB; nếu lớn hơn, workflow vẫn upload log và báo cáo chẩn đoán để tránh tiêu thụ quá nhiều quota artifact. Artifact giữ 3 ngày. Không commit PBF/MBTiles vào Git.
+- Workflow manual-only, quyền `contents: read`, không dùng secrets và không publish Release.
+
+### Kiểm tra nội dung nhãn đường
+Sau khi tạo MBTiles, script `inspect-national-mbtiles.py`:
+- Kiểm tra SQLite integrity, metadata bắt buộc, bounds, zoom, tile counts và vector layer metadata.
+- Giải mã MVT và lấy mẫu vùng 3×3 tiles tại zoom 10 và 11 quanh Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng và TP. Hồ Chí Minh.
+- Đếm số tile có layer `transportation_name`, tổng feature đường, feature có thuộc tính tên và feature có `name:vi`.
+- Báo riêng số tile không có dữ liệu và lỗi giải mã. Đây là chẩn đoán dữ liệu tile, không phải nghiệm thu hiển thị font trên Android.
+
+### Cách chạy bằng điện thoại
+1. Mở repository GitHub → tab **Actions**.
+2. Chọn **National data benchmark (manual)**.
+3. Chạm **Run workflow**, chọn nhánh `wip/2026-12-01-national-benchmark`, rồi **Run workflow**.
+4. Chờ job kết thúc; lần chạy này có thể lâu hơn benchmark vùng nhỏ đáng kể.
+5. Mở run và tải artifact **navi-map-national-benchmark** (nếu MBTiles dưới ngưỡng artifact, ZIP sẽ có cả MBTiles và log; nếu vượt ngưỡng, ZIP chỉ có log/báo cáo).
+6. Nếu job thất bại, tải artifact diagnostics và gửi log lỗi cuối cùng.
+
+### Giới hạn và cổng quyết định
+- Đây là lần benchmark đầu tiên trên toàn bộ Geofabrik Vietnam regional extract, không phải tuyên bố đã có bộ dữ liệu hoàn chỉnh theo ranh giới pháp lý hay đã xác minh Hoàng Sa/Trường Sa/Trường Sa và Biển Đông.
+- Zoom 0–11 là cấu hình đo ban đầu, chưa đủ cho điều hướng chi tiết. Chỉ sau khi đo được RAM/disk/time/size và xác nhận dữ liệu đường tại các thành phố mới quyết định mở rộng zoom 12–14.
+- Nếu runner thiếu RAM/disk hoặc timeout, giữ log và chuyển sang phương án chia vùng có overlap hoặc dùng runner/tài nguyên khác chỉ sau khi phân tích số đo; không hạ chất lượng âm thầm.
+- Nếu tile có `transportation_name` nhưng không có thuộc tính tên, cần rà soát dữ liệu OSM/Planetiler profile. Nếu có tên trong tile nhưng app không hiển thị, khi đó mới điều tra tiếp style/font/zoom filter.
