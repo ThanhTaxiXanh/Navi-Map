@@ -203,3 +203,12 @@
 - Đã thêm workflow dispatch an toàn vào `main` (commit `9811f45053186a4ad888f890905d1a18ba0dc37f`), chỉ có quyền `contents: read`, không secrets, không tự chạy theo push. Workflow nhận input `source_ref` và checkout script từ nhánh WIP.
 - Đã đồng bộ workflow trên nhánh WIP (commit `78e41a1eaae754c53fe30fa8c6d98e4388e9fb95`). Hướng dẫn README/docs đã sửa: chọn branch `main`, input `source_ref=wip/2026-12-01-national-benchmark`.
 - Nguồn: https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow
+
+
+## Hoàn thiện dispatch và trạng thái bàn giao — 2026-12-01
+- Xác nhận workflow `workflow_dispatch` chỉ nhận event khi file có mặt trên default branch theo tài liệu GitHub chính thức.
+- Workflow trigger trên `main` được bổ sung input `source_ref`, checkout mã từ nhánh WIP; commit đầu `9811f45053186a4ad888f890905d1a18ba0dc37f`, hardening checkout `persist-credentials: false` ở commit `ed726c17169572b393d8ebd6d60fe7ef987b31a0`.
+- Workflow trên nhánh WIP đồng bộ, commit mới nhất `bd91693c4662e6a79c1f842a3b8e160c67b7059d`.
+- README/docs hướng dẫn chủ dự án chọn branch `main`, input `source_ref=wip/2026-12-01-national-benchmark`.
+- PR #2 Draft, hiện mergeable, head `bd91693c4662e6a79c1f842a3b8e160c67b7059d`. PR #1 font vẫn Draft riêng.
+- Chưa dispatch workflow; chờ chủ dự án khởi chạy. Không có benchmark result/artifact ở thời điểm bàn giao.
