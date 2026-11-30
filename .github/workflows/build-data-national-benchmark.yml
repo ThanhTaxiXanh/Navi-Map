@@ -21,6 +21,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
+      - name: Free unused preinstalled SDKs
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/powershell /usr/share/swift /usr/local/share/chromium
+          df -h
+
       - name: Install pinned Osmium tool
         run: |
           sudo apt-get update
