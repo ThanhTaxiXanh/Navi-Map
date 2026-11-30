@@ -115,3 +115,37 @@ Sau khi tạo MBTiles, script `inspect-national-mbtiles.py`:
 - Zoom 0–11 là cấu hình đo ban đầu, chưa đủ cho điều hướng chi tiết. Chỉ sau khi đo được RAM/disk/time/size và xác nhận dữ liệu đường tại các thành phố mới quyết định mở rộng zoom 12–14.
 - Nếu runner thiếu RAM/disk hoặc timeout, giữ log và chuyển sang phương án chia vùng có overlap hoặc dùng runner/tài nguyên khác chỉ sau khi phân tích số đo; không hạ chất lượng âm thầm.
 - Nếu tile có `transportation_name` nhưng không có thuộc tính tên, cần rà soát dữ liệu OSM/Planetiler profile. Nếu có tên trong tile nhưng app không hiển thị, khi đó mới điều tra tiếp style/font/zoom filter.
+
+
+## Kết quả benchmark toàn quốc — 2026-12-01
+Workflow run #1 hoàn tất SUCCESS (run ID 46539680700); [mở run](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46539680700), artifact [navi-map-national-benchmark](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46539680700/artifacts/15435852771).
+
+| Chỉ số | Kết quả |
+|---|---:|
+| PBF Geofabrik | 334.653.206 bytes (~319 MiB) |
+| PBF data bounds | 100.606793,6.218352,114.640789,23.502469 |
+| Planetiler | exit 0; 155 giây |
+| MBTiles | 31.051.776 bytes (~29,6 MiB) |
+| Tiles | 8.386 |
+| Zoom | 0–11 |
+| Docker memory mẫu cao nhất | 2,949 GiB / 12 GiB |
+| Runner filesystem | 145 GiB; 38 GiB used trước Planetiler, 39 GiB sau |
+| Mẫu disk used cao nhất | 42.501.066.752 bytes |
+| SQLite integrity | ok |
+
+Zoom tile counts: z0=1, z1=1, z2=1, z3=1, z4=4, z5=9, z6=16, z7=42, z8=138, z9=471, z10=1.636, z11=6.066. MBTiles SHA-256: 66d51c4a2873d2e1db52d21bccbb60fc40c6093d6982d1c32fe0acaf1491aa7d.
+
+QA cửa sổ 3×3 tile z10/z11 quanh năm đô thị cho thấy named road features lần lượt: Bắc Giang 328/138; Bắc Ninh 386/241; Hà Nội 386/302; Đà Nẵng 54/47; TP.HCM 209/162. Cả 10 mẫu có 0 lỗi giải mã. named_features nghĩa là có ít nhất một thuộc tính name, name:vi, name:latin hoặc ref, không đồng nghĩa tất cả tên đều là tiếng Việt. name:vi riêng lẻ ít hơn đáng kể; tên bản địa có thể được lưu trong name.
+
+### Đính chính chỉ số RAM
+Artifact ghi docker_memory_sample_max_gib=1024.000, nhưng dữ liệu gốc docker-memory-samples.txt có mẫu lớn nhất 2.949GiB / 12GiB. Lỗi do awk cũ kiểm tra chuỗi GiB trên cả trường chứa mẫu số / 12GiB, khiến 1024MiB bị hiểu nhầm thành 1024 GiB. Đã sửa parser trong script benchmark trên nhánh WIP; số đo đúng theo mẫu là khoảng 2.949 GiB. Việc lấy mẫu mỗi 5 giây không bảo đảm bắt được peak tuyệt đối.
+
+### Diễn giải và bước tiếp
+- Kết quả chứng minh pipeline có thể tạo MBTiles toàn bộ Geofabrik Vietnam extract ở z0–11 với tài nguyên runner hiện tại; file hợp lệ và nhỏ.
+- Dữ liệu đường có tên hiện diện trong tile ở cả năm đô thị. Vấn đề hiển thị trên app cần tiếp tục khoanh vùng ở style, font/glyph, zoom/filter hoặc cách app chọn/đọc tile; chưa thể kết luận nguyên nhân chỉ từ báo cáo này.
+- Việc có name:vi không phải điều kiện duy nhất để có nhãn tiếng Việt; nhiều đối tượng có thể lưu tên địa phương ở name. Style Android hiện fallback name.
+- z0–11 chưa phải độ chi tiết dẫn đường. Bước tiếp theo là build APK thử nghiệm có MBTiles quốc gia, kiểm tra nhãn trên thiết bị ở năm đô thị, rồi mới đánh giá z12–14.
+- Geofabrik bounds không chứng minh đầy đủ phạm vi pháp lý, Hoàng Sa, Trường Sa hay Biển Đông; cần audit riêng.
+- Planetiler có các data counters: render_snap_fix_input=10.635, osm_multipolygon_missing_way=783, osm_boundary_missing_way=78; job vẫn thành công nhưng cần QA polygon/ranh giới.
+
+PBF SHA-256: 7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38.
