@@ -15,6 +15,7 @@
 - [x] Workflow tải Noto Sans và OFL license từ openmaptiles/fonts commit cố định; kiểm tra Git blob SHA trước đóng gói.
 - [x] Android CI PR #1 run `46396835446` trên head `f921eff83eaf6b70c85bb057d353d46f563640b2` SUCCESS; artifact debug APK upload thành công. Build chỉ xác minh compile/package, chưa kiểm tra font renderer.
 - [x] Chủ dự án đã tải lại và cài APK thử nghiệm mới; xác nhận bản đồ hiển thị toàn Việt Nam và tên địa danh tiếng Việt trên Android thật (2026-12-01). Chưa xác nhận ở lượt này rằng thiết bị đang bật airplane mode; phạm vi dữ liệu offline thực tế cần kiểm tra riêng.
+- [x] Chủ dự án xác nhận thêm: tên đường tiếng Việt chỉ hiển thị trong vùng Bắc Giang–Bắc Ninh; tại Hà Nội, Đà Nẵng và TP. Hồ Chí Minh không thấy tên đường tiếng Việt (2026-12-01).
 - [x] Phiên 8: đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md; đối soát 10 commit gần nhất, mã Android và hai workflow.
 - [x] Kiểm tra job của Android CI run #4 (46361635671) và Data benchmark run #1 (46387662243): đều SUCCESS. Connector hiện không có API liệt kê 10 Actions runs mới nhất; ghi rõ giới hạn.
 - [x] Xác minh hướng nạp MBTiles qua MapLibre Native: tài liệu/maintainer xác nhận giao thức mbtiles://; file phải nằm trên filesystem. Chưa xác minh riêng SDK 13.5.4.
@@ -202,3 +203,11 @@
 - Đây là bằng chứng trực tiếp rằng gói APK cài được và nhãn tiếng Việt được render trên thiết bị Android thật.
 - Chưa rõ lượt thử này có bật airplane mode hay không. Không kết luận dữ liệu offline phủ toàn Việt Nam chỉ từ màn hình hiển thị; cần kiểm tra lại khi tắt hoàn toàn Internet và quan sát ngoài vùng MBTiles thử nghiệm.
 - PR #1 tiếp tục ở trạng thái draft; chưa merge cho tới khi kiểm chứng offline, glyph/dấu tiếng Việt và dữ liệu thực tế.
+
+
+## Xác minh nhãn đường theo khu vực — 2026-12-01
+- Phản hồi thiết bị mới nhất: tên đường tiếng Việt hiển thị ở Bắc Giang–Bắc Ninh; không hiển thị ở Hà Nội, Đà Nẵng và TP. Hồ Chí Minh.
+- Đây là hành vi phù hợp với phạm vi MBTiles hiện tại: benchmark chỉ cắt bbox `105.9,21.0,106.5,21.6` (W,S,E,N), còn các tile chi tiết zoom 9–11 chỉ được tạo trong vùng này. Các tile zoom thấp z0–8 chỉ cung cấp mức tổng quan, không tạo độ phủ đường chi tiết toàn quốc.
+- Nhận định kỹ thuật hiện tại: nguyên nhân chính nhiều khả năng là thiếu vector tile/feature `transportation_name` ngoài vùng benchmark, không phải lỗi font Noto Sans. Cần kiểm tra MBTiles bounds/tile matrix hoặc tạo benchmark vùng Hà Nội/Đà Nẵng/TP.HCM để xác nhận dữ liệu trước khi thay đổi style/font.
+- Font-face/Noto Sans đã được xác nhận render nhãn tiếng Việt trên thiết bị trong vùng có dữ liệu; chưa chứng minh mọi ký tự hoặc mọi khu vực.
+- Không tuyên bố nhãn đường tiếng Việt toàn quốc. PR #1 giữ draft, không merge.
