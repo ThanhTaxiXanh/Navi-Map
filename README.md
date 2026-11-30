@@ -6,7 +6,8 @@ Navi-Map là dự án ứng dụng bản đồ Việt Nam ưu tiên Android, hư
 - Giai đoạn hiện tại: GĐ1 — Dữ liệu.
 - GĐ0 hoàn tất: Android debug APK build thành công trên GitHub Actions; chủ dự án đã cài thành công trên Android thật và xác nhận bản đồ hiển thị.
 - Benchmark dữ liệu vùng Bắc Giang–Bắc Ninh đã chạy thành công: Planetiler tạo MBTiles 700 KiB, 33 vector tiles, SQLite integrity OK.
-- Đã thêm chế độ thử đọc MBTiles cục bộ và workflow tạo APK thử nghiệm. Chưa xác minh build workflow mới hoặc thử airplane mode trên thiết bị; chưa coi offline là hoàn tất.
+- APK MBTiles thử nghiệm đã build thành công (Android MBTiles test run #1). Chủ dự án xác nhận cài đặt và mở/xem được bản đồ khi bật chế độ máy bay trên Android thật — offline đã được kiểm chứng trong phạm vi vùng dữ liệu Bắc Giang–Bắc Ninh.
+- Chưa có dữ liệu toàn quốc, nhãn địa danh/glyph/sprite offline, tìm kiếm hoặc điều hướng; không coi đây là bản đồ dẫn đường hoàn chỉnh.
 
 ## Tải APK thử nghiệm trên điện thoại Android
 1. Mở [Android CI — lần build thành công](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46361635671).
@@ -41,7 +42,7 @@ Workflow Android CI tự động chạy khi có thay đổi trong `android/**` h
 ## Benchmark dữ liệu (chạy thủ công)
 Workflow **Data benchmark (manual)** dùng Geofabrik Vietnam snapshot và Planetiler OpenMapTiles đã pin digest để dựng thử MBTiles khu vực Bắc Giang–Bắc Ninh. Workflow không tự chạy khi push, không publish dữ liệu và chỉ có quyền đọc repository.
 
-Có thể khởi chạy bằng điện thoại: mở tab **Actions** → **Data benchmark (manual)** → **Run workflow** → chọn `main` → **Run workflow**. Run #1 đã thành công: [xem kết quả benchmark](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46387662243). Artifact `navi-map-planetiler-benchmark` lưu 3 ngày. Kết quả mới chỉ đại diện vùng thử nghiệm, chưa chứng minh build toàn quốc hoặc chạy offline trên app.
+Có thể khởi chạy bằng điện thoại: mở tab **Actions** → **Data benchmark (manual)** → **Run workflow** → chọn `main` → **Run workflow**. Run #1 đã thành công: [xem kết quả benchmark](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46387662243). Artifact `navi-map-planetiler-benchmark` lưu 3 ngày. Kết quả mới chỉ đại diện vùng thử nghiệm, chưa chứng minh build toàn quốc.
 
 Chi tiết cấu hình, nguồn dữ liệu và tiêu chí kiểm tra: [docs/data-pipeline-benchmark.md](docs/data-pipeline-benchmark.md).
 
@@ -58,7 +59,7 @@ Cách chạy trên điện thoại:
 7. Cài APK mới. Ứng dụng sẽ tự mở dữ liệu cục bộ nếu file và SHA-256 hợp lệ; màn hình sẽ ghi **DỮ LIỆU OFFLINE THỬ NGHIỆM**.
 8. Bật chế độ máy bay trước khi mở ứng dụng; thử kéo bản đồ và phóng to/thu nhỏ quanh Bắc Giang–Bắc Ninh. Chụp ảnh màn hình và báo nếu bản đồ trống hoặc có lỗi.
 
-Bản thử nghiệm chỉ vẽ một số lớp vector cơ bản, chưa có nhãn địa danh/glyph, tìm kiếm, tải dữ liệu hay độ phủ toàn quốc. Không dùng làm bản đồ dẫn đường thực tế. Kết quả CI xanh chỉ xác nhận APK build; cần xác nhận trên điện thoại để đánh giá offline.
+Bản thử nghiệm chỉ vẽ một số lớp vector cơ bản, chưa có nhãn địa danh/glyph, tìm kiếm, tải dữ liệu hay độ phủ toàn quốc. Chủ dự án đã xác nhận APK mở và hiển thị bản đồ khi bật chế độ máy bay trên Android thật; đây là bằng chứng offline trong phạm vi MBTiles vùng thử nghiệm, không phải bản đồ dẫn đường thực tế.
 
 ## Giấy phép
 Giấy phép của mã nguồn và dữ liệu sẽ được công bố sau khi rà soát quyền sử dụng từng thành phần. Dữ liệu OpenStreetMap và các nguồn bên thứ ba có điều khoản riêng.
