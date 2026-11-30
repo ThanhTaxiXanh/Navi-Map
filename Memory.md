@@ -77,6 +77,11 @@
 | 2026-11-30 | WebView không được tải nội dung tùy ý; bridge chỉ expose API tối thiểu cho origin tin cậy. | Giảm bề mặt tấn công JavaScript interface. |
 
 ## Đã kiểm chứng
+| 2026-11-30 | GĐ0 nghiệm thu | Chủ dự án xác nhận APK cài thành công trên Android thật và bản đồ hiển thị; GĐ0 đạt. |
+| 2026-11-30 | Geofabrik Vietnam | vietnam-latest.osm.pbf khoảng 319 MB; public extract bỏ user name/ID/changeset metadata. https://download.geofabrik.de/asia/vietnam/index.html |
+| 2026-11-30 | Geofabrik license | Dữ liệu OSM-derived theo ODbL 1.0; cần ghi nguồn và giữ license cho derived database. https://www.geofabrik.de/en/data/download.html |
+| 2026-11-30 | Planetiler OpenMapTiles | Profile v3.16; Java 25+ nếu build source, có Docker image. Code BSD; cartographic decisions CC-BY; attribution OpenMapTiles và OSM. https://github.com/openmaptiles/planetiler-openmaptiles |
+| 2026-11-30 | GitHub Actions runner | Public ubuntu-latest: 4 vCPU, 16 GB RAM, 14 GB SSD; standard runner miễn phí/không giới hạn trên public repo. https://docs.github.com/en/actions/reference/runners/github-hosted-runners |
 | Ngày | Nội dung | Kết quả / nguồn |
 |---|---|---|
 | 2026-11-30 | Repo | `ThanhTaxiXanh/Navi-Map` public; default branch `main`; quyền kết nối có push/admin. |
@@ -95,10 +100,11 @@
 - Actions runs ban đầu: 0.
 - Android CI run #4: `success`; job `Build debug APK` và cả 8 bước đều thành công. Artifact `navi-map-debug-apk`, ID `15351266222`, dung lượng ZIP 30,562,716 bytes, SHA-256 `122dd9d8b539238346baeb6121aa4d056f0e68701f7d35d83128f83f4518d3e0`, hết hạn 2026-12-14 05:52 UTC. Run #1 failure; #2 và #3 cancelled.
 - Xác nhận thiết bị thật (chủ dự án): APK cài đặt thành công, ứng dụng mở được và bản đồ hiển thị; chưa có ảnh/log hoặc kiểm tra airplane mode.
-- Chưa có benchmark Planetiler, kích thước MBTiles, thời gian build, RAM/disk.
+- Chưa có benchmark Planetiler, kích thước MBTiles, thời gian build, RAM/disk. Geofabrik Vietnam PBF hiện khoảng 319 MB; không suy ra kích thước MBTiles hoặc peak disk từ kích thước PBF.
 
 ## Vấn đề mở / rủi ro
-- Cần benchmark dữ liệu nhỏ trước khi quyết định phạm vi offline toàn quốc.
+- Cần benchmark dữ liệu nhỏ trước khi quyết định phạm vi offline toàn quốc. Public runner có 16 GB RAM nhưng chỉ 14 GB SSD; phải đo peak disk.
+- Planetiler OpenMapTiles profile v3.16: README hướng dẫn Docker; build source yêu cầu Java 25+. Attribution OpenMapTiles.org và OpenStreetMap contributors; code BSD, cartographic decisions CC-BY.
 - Cần xác minh style/TileJSON OpenFreeMap, attribution và điều khoản trước tích hợp.
 - Cần kiểm tra runner và cách tạo Release asset an toàn; tránh quyền workflow dư thừa.
 - Cần chọn nguồn DEM có license phân phối rõ ràng.
