@@ -14,7 +14,7 @@
 - [x] Thêm thử `font-faces` Noto Sans Regular, symbol layers place/transportation_name ưu tiên `name:vi`.
 - [x] Workflow tải Noto Sans và OFL license từ openmaptiles/fonts commit cố định; kiểm tra Git blob SHA trước đóng gói.
 - [x] Android CI PR #1 run `46396835446` trên head `f921eff83eaf6b70c85bb057d353d46f563640b2` SUCCESS; artifact debug APK upload thành công. Build chỉ xác minh compile/package, chưa kiểm tra font renderer.
-- [ ] Chủ dự án chạy workflow Android MBTiles + Vietnamese labels test trên nhánh WIP, cài APK artifact và xác minh nhãn tiếng Việt khi airplane mode.
+- [x] Chủ dự án đã tải lại và cài APK thử nghiệm mới; xác nhận bản đồ hiển thị toàn Việt Nam và tên địa danh tiếng Việt trên Android thật (2026-12-01). Chưa xác nhận ở lượt này rằng thiết bị đang bật airplane mode; phạm vi dữ liệu offline thực tế cần kiểm tra riêng.
 - [x] Phiên 8: đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md; đối soát 10 commit gần nhất, mã Android và hai workflow.
 - [x] Kiểm tra job của Android CI run #4 (46361635671) và Data benchmark run #1 (46387662243): đều SUCCESS. Connector hiện không có API liệt kê 10 Actions runs mới nhất; ghi rõ giới hạn.
 - [x] Xác minh hướng nạp MBTiles qua MapLibre Native: tài liệu/maintainer xác nhận giao thức mbtiles://; file phải nằm trên filesystem. Chưa xác minh riêng SDK 13.5.4.
@@ -195,3 +195,10 @@
 - Tài liệu: `docs/offline-fonts.md`.
 
 - PR #1: https://github.com/ThanhTaxiXanh/Navi-Map/pull/1 — mở, chưa merge; Android CI run `46396835446` SUCCESS; manual MBTiles+font workflow và test thiết bị đang chờ chủ dự án khởi chạy.
+
+
+## Xác minh thiết bị — 2026-12-01
+- Chủ dự án báo đã tải lại APK, cài đặt thành công; bản đồ hiển thị toàn Việt Nam và tên tiếng Việt.
+- Đây là bằng chứng trực tiếp rằng gói APK cài được và nhãn tiếng Việt được render trên thiết bị Android thật.
+- Chưa rõ lượt thử này có bật airplane mode hay không. Không kết luận dữ liệu offline phủ toàn Việt Nam chỉ từ màn hình hiển thị; cần kiểm tra lại khi tắt hoàn toàn Internet và quan sát ngoài vùng MBTiles thử nghiệm.
+- PR #1 tiếp tục ở trạng thái draft; chưa merge cho tới khi kiểm chứng offline, glyph/dấu tiếng Việt và dữ liệu thực tế.
