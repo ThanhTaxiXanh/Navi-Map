@@ -1,6 +1,6 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO — Android CI xanh; chờ workflow MBTiles + font và kiểm thử thiết bị
+Trạng thái: ĐANG KIỂM CHỨNG — APK thử nghiệm cài được; bản đồ toàn Việt Nam và nhãn tiếng Việt đã hiển thị trên Android thật; chờ xác minh airplane mode
 Phiên số: 10 · AI/mode: GPT-6 · Ngày: 2026-11-30
 Commit Memory mới nhất: 47e581db16ec6ea57438067511b5dc9589ed6d24
 Commit mã/workflow gần nhất: f921eff83eaf6b70c85bb057d353d46f563640b2
@@ -8,6 +8,8 @@ Giai đoạn: GĐ1 — dữ liệu MBTiles; đã có bằng chứng offline thi�
 Actions đã đối soát: PR #1 Android CI run #8 SUCCESS (46396835446); Android MBTiles test run #1 SUCCESS (46392968204); Data benchmark run #1 SUCCESS (46387662243).
 
 ## Mục tiêu phiên
+Đối soát phản hồi thiết bị ngày 2026-12-01 sau lỗi phân tích gói; cập nhật bằng chứng cài APK và hiển thị nhãn tiếng Việt.
+
 Đối soát phiên 9; khảo sát cách MapLibre Native Android 13.5.4 dùng font/glyph local; triển khai thử nghiệm font-face Noto Sans đóng gói trong APK và symbol layers tiếng Việt. Giữ thay đổi trên nhánh WIP, không đưa binary font/dữ liệu lớn vào Git.
 
 ## Giai đoạn và cổng
@@ -32,19 +34,19 @@ Actions đã đối soát: PR #1 Android CI run #8 SUCCESS (46396835446); Androi
 - Không được suy rộng kết quả thành offline toàn Việt Nam hoặc bản đồ dẫn đường đã sẵn sàng.
 
 ## Các giới hạn còn lại
-- Font-face local TTF là thử nghiệm chưa được kiểm chứng trên MapLibre Android 13.5.4 thực tế; CI compile không chứng minh renderer tải asset/font thành công.
+- Chủ dự án hiện xác nhận font/nhãn tiếng Việt hiển thị trên thiết bị thật. Cần xác minh riêng các ký tự/dấu tổ hợp và hoạt động khi airplane mode trước khi chốt tính năng offline.
 - Chưa biết mọi ký tự tiếng Việt/combining marks đều được render từ Noto Sans qua font-faces; cần thử tên thực tế và dấu tổ hợp.
 - Gói thử nghiệm chỉ có 33 vector tiles ở zoom 0–11 và phạm vi bounding box benchmark; ngoài bounds có thể trống.
-- Style offline thử nghiệm chỉ vẽ các lớp cơ bản; chưa có nhãn địa danh, glyph tiếng Việt và sprite local.
+- Chủ dự án báo bản đồ toàn Việt Nam và tên tiếng Việt hiển thị. Chưa xác minh nguồn dữ liệu cho toàn bộ màn hình là MBTiles local hay có nguồn online; chưa xác minh sprite/glyph offline.
 - Chưa xác minh pan/zoom qua toàn bộ bounds, ranh giới tile, hành vi ngoài vùng phủ, attribution trong mọi trạng thái, hay không có request mạng ở tầng log.
 - Chưa kiểm thử file thiếu, checksum sai, metadata lỗi, dung lượng thấp và xử lý phục hồi.
 - Chưa có places.db, tìm kiếm offline, GPS, tải/cập nhật dữ liệu hoặc full Vietnam.
 - Chưa xác minh Hoàng Sa, Trường Sa, Biển Đông và dữ liệu/nhãn liên quan.
 
 ## Việc tiếp theo
-1. Chủ dự án chạy workflow **Android MBTiles + Vietnamese labels test (manual)** trên nhánh WIP để đóng gói MBTiles và font thật vào APK. Android CI PR #1 đã xanh; workflow manual chưa được chạy.
-2. Chủ dự án tải artifact `navi-map-mbtiles-vietnamese-label-test-apk`, cài trên Android, bật airplane mode và kiểm tra nhãn địa danh/đường có dấu tiếng Việt. Nếu không có nhãn, yêu cầu logcat/style error và chuyển sang glyph PBF local qua `asset://` hoặc LocalTileServer.
-3. Nếu nhãn đạt, kiểm tra mật độ nhãn, pan/zoom, bounds và mở lại app khi airplane mode.
+1. Chủ dự án đã cài APK thử nghiệm và xác nhận bản đồ toàn Việt Nam cùng tên tiếng Việt hiển thị trên Android thật (2026-12-01). Lỗi phân tích gói trước đó được khắc phục bằng tải lại APK.
+2. Cần chủ dự án bật airplane mode (Wi-Fi và dữ liệu di động tắt), buộc đóng app rồi mở lại; kiểm tra zoom/pan ở nhiều vùng, nhất là ngoài Bắc Giang–Bắc Ninh. Ghi rõ khu vực/zoom nào còn nhãn.
+3. Nếu bản đồ/nhãn toàn quốc vẫn hiện trong airplane mode, thu thập thêm bằng chứng phạm vi MBTiles và xác minh nguồn dữ liệu. Nếu chỉ hiện khi có mạng, cần phân tách rõ online style với offline MBTiles và không tuyên bố offline toàn quốc.
 4. Mở rộng benchmark theo từng vùng/zoom, đo tài nguyên thực tế; không chạy full Vietnam đột ngột.
 5. Kiểm tra attribution luôn hiển thị và rà soát license từng nguồn.
 6. Hoàn thiện TileRepository/LocalTileServer theo kiến trúc đã chốt, TMS-Y, gzip và xử lý lỗi file/metadata.
@@ -74,3 +76,10 @@ Cần chủ dự án thao tác trên GitHub mobile: Actions → Android MBTiles 
 - Phiên 7: phân tích artifact benchmark; MBTiles vùng nhỏ hợp lệ; cập nhật docs.
 - Phiên 6: tạo pipeline benchmark Planetiler.
 - Phiên 2–4: tạo Android app, CI và nghiệm thu bản đồ online trên thiết bị.
+
+
+## Bổ sung xác minh thiết bị — 2026-12-01
+- Chủ dự án báo đã tải lại APK và cài đặt thành công sau lỗi “Đã xảy ra sự cố khi phân tích cú pháp gói”.
+- Xác nhận trực tiếp: bản đồ hiển thị toàn Việt Nam và tên địa danh tiếng Việt trên Android thật.
+- Chưa xác nhận trạng thái kết nối Internet khi chụp/quan sát; do MBTiles thử nghiệm chỉ có phạm vi Bắc Giang–Bắc Ninh, không được suy luận rằng toàn bộ Việt Nam đã chạy offline. Cổng kiểm thử tiếp theo là airplane mode + force stop/reopen + pan/zoom ngoài vùng thử nghiệm.
+- PR #1 vẫn draft, head `6c6f7e224f6a164fb4a4fa101954d62c3731a7a8`; chưa merge.
