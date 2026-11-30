@@ -1,11 +1,11 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 10, thử font-face Noto Sans local và nhãn tiếng Việt
+Trạng thái: ĐÃ BÀN GIAO — Android CI xanh; chờ workflow MBTiles + font và kiểm thử thiết bị
 Phiên số: 10 · AI/mode: GPT-6 · Ngày: 2026-11-30
-Commit Memory mới nhất: f06aa488bb88f839ba9023c99b2d9f3c268906f7
-Commit mã/workflow gần nhất: 842160e590a6388e35b967caf34d7a352ee8b218
+Commit Memory mới nhất: 47e581db16ec6ea57438067511b5dc9589ed6d24
+Commit mã/workflow gần nhất: f921eff83eaf6b70c85bb057d353d46f563640b2
 Giai đoạn: GĐ1 — dữ liệu MBTiles; đã có bằng chứng offline thiết bị thật cho vùng thử nghiệm
-Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), Android CI run (46391207981) SUCCESS, Data benchmark run #1 SUCCESS (46387662243).
+Actions đã đối soát: PR #1 Android CI run #8 SUCCESS (46396835446); Android MBTiles test run #1 SUCCESS (46392968204); Data benchmark run #1 SUCCESS (46387662243).
 
 ## Mục tiêu phiên
 Đối soát phiên 9; khảo sát cách MapLibre Native Android 13.5.4 dùng font/glyph local; triển khai thử nghiệm font-face Noto Sans đóng gói trong APK và symbol layers tiếng Việt. Giữ thay đổi trên nhánh WIP, không đưa binary font/dữ liệu lớn vào Git.
@@ -21,7 +21,9 @@ Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), An
 - Khảo sát MapLibre Style Spec: `font-faces` hỗ trợ Native Android từ 11.13.0; `asset://` đọc APK assets. URI `file:///android_asset` không được MapLibre Native Android hỗ trợ cho glyph resources.
 - MainActivity thử `font-faces` Noto Sans Regular (`asset://fonts/NotoSans-Regular.ttf`), nhãn `place` và `transportation_name`, ưu tiên `name:vi`.
 - Workflow manual tải font và OFL license từ `openmaptiles/fonts` commit `d48c5fce2fc58b55c98d353558d807cac45e7262`, xác minh Git blob SHA trước đóng gói APK.
-- Tạo `docs/offline-fonts.md`; không commit binary font. Các thay đổi mới chưa được CI build hoặc thử trên thiết bị.
+- Tạo `docs/offline-fonts.md`; không commit binary font.
+- Tạo PR #1 (draft): https://github.com/ThanhTaxiXanh/Navi-Map/pull/1; head `f921eff83eaf6b70c85bb057d353d46f563640b2`.
+- Android CI PR run #8 `46396835446` hoàn tất SUCCESS; job `Build debug APK` và artifact `navi-map-debug-apk` upload thành công. Đây chỉ là compile/package; chưa chứng minh font load hoặc nhãn hiển thị.
 - Đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md; đối soát 15 commit gần nhất và Actions gần nhất.
 - Xác minh workflow Android MBTiles test run #1: `46392968204`, commit `3f01b3b6441cb41513885c5e639013e450b096e3`, job `Build APK with regional MBTiles` SUCCESS.
 - Chủ dự án xác nhận (2026-11-30): đã tải và cài APK mới nhất; bật chế độ máy bay vẫn mở và xem được bản đồ.
@@ -40,7 +42,7 @@ Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), An
 - Chưa xác minh Hoàng Sa, Trường Sa, Biển Đông và dữ liệu/nhãn liên quan.
 
 ## Việc tiếp theo
-1. Chờ Android CI PR #1 xanh; kiểm tra logs nếu build lỗi. Sau đó chạy workflow **Android MBTiles + Vietnamese labels test (manual)** trên nhánh WIP.
+1. Chủ dự án chạy workflow **Android MBTiles + Vietnamese labels test (manual)** trên nhánh WIP để đóng gói MBTiles và font thật vào APK. Android CI PR #1 đã xanh; workflow manual chưa được chạy.
 2. Chủ dự án tải artifact `navi-map-mbtiles-vietnamese-label-test-apk`, cài trên Android, bật airplane mode và kiểm tra nhãn địa danh/đường có dấu tiếng Việt. Nếu không có nhãn, yêu cầu logcat/style error và chuyển sang glyph PBF local qua `asset://` hoặc LocalTileServer.
 3. Nếu nhãn đạt, kiểm tra mật độ nhãn, pan/zoom, bounds và mở lại app khi airplane mode.
 4. Mở rộng benchmark theo từng vùng/zoom, đo tài nguyên thực tế; không chạy full Vietnam đột ngột.
@@ -55,7 +57,7 @@ Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), An
 - Ưu tiên hoàn thiện glyph/sprite/style và benchmark vùng lớn hơn trước khi xây pipeline phát hành dữ liệu rộng.
 
 ## Thao tác chủ dự án
-Sau khi PR/CI sẵn sàng: GitHub mobile → Actions → Android MBTiles + Vietnamese labels test (manual) → Run workflow → chọn nhánh `wip/2026-11-30-offline-glyphs` → Run workflow. Tải artifact `navi-map-mbtiles-vietnamese-label-test-apk`; cài và kiểm tra nhãn ở chế độ máy bay. Chưa yêu cầu thao tác trước khi CI xanh.
+Cần chủ dự án thao tác trên GitHub mobile: Actions → Android MBTiles + Vietnamese labels test (manual) → Run workflow → chọn nhánh `wip/2026-11-30-offline-glyphs` → Run workflow. Chờ job xanh, tải artifact `navi-map-mbtiles-vietnamese-label-test-apk`; cài và kiểm tra nhãn ở chế độ máy bay. Không merge PR trước khi kiểm thử thiết bị.
 
 ## Nguồn khảo sát
 - MapLibre Android VectorSource API: https://maplibre.org/maplibre-native/android/api/-map-libre%20-native%20-android/org.maplibre.android.style.sources/-vector-source/-vector-source.html
@@ -66,7 +68,7 @@ Sau khi PR/CI sẵn sàng: GitHub mobile → Actions → Android MBTiles + Vietn
 - Benchmark spec: docs/data-pipeline-benchmark.md
 
 ## Nhật ký
-- Phiên 10: thử font-face Noto Sans local và symbol layers; chờ CI/thiết bị.
+- Phiên 10: thử font-face Noto Sans local và symbol layers; Android CI xanh, chờ manual build + kiểm thử thiết bị.
 - Phiên 9: xác nhận offline trên Android thật theo phản hồi chủ dự án; cập nhật trạng thái nghiệm thu một phần, kế hoạch glyph/style và vùng dữ liệu lớn hơn.
 - Phiên 8: thêm chế độ đọc MBTiles cục bộ, workflow APK thử nghiệm và hướng dẫn.
 - Phiên 7: phân tích artifact benchmark; MBTiles vùng nhỏ hợp lệ; cập nhật docs.
