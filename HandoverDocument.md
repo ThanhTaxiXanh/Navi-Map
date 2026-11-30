@@ -19,16 +19,17 @@ GĐ0 — Nền móng. Cổng: APK debug build từ GitHub Actions, cài được
 - Đọc Master Prompt gốc do chủ dự án cung cấp.
 - Chủ dự án đồng ý tạo ba tài liệu nền tảng.
 - Đã tạo `SKILL.md`, `Memory.md`, `HandoverDocument.md` phiên bản 2.0 trên `main` và đọc lại xác minh nội dung.
+- Đã thêm `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, cập nhật `README.md` và tạo khung thư mục Android/web3d/data-pipeline/style/docs/.github.
 
 ## Đang dở
 - Ba tệp nền tảng đã được tạo và xác minh; chưa tạo mã nguồn hoặc workflow.
-- Chưa tạo mã nguồn, cấu trúc thư mục, Gradle, workflow hoặc APK.
+- Chưa tạo mã nguồn Kotlin/Gradle, workflow hoặc APK; mới có khung thư mục.
 - Chưa chạy build/test; không có kết quả thiết bị thật.
 
 ## Việc tiếp theo, theo thứ tự ưu tiên
-1. Tạo `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` với chỉ dẫn đọc ba tệp nền tảng.
-2. Tạo README và cấu trúc repo mục tiêu; thêm .gitkeep cho thư mục chưa có file.
-3. Khởi tạo Android Gradle project Kotlin DSL + version catalog; chọn phiên bản ổn định sau khi kiểm tra tài liệu chính thức.
+1. Kiểm tra tài liệu chính thức và chọn bộ phiên bản tương thích cho Android Gradle Plugin, Gradle, Kotlin, Compose và MapLibre Native.
+2. Khởi tạo Android Gradle project Kotlin DSL + version catalog, chỉ module `:app` trước.
+3. Tạo màn hình Compose tối thiểu và tích hợp MapLibre Native/style online.
 4. Tạo CI build/test tối thiểu với permissions tối thiểu, pin action bằng SHA và không publish secret.
 5. Build APK debug, kiểm tra Actions và hướng dẫn chủ dự án cài trên Android.
 
