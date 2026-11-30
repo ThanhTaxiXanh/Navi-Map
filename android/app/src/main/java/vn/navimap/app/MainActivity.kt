@@ -123,7 +123,7 @@ class MainActivity : ComponentActivity() {
             )
             Text(
                 text = if (offlineFile != null) {
-                    "DỮ LIỆU OFFLINE THỬ NGHIỆM · © OpenMapTiles © OpenStreetMap contributors"
+                    "OFFLINE THỬ NGHIỆM · © OpenMapTiles © OpenStreetMap contributors · Noto Sans OFL 1.1"
                 } else {
                     "Bản đồ online · © OpenFreeMap © OpenStreetMap contributors"
                 },
@@ -143,7 +143,10 @@ class MainActivity : ComponentActivity() {
         return """
             {
               "version": 8,
-              "name": "Navi-Map offline benchmark",
+              "name": "Navi-Map offline benchmark with Vietnamese labels",
+              "font-faces": {
+                "Noto Sans Regular": "asset://fonts/NotoSans-Regular.ttf"
+              },
               "sources": {
                 "local": {
                   "type": "vector",
@@ -190,6 +193,55 @@ class MainActivity : ComponentActivity() {
                   "source": "local",
                   "source-layer": "transportation",
                   "paint": { "line-color": "#8b8175", "line-width": 1.1 }
+                },
+                {
+                  "id": "place-labels",
+                  "type": "symbol",
+                  "source": "local",
+                  "source-layer": "place",
+                  "minzoom": 5,
+                  "filter": [
+                    "match",
+                    ["get", "class"],
+                    ["city", "town", "village", "hamlet", "suburb", "neighbourhood"],
+                    true,
+                    false
+                  ],
+                  "layout": {
+                    "text-field": ["coalesce", ["get", "name:vi"], ["get", "name"], ["get", "name:latin"]],
+                    "text-font": ["Noto Sans Regular"],
+                    "text-size": ["interpolate", ["linear"], ["zoom"], 5, 10, 9, 13, 11, 15],
+                    "text-max-width": 9,
+                    "text-anchor": "center",
+                    "text-allow-overlap": false
+                  },
+                  "paint": {
+                    "text-color": "#34495e",
+                    "text-halo-color": "#ffffff",
+                    "text-halo-width": 1.2
+                  }
+                },
+                {
+                  "id": "road-labels",
+                  "type": "symbol",
+                  "source": "local",
+                  "source-layer": "transportation_name",
+                  "minzoom": 9,
+                  "filter": ["has", "name"],
+                  "layout": {
+                    "symbol-placement": "line",
+                    "text-field": ["coalesce", ["get", "name:vi"], ["get", "name"], ["get", "ref"]],
+                    "text-font": ["Noto Sans Regular"],
+                    "text-size": ["interpolate", ["linear"], ["zoom"], 9, 9, 11, 11],
+                    "text-max-angle": 30,
+                    "text-keep-upright": true,
+                    "text-allow-overlap": false
+                  },
+                  "paint": {
+                    "text-color": "#62584e",
+                    "text-halo-color": "#ffffff",
+                    "text-halo-width": 1
+                  }
                 },
                 {
                   "id": "boundary",
