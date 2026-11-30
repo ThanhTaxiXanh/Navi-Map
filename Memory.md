@@ -192,7 +192,7 @@
 
 
 ## PR benchmark toàn quốc — 2026-12-01
-- Đã mở PR #2 dạng Draft: https://github.com/ThanhTaxiXanh/Navi-Map/pull/2, head ban đầu `8b9457f2f8db6165d58f13ce8e25e7837ccd5579`; base `main`. PR tách biệt với PR #1 thử nghiệm font.
+- Đã mở PR #2 dạng Draft: https://github.com/ThanhTaxiXanh/Navi-Map/pull/2, base `main`; PR đã được cập nhật thêm commits tài liệu/workflow. PR tách biệt với PR #1 thử nghiệm font.
 - Kiểm tra tĩnh tại môi trường làm việc: `bash -n` cho script benchmark thành công; `python3 -m py_compile` cho script QA thành công; workflow YAML parse thành công bằng PyYAML. Đây không phải GitHub Actions run và không xác minh Planetiler thực tế.
 - Workflow toàn quốc chưa được dispatch; chưa có artifact, số đo hoặc kết luận coverage. Chờ chủ dự án chạy thủ công từ GitHub mobile.
 - Runner GitHub standard public hiện được tài liệu chính thức mô tả là 4 vCPU/16 GB RAM/14 GB SSD; một benchmark trước đây quan sát filesystem lớn hơn nhiều. Vì vậy workflow ghi số đo thực tế từng run và có disk preflight, không giả định dung lượng cố định.
@@ -207,8 +207,8 @@
 
 ## Hoàn thiện dispatch và trạng thái bàn giao — 2026-12-01
 - Xác nhận workflow `workflow_dispatch` chỉ nhận event khi file có mặt trên default branch theo tài liệu GitHub chính thức.
-- Workflow trigger trên `main` được bổ sung input `source_ref`, checkout mã từ nhánh WIP; commit đầu `9811f45053186a4ad888f890905d1a18ba0dc37f`, hardening checkout `persist-credentials: false` ở commit `ed726c17169572b393d8ebd6d60fe7ef987b31a0`.
-- Workflow trên nhánh WIP đồng bộ, commit mới nhất `bd91693c4662e6a79c1f842a3b8e160c67b7059d`.
+- Workflow trigger trên `main` được bổ sung input `source_ref`, checkout mã từ nhánh WIP; commit tạo file `9811f45053186a4ad888f890905d1a18ba0dc37f`, hardening checkout `persist-credentials: false` ở commit mới nhất `ed726c17169572b393d8ebd6d60fe7ef987b31a0`.
+- Workflow trên nhánh WIP đồng bộ với main, commit mới nhất `bd91693c4662e6a79c1f842a3b8e160c67b7059d`.
 - README/docs hướng dẫn chủ dự án chọn branch `main`, input `source_ref=wip/2026-12-01-national-benchmark`.
-- PR #2 Draft, hiện mergeable, head `bd91693c4662e6a79c1f842a3b8e160c67b7059d`. PR #1 font vẫn Draft riêng.
+- PR #2 OPEN + DRAFT + mergeable; nhánh WIP ahead 22 / behind 2 do hai commit trigger được thêm vào main sau khi tạo nhánh; nội dung workflow ở main và WIP đã được xác nhận giống nhau. PR #1 font vẫn Draft riêng.
 - Chưa dispatch workflow; chờ chủ dự án khởi chạy. Không có benchmark result/artifact ở thời điểm bàn giao.
