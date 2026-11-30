@@ -105,7 +105,7 @@ Sau khi tạo MBTiles, script `inspect-national-mbtiles.py`:
 ### Cách chạy bằng điện thoại
 1. Mở repository GitHub → tab **Actions**.
 2. Chọn **National data benchmark (manual)**.
-3. Chạm **Run workflow**, chọn nhánh `wip/2026-12-01-national-benchmark`, rồi **Run workflow**.
+3. Chạm **Run workflow**, chọn nhánh workflow là `main` (workflow dispatch phải tồn tại trên default branch), giữ input `source_ref` là `wip/2026-12-01-national-benchmark`, rồi **Run workflow**.
 4. Chờ job kết thúc; lần chạy này có thể lâu hơn benchmark vùng nhỏ đáng kể.
 5. Mở run và tải artifact **navi-map-national-benchmark** (nếu MBTiles dưới ngưỡng artifact, ZIP sẽ có cả MBTiles và log; nếu vượt ngưỡng, ZIP chỉ có log/báo cáo).
 6. Nếu job thất bại, tải artifact diagnostics và gửi log lỗi cuối cùng.
