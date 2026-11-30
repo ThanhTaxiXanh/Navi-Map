@@ -1,49 +1,53 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO  
-Phiên số: 1 · AI/mode: GPT-6 · Bắt đầu: 2026-11-30 · Kết thúc: 2026-11-30  
-Commit cuối: `4f3fdeb328d1d56c718afaa6c1fbd03dd15fbb86` · Actions: chưa có workflow / chưa chạy
+Trạng thái: ĐANG CHẠY  
+Phiên số: 3 · AI/mode: GPT-6 · Ngày: 2026-11-30  
+Commit trước phiên: `c49524f64ddede909f4b462b5aaa705a890c4f79`  
+Commit cập nhật README: `448def6fe02494b52627573b50d5137641e2fa21`  
+Commit cập nhật Memory: `9ebb58972e27d08f24a322e3fef435d80994382a`  
+Actions: Android CI run #4 — SUCCESS; artifact APK đã upload.
 
-Mục tiêu phiên 2: hoàn tất tài liệu điều hướng AI, README và khung thư mục GĐ0.
+## Mục tiêu phiên
+Xác minh kết quả CI Android, cung cấp đường dẫn tải APK và bàn giao bước kiểm tra trên thiết bị thật.
 
 ## Mục tiêu dự án
 Xây dựng ứng dụng bản đồ Việt Nam chạy online và offline, Android trước, iOS sau v1.0.
 
-## Giai đoạn hiện tại và cổng kiểm tra
-GĐ0 — Nền móng. Cổng: APK debug build từ GitHub Actions, cài được và mở được trên Android thật. Chưa đạt.
+## Giai đoạn và cổng
+GĐ0 — Nền móng. Build APK từ Actions: ĐẠT. Cài đặt, mở app và xác nhận bản đồ online trên Android thật: CHƯA XÁC MINH. Chưa qua cổng GĐ0.
 
-## Đã làm trong phiên này
-- Xác nhận repo `ThanhTaxiXanh/Navi-Map` public, nhánh mặc định `main`, tài khoản kết nối có quyền push.
-- Kiểm tra lịch sử ban đầu: 1 commit; root ban đầu chỉ có README.md.
-- Kiểm tra ban đầu: chưa có GitHub Actions workflow/run.
-- Đọc Master Prompt gốc do chủ dự án cung cấp.
-- Chủ dự án đồng ý tạo ba tài liệu nền tảng.
-- Đã tạo `SKILL.md`, `Memory.md`, `HandoverDocument.md` phiên bản 2.0 trên `main` và đọc lại xác minh nội dung.
-- Đã thêm `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, cập nhật `README.md` và tạo khung thư mục Android/web3d/data-pipeline/style/docs/.github.
+## Đã làm
+- Đọc lại đầy đủ SKILL.md, Memory.md và HandoverDocument.md.
+- Đối soát 15 commit gần nhất và lịch sử Actions.
+- Xác minh run #4 (commit `3e3ed009141e3bca86f7bfcbe62858218d956955`) có trạng thái success.
+- Job `Build debug APK` thành công; các bước checkout, JDK, Android SDK, Gradle, generate wrapper, assembleDebug và upload artifact đều thành công.
+- Artifact `navi-map-debug-apk`, ID `15351266222`, dung lượng ZIP 30,562,716 bytes, SHA-256 `122dd9d8b539238346baeb6121aa4d056f0e68701f7d35d83128f83f4518d3e0`, hết hạn 2026-12-14 05:52 UTC.
+- Cập nhật README với hướng dẫn tải/cài APK trên Android.
+- Cập nhật Memory với kết quả CI đã xác minh.
 
-## Đang dở
-- Ba tệp nền tảng đã được tạo và xác minh; chưa tạo mã nguồn hoặc workflow.
-- Đã tạo project Android Kotlin DSL, version catalog, module app, Compose MainActivity, MapLibre Native, cấu hình Gradle wrapper và workflow Android CI.
-- CI run #1 thất bại ở bước cài Android SDK: `platforms;android-37` không tồn tại trong sdkmanager. Đã chuyển compileSdk và packages CI sang 36, Compose BOM về 2026.06.01. Run #2 chạy workflow cũ, chưa có steps; run #4 đang pending với workflow mới.
-- Chưa có build/test thành công; không có APK hoặc kết quả thiết bị thật.
+## Việc đang dở
+- Chưa tải/cài/chạy APK trên thiết bị Android thật.
+- Chưa xác minh MapLibre tải style/tile online thực tế.
+- Chưa có dữ liệu MBTiles/offline; chưa bắt đầu GĐ1.
 
-## Việc tiếp theo, theo thứ tự ưu tiên
-1. Kiểm tra run #4 của workflow `Android CI` (head commit `3e3ed009141e3bca86f7bfcbe62858218d956955`). Khi bắt đầu, theo dõi job `Build debug APK`; nếu lỗi, tải log job và sửa nguyên nhân.
-2. Nếu build thành công, kiểm tra artifact `navi-map-debug-apk` và cập nhật README cách tải APK.
-3. Kiểm tra vòng đời MapView, style URL và lỗi runtime; bổ sung test tối thiểu.
-4. Hướng dẫn chủ dự án tải APK từ Actions artifact và cài trên Android.
-5. Chỉ sau khi GĐ0 qua cổng mới bắt đầu dữ liệu GĐ1.
-
+## Việc tiếp theo
+1. Chờ chủ dự án cài APK theo README; ghi nhận lỗi hoặc xác nhận bản đồ tải được.
+2. Nếu app crash/không hiện bản đồ, thu thập ảnh màn hình và xử lý lỗi runtime trước khi mở GĐ1.
+3. Khi cổng GĐ0 đạt, bắt đầu benchmark dữ liệu nhỏ Geofabrik + Planetiler; đo RAM, disk, thời gian và kích thước.
+4. Rà soát attribution và dữ liệu Hoàng Sa, Trường Sa, Biển Đông trước khi tạo gói.
+5. Chỉ sau benchmark mới quyết định phạm vi và cách chia dữ liệu offline.
 
 ## Việc chủ dự án cần làm trên điện thoại
-Chưa cần thao tác. Chỉ tải và cài APK khi CI tạo artifact thành công.
+- Mở https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46361635671
+- Trong mục Artifacts, tải `navi-map-debug-apk`, giải nén ZIP và cài APK.
+- Mở app khi có Internet. Xác nhận có thấy bản đồ Việt Nam và có thể phóng to/thu nhỏ; nếu lỗi, gửi ảnh màn hình.
 
-## Quyết định đang chờ chủ dự án
-Không có.
+## Quyết định đang chờ
+Không có quyết định kiến trúc cần chủ dự án duyệt. Chỉ cần kết quả thử APK trên thiết bị thật.
 
 ## Đối soát
-Phiên đầu tiên; không có Handover trước đó. Trạng thái ban đầu được đối chiếu với GitHub: nhánh main, 1 commit Initial commit, root chỉ README.md, không có workflow run. Sau khởi tạo: 3 tệp nền tảng tồn tại, đọc lại thành công; 3 commit tạo file và 1 commit cập nhật Memory; không có workflow run.
+So với Handover trước: các run #1–#3 đã kết thúc; run #4 không còn pending mà đã success. APK artifact hiện hữu. README và Memory đã được cập nhật để phản ánh bằng chứng mới. Không coi CI success là xác nhận runtime.
 
-## Nhật ký các phiên trước
-- Phiên 2: đã tạo khung repo, Android Compose + MapLibre online và CI; lần build đầu lộ lỗi SDK 37, đã sửa cấu hình về SDK 36, chờ xác minh run mới.
-- Chưa có.
+## Nhật ký
+- Phiên 2: tạo Android Compose + MapLibre online và workflow CI; sửa SDK 37 sang SDK 36.
+- Phiên 3: xác minh CI build APK thành công, cập nhật README/Memory, chờ thử trên Android thật.
