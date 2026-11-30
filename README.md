@@ -46,20 +46,26 @@ Có thể khởi chạy bằng điện thoại: mở tab **Actions** → **Data 
 
 Chi tiết cấu hình, nguồn dữ liệu và tiêu chí kiểm tra: [docs/data-pipeline-benchmark.md](docs/data-pipeline-benchmark.md).
 
-## APK thử nghiệm MBTiles cục bộ (chạy thủ công)
+## APK thử nghiệm MBTiles + nhãn tiếng Việt (nhánh WIP, chạy thủ công)
 Workflow **Android MBTiles test (manual)** sẽ dựng lại MBTiles vùng Bắc Giang–Bắc Ninh, kiểm tra SQLite, chép dữ liệu vào APK trong lúc build và tạo artifact. File MBTiles không được commit vào Git.
 
 Cách chạy trên điện thoại:
 1. Mở tab **Actions** của repository.
-2. Chọn workflow **Android MBTiles test (manual)**.
-3. Chạm **Run workflow** → chọn nhánh `main` → **Run workflow**.
+2. Chọn workflow **Android MBTiles + Vietnamese labels test (manual)**.
+3. Chạm **Run workflow** → chọn nhánh `wip/2026-11-30-offline-glyphs` → **Run workflow**.
 4. Chờ job hoàn tất màu xanh. Nếu job đỏ, mở log bước lỗi và gửi ảnh chụp màn hình.
-5. Trong run, tải artifact **navi-map-mbtiles-test-apk**, giải nén ZIP.
+5. Trong run, tải artifact **navi-map-mbtiles-vietnamese-label-test-apk**, giải nén ZIP.
 6. Gỡ bản Navi-Map cũ trước khi cài APK thử nghiệm nếu Android báo xung đột chữ ký. Bản debug từ các lần chạy CI khác nhau có thể được ký bằng khóa debug tạm khác nhau.
-7. Cài APK mới. Ứng dụng sẽ tự mở dữ liệu cục bộ nếu file và SHA-256 hợp lệ; màn hình sẽ ghi **DỮ LIỆU OFFLINE THỬ NGHIỆM**.
+7. Cài APK mới. Ứng dụng sẽ tự mở dữ liệu cục bộ nếu file và SHA-256 hợp lệ; style thử nghiệm nạp font Noto Sans từ APK assets và vẽ nhãn place/đường. Nhánh WIP chưa được nghiệm thu trên thiết bị; chỉ cài sau khi CI xanh.
 8. Bật chế độ máy bay trước khi mở ứng dụng; thử kéo bản đồ và phóng to/thu nhỏ quanh Bắc Giang–Bắc Ninh. Chụp ảnh màn hình và báo nếu bản đồ trống hoặc có lỗi.
 
 Bản MBTiles hiện tại đã được chủ dự án xác nhận mở và hiển thị khi bật chế độ máy bay trên Android thật, trong phạm vi vùng thử nghiệm. Nhánh WIP `wip/2026-11-30-offline-glyphs` đang thử nghiệm font Noto Sans đóng gói cục bộ và nhãn địa danh/đường tiếng Việt; chưa nghiệm thu trên thiết bị. Chưa có tìm kiếm, tải dữ liệu hoặc độ phủ toàn quốc. Không dùng làm bản đồ dẫn đường thực tế.
 
-## Thử nghiệm nhãn tiếng Việt offline (đang phát triển trên nhánh WIP)\n\nNhánh `wip/2026-11-30-offline-glyphs` bổ sung `font-faces` trỏ tới `asset://fonts/NotoSans-Regular.ttf`, các lớp nhãn `place` và `transportation_name`, đồng thời workflow tải font Noto Sans từ commit cố định của `openmaptiles/fonts` và kiểm tra Git blob SHA trước khi đóng gói APK. Font được phân phối theo SIL Open Font License 1.1; bản sao license được đưa vào assets APK. Đây mới là thử nghiệm kỹ thuật, chưa xác minh build hoặc hiển thị trên thiết bị.\n\nTài liệu: [docs/offline-fonts.md](docs/offline-fonts.md).\n\n## Giấy phép
+## Thử nghiệm nhãn tiếng Việt offline (đang phát triển trên nhánh WIP)
+
+Nhánh `wip/2026-11-30-offline-glyphs` bổ sung `font-faces` trỏ tới `asset://fonts/NotoSans-Regular.ttf`, các lớp nhãn `place` và `transportation_name`, đồng thời workflow tải font Noto Sans từ commit cố định của `openmaptiles/fonts` và kiểm tra Git blob SHA trước khi đóng gói APK. Font được phân phối theo SIL Open Font License 1.1; bản sao license được đưa vào assets APK. Đây mới là thử nghiệm kỹ thuật, chưa xác minh build hoặc hiển thị trên thiết bị.
+
+Tài liệu: [docs/offline-fonts.md](docs/offline-fonts.md).
+
+## Giấy phép
 Giấy phép của mã nguồn và dữ liệu sẽ được công bố sau khi rà soát quyền sử dụng từng thành phần. Dữ liệu OpenStreetMap và các nguồn bên thứ ba có điều khoản riêng.
