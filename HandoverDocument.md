@@ -1,7 +1,7 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY  
-Phiên số: 1 · AI/mode: GPT-6 · Bắt đầu: 2026-11-30 · Kết thúc: Đang thực hiện  
+Trạng thái: ĐÃ BÀN GIAO  
+Phiên số: 1 · AI/mode: GPT-6 · Bắt đầu: 2026-11-30 · Kết thúc: 2026-11-30  
 Commit cuối: `4f3fdeb328d1d56c718afaa6c1fbd03dd15fbb86` · Actions: chưa có workflow / chưa chạy
 
 Mục tiêu phiên 2: hoàn tất tài liệu điều hướng AI, README và khung thư mục GĐ0.
@@ -24,11 +24,11 @@ GĐ0 — Nền móng. Cổng: APK debug build từ GitHub Actions, cài được
 ## Đang dở
 - Ba tệp nền tảng đã được tạo và xác minh; chưa tạo mã nguồn hoặc workflow.
 - Đã tạo project Android Kotlin DSL, version catalog, module app, Compose MainActivity, MapLibre Native, cấu hình Gradle wrapper và workflow Android CI.
-- CI lần đầu thất bại ở bước cài Android SDK do `platforms;android-37` không tồn tại trong sdkmanager. Đã đổi sang SDK 36 và Compose BOM 2026.06.01; cần đợi run mới xác minh.
-- Chưa chạy build/test; không có kết quả thiết bị thật.
+- CI run #1 thất bại ở bước cài Android SDK: `platforms;android-37` không tồn tại trong sdkmanager. Đã chuyển compileSdk và packages CI sang 36, Compose BOM về 2026.06.01. Run #2 chạy workflow cũ, chưa có steps; run #4 đang pending với workflow mới.
+- Chưa có build/test thành công; không có APK hoặc kết quả thiết bị thật.
 
 ## Việc tiếp theo, theo thứ tự ưu tiên
-1. Theo dõi run GitHub Actions mới nhất (workflow `Android CI`), mở log nếu thất bại và sửa cho tới khi `:app:assembleDebug` thành công.
+1. Kiểm tra run #4 của workflow `Android CI` (head commit `3e3ed009141e3bca86f7bfcbe62858218d956955`). Khi bắt đầu, theo dõi job `Build debug APK`; nếu lỗi, tải log job và sửa nguyên nhân.
 2. Nếu build thành công, kiểm tra artifact `navi-map-debug-apk` và cập nhật README cách tải APK.
 3. Kiểm tra vòng đời MapView, style URL và lỗi runtime; bổ sung test tối thiểu.
 4. Hướng dẫn chủ dự án tải APK từ Actions artifact và cài trên Android.
@@ -45,4 +45,5 @@ Không có.
 Phiên đầu tiên; không có Handover trước đó. Trạng thái ban đầu được đối chiếu với GitHub: nhánh main, 1 commit Initial commit, root chỉ README.md, không có workflow run. Sau khởi tạo: 3 tệp nền tảng tồn tại, đọc lại thành công; 3 commit tạo file và 1 commit cập nhật Memory; không có workflow run.
 
 ## Nhật ký các phiên trước
+- Phiên 2: đã tạo khung repo, Android Compose + MapLibre online và CI; lần build đầu lộ lỗi SDK 37, đã sửa cấu hình về SDK 36, chờ xác minh run mới.
 - Chưa có.
