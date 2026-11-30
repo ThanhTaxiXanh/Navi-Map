@@ -23,19 +23,20 @@ GĐ0 — Nền móng. Cổng: APK debug build từ GitHub Actions, cài được
 
 ## Đang dở
 - Ba tệp nền tảng đã được tạo và xác minh; chưa tạo mã nguồn hoặc workflow.
-- Chưa tạo mã nguồn Kotlin/Gradle, workflow hoặc APK; mới có khung thư mục.
+- Đã tạo project Android Kotlin DSL, version catalog, module app, Compose MainActivity, MapLibre Native, cấu hình Gradle wrapper và workflow Android CI.
+- CI lần đầu thất bại ở bước cài Android SDK do `platforms;android-37` không tồn tại trong sdkmanager. Đã đổi sang SDK 36 và Compose BOM 2026.06.01; cần đợi run mới xác minh.
 - Chưa chạy build/test; không có kết quả thiết bị thật.
 
 ## Việc tiếp theo, theo thứ tự ưu tiên
-1. Kiểm tra tài liệu chính thức và chọn bộ phiên bản tương thích cho Android Gradle Plugin, Gradle, Kotlin, Compose và MapLibre Native.
-2. Khởi tạo Android Gradle project Kotlin DSL + version catalog, chỉ module `:app` trước.
-3. Tạo màn hình Compose tối thiểu và tích hợp MapLibre Native/style online.
-4. Tạo CI build/test tối thiểu với permissions tối thiểu, pin action bằng SHA và không publish secret.
-5. Build APK debug, kiểm tra Actions và hướng dẫn chủ dự án cài trên Android.
+1. Theo dõi run GitHub Actions mới nhất (workflow `Android CI`), mở log nếu thất bại và sửa cho tới khi `:app:assembleDebug` thành công.
+2. Nếu build thành công, kiểm tra artifact `navi-map-debug-apk` và cập nhật README cách tải APK.
+3. Kiểm tra vòng đời MapView, style URL và lỗi runtime; bổ sung test tối thiểu.
+4. Hướng dẫn chủ dự án tải APK từ Actions artifact và cài trên Android.
+5. Chỉ sau khi GĐ0 qua cổng mới bắt đầu dữ liệu GĐ1.
 
 
 ## Việc chủ dự án cần làm trên điện thoại
-Không có ở bước khởi tạo tài liệu. Khi có APK, chủ dự án sẽ tải từ GitHub Releases/Actions artifact và cài thử theo hướng dẫn.
+Chưa cần thao tác. Chỉ tải và cài APK khi CI tạo artifact thành công.
 
 ## Quyết định đang chờ chủ dự án
 Không có.
