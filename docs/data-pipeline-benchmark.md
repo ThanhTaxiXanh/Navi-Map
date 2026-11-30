@@ -111,7 +111,7 @@ Sau khi tạo MBTiles, script `inspect-national-mbtiles.py`:
 6. Nếu job thất bại, tải artifact diagnostics và gửi log lỗi cuối cùng.
 
 ### Giới hạn và cổng quyết định
-- Đây là lần benchmark đầu tiên trên toàn bộ Geofabrik Vietnam regional extract, không phải tuyên bố đã có bộ dữ liệu hoàn chỉnh theo ranh giới pháp lý hay đã xác minh Hoàng Sa/Trường Sa/Trường Sa và Biển Đông.
+- Đây là lần benchmark đầu tiên trên toàn bộ Geofabrik Vietnam regional extract, không phải tuyên bố đã có bộ dữ liệu hoàn chỉnh theo ranh giới pháp lý hay đã xác minh Hoàng Sa, Trường Sa và Biển Đông.
 - Zoom 0–11 là cấu hình đo ban đầu, chưa đủ cho điều hướng chi tiết. Chỉ sau khi đo được RAM/disk/time/size và xác nhận dữ liệu đường tại các thành phố mới quyết định mở rộng zoom 12–14.
 - Nếu runner thiếu RAM/disk hoặc timeout, giữ log và chuyển sang phương án chia vùng có overlap hoặc dùng runner/tài nguyên khác chỉ sau khi phân tích số đo; không hạ chất lượng âm thầm.
 - Nếu tile có `transportation_name` nhưng không có thuộc tính tên, cần rà soát dữ liệu OSM/Planetiler profile. Nếu có tên trong tile nhưng app không hiển thị, khi đó mới điều tra tiếp style/font/zoom filter.
