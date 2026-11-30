@@ -196,3 +196,10 @@
 - Kiểm tra tĩnh tại môi trường làm việc: `bash -n` cho script benchmark thành công; `python3 -m py_compile` cho script QA thành công; workflow YAML parse thành công bằng PyYAML. Đây không phải GitHub Actions run và không xác minh Planetiler thực tế.
 - Workflow toàn quốc chưa được dispatch; chưa có artifact, số đo hoặc kết luận coverage. Chờ chủ dự án chạy thủ công từ GitHub mobile.
 - Runner GitHub standard public hiện được tài liệu chính thức mô tả là 4 vCPU/16 GB RAM/14 GB SSD; một benchmark trước đây quan sát filesystem lớn hơn nhiều. Vì vậy workflow ghi số đo thực tế từng run và có disk preflight, không giả định dung lượng cố định.
+
+
+## Workflow dispatch trên default branch — 2026-12-01
+- Đối soát tài liệu GitHub Actions: workflow `workflow_dispatch` chỉ nhận event khi file workflow tồn tại trên default branch. Vì vậy không thể chỉ để workflow trong nhánh PR WIP rồi yêu cầu chủ dự án chạy nó từ nhánh đó.
+- Đã thêm workflow dispatch an toàn vào `main` (commit `9811f45053186a4ad888f890905d1a18ba0dc37f`), chỉ có quyền `contents: read`, không secrets, không tự chạy theo push. Workflow nhận input `source_ref` và checkout script từ nhánh WIP.
+- Đã đồng bộ workflow trên nhánh WIP (commit `78e41a1eaae754c53fe30fa8c6d98e4388e9fb95`). Hướng dẫn README/docs đã sửa: chọn branch `main`, input `source_ref=wip/2026-12-01-national-benchmark`.
+- Nguồn: https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow
