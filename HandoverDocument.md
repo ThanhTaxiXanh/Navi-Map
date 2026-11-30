@@ -1,9 +1,9 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 12, benchmark Planetiler toàn Việt Nam zoom 0–11
+Trạng thái: ĐÃ BÀN GIAO — workflow benchmark toàn quốc đã chuẩn bị; chờ chủ dự án chạy thủ công
 Phiên số: 12 · AI/mode: GPT-6 · Ngày: 2026-12-01
-Commit Memory mới nhất: 4ca6028d7d7a97857851631f0bf6902189496a73
-Commit workflow WIP: 78e41a1eaae754c53fe30fa8c6d98e4388e9fb95; workflow dispatch main: 9811f45053186a4ad888f890905d1a18ba0dc37f
+Commit Memory mới nhất: 92380a055eb6a0bc497a7e0d56385476920a41f7
+Commit workflow WIP: bd91693c4662e6a79c1f842a3b8e160c67b7059d; workflow dispatch main: ed726c17169572b393d8ebd6d60fe7ef987b31a0
 Giai đoạn: GĐ1 — dữ liệu MBTiles; offline mới được xác nhận trong phạm vi gói thử nghiệm, chưa có độ phủ chi tiết toàn quốc
 Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), Android CI run #14 SUCCESS (46528228949, trên nhánh font WIP), Data benchmark vùng run #1 SUCCESS (46387662243). Workflow benchmark toàn quốc mới được thêm, CHƯA CHẠY.
 
@@ -59,6 +59,7 @@ Chủ dự án cần chạy workflow bằng GitHub mobile: Actions → **Nationa
 - Benchmark spec: docs/data-pipeline-benchmark.md
 
 ## Nhật ký
+- Phiên 12: chuẩn bị benchmark Planetiler toàn Việt Nam z0–11; workflow manual dispatch đặt trên main theo yêu cầu GitHub, script/QA trên WIP; chờ chủ dự án chạy.
 - Phiên 10: ĐANG CHẠY — khảo sát font-faces/glyphs, chưa sửa mã.
 - Phiên 9: xác nhận offline trên Android thật theo phản hồi chủ dự án; cập nhật trạng thái nghiệm thu một phần, kế hoạch glyph/style và vùng dữ liệu lớn hơn.
 - Phiên 8: thêm chế độ đọc MBTiles cục bộ, workflow APK thử nghiệm và hướng dẫn.
@@ -82,7 +83,9 @@ Chủ dự án cần chạy workflow bằng GitHub mobile: Actions → **Nationa
 - Thêm workflow manual-only, quyền `contents: read`, không secrets/publish. MBTiles chỉ upload nếu <=350 MiB; diagnostics luôn upload nếu job fail hoặc vượt ngưỡng.
 - Cập nhật README, Memory và docs benchmark. Không có MBTiles quốc gia nào được tạo trong phiên này; chưa chạy workflow.
 
-- PR #2 benchmark toàn quốc đã mở dạng Draft: https://github.com/ThanhTaxiXanh/Navi-Map/pull/2. PR #1 font Noto Sans vẫn là Draft riêng, chưa merge.
+- PR #2 benchmark toàn quốc OPEN + DRAFT + mergeable, head `bd91693c4662e6a79c1f842a3b8e160c67b7059d`: https://github.com/ThanhTaxiXanh/Navi-Map/pull/2. PR #1 font Noto Sans vẫn là Draft riêng, chưa merge.
 - Kiểm tra tĩnh script Bash, Python và YAML thành công trong môi trường làm việc; chưa chạy GitHub Actions benchmark và chưa có MBTiles toàn quốc.
 
 - Đã thêm bản workflow dispatch manual-only lên `main` (commit `9811f45053186a4ad888f890905d1a18ba0dc37f`) vì GitHub yêu cầu file `workflow_dispatch` nằm trên default branch; input `source_ref` trỏ tới nhánh WIP chứa script. Bản WIP được đồng bộ ở commit `78e41a1eaae754c53fe30fa8c6d98e4388e9fb95`.
+
+- Lưu ý dispatch: chọn branch `main`, input `source_ref=wip/2026-12-01-national-benchmark`; trigger trên default branch checkout mã benchmark ở WIP. Không cần merge PR #2 để chạy.
