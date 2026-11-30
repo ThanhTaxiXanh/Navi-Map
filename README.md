@@ -34,8 +34,15 @@ Artifact được lưu 14 ngày kể từ 2026-11-30; nếu hết hạn, cần c
 - Ký APK phát hành bằng GitHub Actions Secrets; không lưu keystore trong repository công khai.
 - Chỉ phân phối dữ liệu khi đã kiểm tra giấy phép và checksum.
 
-## Build
-Workflow tự động chạy khi có thay đổi trong `android/**` hoặc workflow Android CI. CI build `:app:assembleDebug` và lưu artifact trong 14 ngày.
+## Build Android
+Workflow Android CI tự động chạy khi có thay đổi trong `android/**` hoặc workflow Android CI. CI build `:app:assembleDebug` và lưu artifact trong 14 ngày.
+
+## Benchmark dữ liệu (chạy thủ công)
+Workflow **Data benchmark (manual)** dùng Geofabrik Vietnam snapshot và Planetiler OpenMapTiles đã pin digest để dựng thử MBTiles khu vực Bắc Giang–Bắc Ninh. Workflow không tự chạy khi push, không publish dữ liệu và chỉ có quyền đọc repository.
+
+Có thể khởi chạy bằng điện thoại: mở tab **Actions** → **Data benchmark (manual)** → **Run workflow** → chọn `main` → **Run workflow**. Khi hoàn tất, tải artifact `navi-map-planetiler-benchmark` trong run; artifact lưu 3 ngày. Chưa chạy benchmark thì chưa có kết quả dung lượng/tốc độ/độ phủ.
+
+Chi tiết cấu hình, nguồn dữ liệu và tiêu chí kiểm tra: [docs/data-pipeline-benchmark.md](docs/data-pipeline-benchmark.md).
 
 ## Giấy phép
 Giấy phép của mã nguồn và dữ liệu sẽ được công bố sau khi rà soát quyền sử dụng từng thành phần. Dữ liệu OpenStreetMap và các nguồn bên thứ ba có điều khoản riêng.
