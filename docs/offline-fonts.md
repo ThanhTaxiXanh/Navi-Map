@@ -31,7 +31,8 @@ Hiển thị tên địa danh và đường từ vector tile MBTiles khi thiết
 6. Xác nhận nhãn vẫn hiển thị sau khi đóng/mở lại ứng dụng ở chế độ máy bay.
 
 ## Giới hạn
-- Chỉ áp dụng cho vùng MBTiles benchmark Bắc Giang–Bắc Ninh, zoom 0–11.
-- Cần xác minh MapLibre Native 13.5.4 thực tế đọc `font-faces` từ `asset://` và render đủ dấu tiếng Việt; tài liệu xác nhận tính năng hỗ trợ từ 11.13.0 nhưng CI build không thể thay thế kiểm thử thiết bị.
-- Nguồn dữ liệu hiện mới xác minh một số thuộc tính `name:vi`; không có nghĩa mọi feature đều có bản dịch tiếng Việt.
+- MBTiles benchmark chỉ có độ phủ chi tiết trong bbox Bắc Giang–Bắc Ninh `105.9,21.0,106.5,21.6` (W,S,E,N), zoom 9–11; các tile z0–8 chỉ phục vụ mức tổng quan. Không có dữ liệu đường chi tiết toàn quốc.
+- Chủ dự án xác nhận trên Android thật: tên đường tiếng Việt hiển thị ở Bắc Giang–Bắc Ninh, nhưng không hiển thị tại Hà Nội, Đà Nẵng và TP. Hồ Chí Minh. Kết quả phù hợp với giới hạn coverage của MBTiles, chưa phải bằng chứng lỗi font.
+- `font-faces` và Noto Sans đã render được nhãn tiếng Việt trong vùng có dữ liệu; chưa xác minh toàn bộ ký tự/combining marks hoặc mọi loại feature.
+- Muốn chẩn đoán chính xác từng đô thị, cần kiểm tra `bounds`, tile matrix và vector features `transportation_name` tại từng vùng; nên benchmark riêng Hà Nội, Đà Nẵng và TP.HCM trước khi sửa style/font.
 - Chưa có glyph fallback, font đậm/italic, sprite offline, search hoặc dữ liệu toàn quốc.
