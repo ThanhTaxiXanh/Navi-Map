@@ -2,6 +2,12 @@ name: National data benchmark (manual)
 
 on:
   workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Branch containing the national benchmark script
+        required: true
+        default: wip/2026-12-01-national-benchmark
+        type: string
 
 permissions:
   contents: read
@@ -18,8 +24,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Checkout
+      - name: Checkout benchmark source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.source_ref }}
 
       - name: Free unused preinstalled SDKs
         run: |
