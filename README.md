@@ -7,7 +7,7 @@ Navi-Map là dự án ứng dụng bản đồ Việt Nam ưu tiên Android, hư
 - GĐ0 hoàn tất: Android debug APK build thành công trên GitHub Actions; chủ dự án đã cài thành công trên Android thật và xác nhận bản đồ hiển thị.
 - Benchmark dữ liệu vùng Bắc Giang–Bắc Ninh đã chạy thành công: Planetiler tạo MBTiles 700 KiB, 33 vector tiles, SQLite integrity OK.
 - APK MBTiles thử nghiệm đã build thành công (Android MBTiles test run #1). Chủ dự án xác nhận cài đặt và mở/xem được bản đồ khi bật chế độ máy bay trên Android thật — offline đã được kiểm chứng trong phạm vi vùng dữ liệu Bắc Giang–Bắc Ninh.
-- Chưa có dữ liệu toàn quốc, nhãn địa danh/glyph/sprite offline, tìm kiếm hoặc điều hướng; không coi đây là bản đồ dẫn đường hoàn chỉnh.
+- Chưa có MBTiles chi tiết toàn quốc, nhãn địa danh/glyph/sprite offline hoàn chỉnh, tìm kiếm hoặc điều hướng; không coi đây là bản đồ dẫn đường hoàn chỉnh. Chủ dự án đính chính: tên đường tiếng Việt hiện chỉ hiển thị ở Bắc Giang; Bắc Ninh và các tỉnh/thành khác chưa hiển thị.
 
 ## Tải APK thử nghiệm trên điện thoại Android
 1. Mở [Android CI — lần build thành công](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46361635671).
@@ -63,3 +63,12 @@ Bản thử nghiệm chỉ vẽ một số lớp vector cơ bản, chưa có nh�
 
 ## Giấy phép
 Giấy phép của mã nguồn và dữ liệu sẽ được công bố sau khi rà soát quyền sử dụng từng thành phần. Dữ liệu OpenStreetMap và các nguồn bên thứ ba có điều khoản riêng.
+
+
+## Benchmark dữ liệu toàn quốc (nhánh WIP, chạy thủ công)
+
+Đã chuẩn bị workflow **National data benchmark (manual)** trên nhánh `wip/2026-12-01-national-benchmark`. Workflow xử lý trực tiếp toàn bộ Geofabrik Vietnam PBF snapshot `vietnam-261127.osm.pbf`, không cắt vùng; Planetiler OpenMapTiles v3.16 tạo MBTiles zoom 0–11 để đo tài nguyên và kiểm tra layer `transportation_name` tại Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng và TP. Hồ Chí Minh.
+
+**Cách chạy bằng điện thoại:** Actions → **National data benchmark (manual)** → **Run workflow** → chọn nhánh `wip/2026-12-01-national-benchmark` → **Run workflow**. Workflow chỉ chạy thủ công, quyền đọc repo, không dùng secrets và không publish dữ liệu. Job timeout 180 phút; artifact giữ 3 ngày. Để bảo vệ quota artifact, MBTiles chỉ được đính kèm nếu không vượt 350 MiB; nếu lớn hơn, artifact chỉ có log và báo cáo chẩn đoán.
+
+Lần chạy này chưa được thực thi. Zoom 0–11 là benchmark quốc gia bước đầu; chỉ sau khi có số đo thực tế mới quyết định mở rộng zoom 12–14 hoặc chia vùng có overlap. Xem [tài liệu benchmark](docs/data-pipeline-benchmark.md).
