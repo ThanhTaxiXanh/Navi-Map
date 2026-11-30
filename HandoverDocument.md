@@ -3,7 +3,7 @@
 Trạng thái: ĐANG CHẠY — phiên 12, benchmark Planetiler toàn Việt Nam zoom 0–11
 Phiên số: 12 · AI/mode: GPT-6 · Ngày: 2026-12-01
 Commit Memory mới nhất: 4ca6028d7d7a97857851631f0bf6902189496a73
-Commit workflow gần nhất: 1e75ef62abcf561742ad87cc224203a0319bbdd6; commit docs benchmark: 3fa5327492b18bb436697c82b4bd05d19e7be2ed
+Commit workflow WIP: 78e41a1eaae754c53fe30fa8c6d98e4388e9fb95; workflow dispatch main: 9811f45053186a4ad888f890905d1a18ba0dc37f
 Giai đoạn: GĐ1 — dữ liệu MBTiles; offline mới được xác nhận trong phạm vi gói thử nghiệm, chưa có độ phủ chi tiết toàn quốc
 Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), Android CI run #14 SUCCESS (46528228949, trên nhánh font WIP), Data benchmark vùng run #1 SUCCESS (46387662243). Workflow benchmark toàn quốc mới được thêm, CHƯA CHẠY.
 
@@ -48,7 +48,7 @@ Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), An
 - Không thay font/style chỉ dựa trên việc tên đường vắng mặt ở đô thị; trước tiên xác minh dữ liệu `transportation_name` và thuộc tính tên trong MBTiles.
 
 ## Thao tác chủ dự án
-Chủ dự án cần chạy workflow bằng GitHub mobile: Actions → **National data benchmark (manual)** → Run workflow → chọn `wip/2026-12-01-national-benchmark` → Run workflow. Chờ tối đa theo job (timeout 180 phút), tải artifact `navi-map-national-benchmark` nếu được tạo; gửi lại ZIP hoặc ảnh/log nếu không tải được. Workflow chưa được chạy bởi trợ lý.
+Chủ dự án cần chạy workflow bằng GitHub mobile: Actions → **National data benchmark (manual)** → Run workflow → chọn branch `main` → giữ input `source_ref` là `wip/2026-12-01-national-benchmark` → Run workflow. Lý do: GitHub chỉ nhận workflow_dispatch nếu file tồn tại trên default branch. Chờ tối đa theo job (timeout 180 phút), tải artifact `navi-map-national-benchmark` nếu được tạo; gửi lại ZIP hoặc ảnh/log nếu không tải được. Workflow chưa được chạy.
 
 ## Nguồn khảo sát
 - MapLibre Android VectorSource API: https://maplibre.org/maplibre-native/android/api/-map-libre%20-native%20-android/org.maplibre.android.style.sources/-vector-source/-vector-source.html
@@ -84,3 +84,5 @@ Chủ dự án cần chạy workflow bằng GitHub mobile: Actions → **Nationa
 
 - PR #2 benchmark toàn quốc đã mở dạng Draft: https://github.com/ThanhTaxiXanh/Navi-Map/pull/2. PR #1 font Noto Sans vẫn là Draft riêng, chưa merge.
 - Kiểm tra tĩnh script Bash, Python và YAML thành công trong môi trường làm việc; chưa chạy GitHub Actions benchmark và chưa có MBTiles toàn quốc.
+
+- Đã thêm bản workflow dispatch manual-only lên `main` (commit `9811f45053186a4ad888f890905d1a18ba0dc37f`) vì GitHub yêu cầu file `workflow_dispatch` nằm trên default branch; input `source_ref` trỏ tới nhánh WIP chứa script. Bản WIP được đồng bộ ở commit `78e41a1eaae754c53fe30fa8c6d98e4388e9fb95`.
