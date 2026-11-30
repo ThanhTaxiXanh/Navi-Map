@@ -5,7 +5,8 @@ Navi-Map là dự án ứng dụng bản đồ Việt Nam ưu tiên Android, hư
 ## Trạng thái
 - Giai đoạn hiện tại: GĐ1 — Dữ liệu.
 - GĐ0 hoàn tất: Android debug APK build thành công trên GitHub Actions; chủ dự án đã cài thành công trên Android thật và xác nhận bản đồ hiển thị.
-- Benchmark dữ liệu vùng Bắc Giang–Bắc Ninh đã chạy thành công: Planetiler tạo MBTiles 700 KiB, 33 vector tiles, SQLite integrity OK. Chưa có gói dữ liệu offline tích hợp vào ứng dụng.
+- Benchmark dữ liệu vùng Bắc Giang–Bắc Ninh đã chạy thành công: Planetiler tạo MBTiles 700 KiB, 33 vector tiles, SQLite integrity OK.
+- Đã thêm chế độ thử đọc MBTiles cục bộ và workflow tạo APK thử nghiệm. Chưa xác minh build workflow mới hoặc thử airplane mode trên thiết bị; chưa coi offline là hoàn tất.
 
 ## Tải APK thử nghiệm trên điện thoại Android
 1. Mở [Android CI — lần build thành công](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46361635671).
@@ -43,6 +44,21 @@ Workflow **Data benchmark (manual)** dùng Geofabrik Vietnam snapshot và Planet
 Có thể khởi chạy bằng điện thoại: mở tab **Actions** → **Data benchmark (manual)** → **Run workflow** → chọn `main` → **Run workflow**. Run #1 đã thành công: [xem kết quả benchmark](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46387662243). Artifact `navi-map-planetiler-benchmark` lưu 3 ngày. Kết quả mới chỉ đại diện vùng thử nghiệm, chưa chứng minh build toàn quốc hoặc chạy offline trên app.
 
 Chi tiết cấu hình, nguồn dữ liệu và tiêu chí kiểm tra: [docs/data-pipeline-benchmark.md](docs/data-pipeline-benchmark.md).
+
+## APK thử nghiệm MBTiles cục bộ (chạy thủ công)
+Workflow **Android MBTiles test (manual)** sẽ dựng lại MBTiles vùng Bắc Giang–Bắc Ninh, kiểm tra SQLite, chép dữ liệu vào APK trong lúc build và tạo artifact. File MBTiles không được commit vào Git.
+
+Cách chạy trên điện thoại:
+1. Mở tab **Actions** của repository.
+2. Chọn workflow **Android MBTiles test (manual)**.
+3. Chạm **Run workflow** → chọn nhánh `main` → **Run workflow**.
+4. Chờ job hoàn tất màu xanh. Nếu job đỏ, mở log bước lỗi và gửi ảnh chụp màn hình.
+5. Trong run, tải artifact **navi-map-mbtiles-test-apk**, giải nén ZIP.
+6. Gỡ bản Navi-Map cũ trước khi cài APK thử nghiệm nếu Android báo xung đột chữ ký. Bản debug từ các lần chạy CI khác nhau có thể được ký bằng khóa debug tạm khác nhau.
+7. Cài APK mới. Ứng dụng sẽ tự mở dữ liệu cục bộ nếu file và SHA-256 hợp lệ; màn hình sẽ ghi **DỮ LIỆU OFFLINE THỬ NGHIỆM**.
+8. Bật chế độ máy bay trước khi mở ứng dụng; thử kéo bản đồ và phóng to/thu nhỏ quanh Bắc Giang–Bắc Ninh. Chụp ảnh màn hình và báo nếu bản đồ trống hoặc có lỗi.
+
+Bản thử nghiệm chỉ vẽ một số lớp vector cơ bản, chưa có nhãn địa danh/glyph, tìm kiếm, tải dữ liệu hay độ phủ toàn quốc. Không dùng làm bản đồ dẫn đường thực tế. Kết quả CI xanh chỉ xác nhận APK build; cần xác nhận trên điện thoại để đánh giá offline.
 
 ## Giấy phép
 Giấy phép của mã nguồn và dữ liệu sẽ được công bố sau khi rà soát quyền sử dụng từng thành phần. Dữ liệu OpenStreetMap và các nguồn bên thứ ba có điều khoản riêng.
