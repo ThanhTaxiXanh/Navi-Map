@@ -1,4 +1,4 @@
-name: Android MBTiles test (manual)
+name: Android MBTiles + Vietnamese labels test (manual)
 
 on:
   workflow_dispatch:
@@ -54,6 +54,24 @@ jobs:
           test -s android/app/src/main/assets/benchmark.mbtiles
           test "$(wc -c < android/app/src/main/assets/benchmark.mbtiles)" -gt 0
 
+      - name: Package pinned Noto Sans font and OFL license
+        run: |
+          set -euo pipefail
+          FONT_COMMIT="d48c5fce2fc58b55c98d353558d807cac45e7262"
+          FONT_DIR="android/app/src/main/assets/fonts"
+          mkdir -p "$FONT_DIR"
+          curl --fail --location --retry 3 --retry-all-errors \
+            "https://raw.githubusercontent.com/openmaptiles/fonts/$FONT_COMMIT/noto-sans/NotoSans-Regular.ttf" \
+            --output "$FONT_DIR/NotoSans-Regular.ttf"
+          curl --fail --location --retry 3 --retry-all-errors \
+            "https://raw.githubusercontent.com/openmaptiles/fonts/$FONT_COMMIT/noto-sans/LICENSE" \
+            --output "$FONT_DIR/OFL-1.1.txt"
+          test "$(git hash-object "$FONT_DIR/NotoSans-Regular.ttf")" = "ebd7703f6906b4810dac8112f9188adfb0427495"
+          test "$(git hash-object "$FONT_DIR/OFL-1.1.txt")" = "d952d62c065f3f35fb83a173496e90b21525aef3"
+          test -s "$FONT_DIR/NotoSans-Regular.ttf"
+          test -s "$FONT_DIR/OFL-1.1.txt"
+          sha256sum "$FONT_DIR/NotoSans-Regular.ttf" | tee benchmark-logs/noto-sans-sha256.txt
+
       - name: Generate Gradle wrapper
         working-directory: android
         run: gradle wrapper --gradle-version 9.9.3 --gradle-distribution-sha256-sum 4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b
@@ -66,7 +84,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: navi-map-mbtiles-test-apk
+          name: navi-map-mbtiles-vietnamese-label-test-apk
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -75,7 +93,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: navi-map-mbtiles-test-logs
+          name: navi-map-mbtiles-vietnamese-label-test-logs
           path: |
             benchmark-logs/
             benchmark-data/*.mbtiles
