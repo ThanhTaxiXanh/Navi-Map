@@ -14,6 +14,35 @@
 - Planetiler: zoom 0–11, 4 threads, JVM heap 4 GiB, container memory limit 12 GiB.
 - Output: `benchmark-data/bac-giang-bac-ninh.mbtiles`; artifact chỉ giữ 3 ngày.
 
+## Kết quả benchmark thực tế — 2026-11-30
+Workflow hoàn tất thành công trên GitHub Actions; dữ liệu lấy từ artifact `navi-map-planetiler-benchmark` do chủ dự án cung cấp.
+
+| Chỉ số | Kết quả |
+|---|---:|
+| Geofabrik PBF | 334.653.206 bytes (~319 MiB) |
+| PBF vùng | 16.026.600 bytes (~15,3 MiB) |
+| Osmium extract | 7,21 giây (log time), khoảng 3.331.276 KiB max RSS |
+| Planetiler | exit code 0; 1 phút 6,32 giây trong `/usr/bin/time`, 69 giây theo script |
+| MBTiles | 716.800 bytes (700 KiB) |
+| Tile | 33 tổng cộng: z0–z8 mỗi zoom 1; z9=4, z10=4, z11=16 |
+| Planetiler feature counter | 45.646 features theo log |
+| Decoded vector tile features | 4.416 feature qua giải mã protobuf các tile |
+| Docker memory quan sát | mẫu cao nhất 1,798 GiB / 12 GiB; lấy mẫu mỗi 2 giây |
+| Runner RAM | 15 GiB tổng, khoảng 14 GiB available trước chạy |
+| Root filesystem | 145 GiB tổng, 85 GiB available trước; 84 GiB sau |
+| Sampled peak root disk used | 66.630.762.496 bytes; baseline trước tải 60 GiB (mức tăng xấp xỉ 6,3 GiB, không phải phép đo riêng của job) |
+| SQLite | `PRAGMA integrity_check=ok`; 33 tiles; metadata bắt buộc đủ |
+
+PBF nguồn SHA-256: `7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38`.
+PBF vùng SHA-256: `463f6165c6ad4eae3ced4b6a6b5fd6f91f711cb497423121ed15d5f11aab8397`.
+MBTiles SHA-256: `dc1ab483ac97765dd013c90fc5a33cd8930262a0f68bb62577f3d5bbf589126d`.
+
+Runner thực tế báo `ubuntu24`, RAM 15 GiB và filesystem `/dev/root` 145 GiB; khác thông số SSD 14 GB trong tài liệu runner chung đã khảo sát trước đó. Cần dùng số đo của từng run, không áp thông số chung cũ cho mọi runner image.
+
+Tôi đã giải nén gzip và giải mã protobuf vector tiles: các layer chính gồm `place`, `water`, `transportation`, `transportation_name`, `landcover`, `landuse`, `waterway`, `boundary`, `aeroway`, `aerodrome_label`, `mountain_peak`. Có 699 lần xuất hiện thuộc tính `name:vi`; ví dụ Kinh Bắc, Quế Võ, Yên Phong, Thuận Thành và tên đường tiếng Việt. Đây là xác minh nội dung dữ liệu trong khu vực benchmark, chưa phải kiểm thử glyph/font trên giao diện bản đồ.
+
+Log Planetiler có các cảnh báo/chỉ số sửa hình học OSM: `render_snap_fix_input=288`, `osm_multipolygon_missing_way=282`, cùng một số lỗi multipolygon nhỏ. Job vẫn hoàn tất và SQLite hợp lệ; cần giữ log và đánh giá thêm trên dữ liệu rộng hơn.
+
 ## Số liệu được lưu
 - Thông tin runner, phiên bản Osmium, image digest, URL PBF, bounds, zoom và cấu hình JVM.
 - MD5 kiểm tra nguồn, SHA-256 của PBF nguồn, PBF vùng và MBTiles.
@@ -33,9 +62,11 @@ Peak RAM/disk từ mẫu quan sát theo chu kỳ 2 giây là số gần đúng, 
 Không cần sửa mã hoặc cung cấp token. Workflow chỉ có quyền `contents: read`, không có secret và không ghi dữ liệu vào Git.
 
 ## Giới hạn và việc chưa được chứng minh
-- Workflow/script mới được commit, chưa chạy trên GitHub Actions. Chưa có số liệu RAM, disk, runtime hay kích thước MBTiles.
+- Benchmark khu vực đã chạy thành công, nhưng không đủ để dự báo chính xác kích thước/tài nguyên cho toàn quốc; tỷ lệ dữ liệu và zoom không tuyến tính.
+- Max RSS trong `osmium-time.txt` là tiến trình Osmium. `planetiler-time.txt` bọc Docker CLI nên RSS của nó không đại diện RAM container; dùng `docker-memory-samples.txt` để ước lượng bộ nhớ container, nhưng lấy mẫu 2 giây có thể bỏ lỡ peak ngắn.
+- Mức tăng disk là so sánh mẫu sử dụng toàn filesystem runner, không phải phân bổ chính xác cho tiến trình benchmark.
 - Vùng benchmark chỉ kiểm tra đường ống dữ liệu và tính hợp lệ MBTiles; không đại diện cho độ phủ toàn Việt Nam, Hoàng Sa, Trường Sa hoặc nhãn Biển Đông.
-- Cần kiểm tra style/glyph tiếng Việt và attribution hiển thị trên ứng dụng sau khi có dữ liệu.
+- Cần kiểm tra style/glyph tiếng Việt và attribution hiển thị trên ứng dụng sau khi có dữ liệu; hiện mới xác minh thuộc tính tên trong vector tile.
 - Geofabrik snapshot cố định giúp lặp lại cùng input trong thời gian file còn lưu; MD5 sidecar được kiểm tra và SHA-256 được ghi vào artifact.
 
 ## Nguồn
