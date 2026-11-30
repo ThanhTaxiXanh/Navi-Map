@@ -5,8 +5,8 @@
 - Giai đoạn: GĐ0 — Nền móng.
 - Trạng thái repo lúc khởi tạo: public; nhánh mặc định `main`; trước phiên khởi tạo chỉ có 1 commit `Initial commit`; README ban đầu chỉ có tiêu đề `# vn-map`.
 - Ba tài liệu nền tảng đã được tạo và xác minh đọc lại từ nhánh main theo sự đồng ý của chủ dự án. Đã bổ sung hướng dẫn cho AI agents, README và thư mục khung GĐ0.
-- Đã tạo mã Android khởi tạo, workflow CI và tích hợp style online; chưa có APK được build thành công hoặc dữ liệu offline.
-- CI run đầu tiên thất bại do runner không tìm thấy SDK platform 37; đã hạ compileSdk/SDK package xuống 36 và Compose BOM về 2026.06.01. Run mới đang chờ chạy; chưa có build pass.
+- Đã tạo mã Android khởi tạo, workflow CI và tích hợp style online. CI run #4 đã build APK debug thành công; artifact `navi-map-debug-apk` đã được tạo. Chưa kiểm thử cài đặt/chạy trên điện thoại và chưa có dữ liệu offline.
+- Run #1 thất bại do SDK platform 37; cấu hình đã chuyển sang SDK 36 và Compose BOM 2026.06.01. Run #4 trên commit `3e3ed009141e3bca86f7bfcbe62858218d956955` hoàn tất success.
 
 ## Việc hôm nay
 - [x] Kiểm tra quyền truy cập repo và quyền push.
@@ -15,8 +15,9 @@
 - [x] Tạo SKILL.md phiên bản 2.0 với các sửa đổi bảo mật P0.
 - [x] Tạo Memory.md và HandoverDocument.md; xác minh đọc lại được từ nhánh main.
 - [x] Tạo cấu trúc Android/Gradle tối thiểu.
-- [ ] Tạo CI build/test cơ bản.
-- [ ] Build APK debug từ Actions và nhờ chủ dự án cài thử.
+- [x] Tạo CI build APK debug cơ bản; run #4 thành công.
+- [x] Tạo artifact APK debug từ Actions.
+- [ ] Chủ dự án cài APK và xác nhận bản đồ hiển thị trên Android thật.
 
 ## Kế hoạch và task
 ### GĐ0 — Nền móng
@@ -28,7 +29,8 @@
 - [x] Tạo module app và màn hình Compose tối thiểu.
 - [x] Tích hợp MapLibre Native với style online đã xác minh.
 - [x] Tạo workflow build APK debug với action pin SHA và upload artifact; build thực tế đang chờ xác minh.
-- [ ] Build thành công trên Actions; xác nhận cài/mở trên Android thật.
+- [x] Build APK debug thành công trên Actions và upload artifact.
+- [ ] Xác nhận cài/mở và tải bản đồ online trên Android thật.
 
 ### GĐ1 — Dữ liệu
 - [ ] Benchmark Geofabrik + Planetiler trên phạm vi nhỏ trước.
@@ -77,7 +79,7 @@
 |---|---|---|
 | 2026-11-30 | Repo | `ThanhTaxiXanh/Navi-Map` public; default branch `main`; quyền kết nối có push/admin. |
 | 2026-11-30 | Lịch sử | Ban đầu có 1 commit `Initial commit`; root chỉ có README.md 8 bytes. |
-| 2026-11-30 | Actions | API trả về 0 workflow runs; chưa có .github/workflows. |
+| 2026-11-30 | Actions ban đầu | API trả về 0 workflow runs; chưa có .github/workflows. |
 | 2026-11-30 | Tài liệu gốc | Đọc file Master Prompt do chủ dự án tải lên trong hội thoại. |
 | 2026-11-30 | GitHub runner | Public standard runner: 4 vCPU, 16 GB RAM, 14 GB SSD; job giới hạn thời gian theo tài liệu GitHub Actions. Cần kiểm tra lại trước pipeline dữ liệu. |
 | 2026-11-30 | Android toolchain | AGP 9.3.3 yêu cầu Gradle tối thiểu 9.5/JDK 17; Kotlin 2.4.21 stable; Gradle 9.9.3; Compose BOM 2026.06.01 chọn để tương thích compileSdk 36; MapLibre Android 13.5.4. Nguồn: Android AGP release notes, Kotlin release docs, Gradle releases, MapLibre release. |
@@ -89,17 +91,16 @@
 - Repo ban đầu: size metadata 0 KB; root chỉ README.md (8 bytes).
 - Commits ban đầu: 1.
 - Actions runs ban đầu: 0.
-- Chưa có APK build thành công; workflow run #1 thất bại do SDK platform 37 không có trên runner/sdkmanager. Run #2 đang in_progress nhưng chưa có steps; run #4 pending sau khi cập nhật workflow sang SDK 36.
+- Android CI run #4: `success`; job `Build debug APK` và cả 8 bước đều thành công. Artifact `navi-map-debug-apk`, ID `15351266222`, dung lượng ZIP 30,562,716 bytes, SHA-256 `122dd9d8b539238346baeb6121aa4d056f0e68701f7d35d83128f83f4518d3e0`, hết hạn 2026-12-14 05:52 UTC. Run #1 failure; #2 và #3 cancelled.
 - Chưa có benchmark Planetiler, kích thước MBTiles, thời gian build, RAM/disk hay số liệu thiết bị.
 
 ## Vấn đề mở / rủi ro
-- Cần theo dõi run #4 (commit workflow đã dùng platform 36); run #2 là attempt cũ dùng workflow chưa sửa và có thể kết thúc lỗi/cancel.
-- Cần xác định API tạo Android project/Gradle tương thích và pin phiên bản ổn định.
+- Cần chủ dự án tải artifact, cài APK và kiểm tra bản đồ online trên Android thật; CI chỉ xác minh build.
 - Cần xác minh style/TileJSON OpenFreeMap, attribution và điều khoản trước tích hợp.
 - Cần kiểm tra runner và cách tạo Release asset an toàn; tránh quyền workflow dư thừa.
 - Cần chọn nguồn DEM có license phân phối rõ ràng.
 - Cần kiểm tra Geofabrik có đủ dữ liệu Hoàng Sa/Trường Sa; không tự suy đoán.
-- Chủ dự án chưa cài APK vì chưa có APK.
+- Chủ dự án chưa cài APK; hiện đã có artifact debug nhưng chưa xác minh runtime.
 
 ## Bài học
 - Không commit secrets/keystore vào repo public.
