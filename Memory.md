@@ -2,7 +2,7 @@
 
 ## Trạng thái hiện tại
 - Ngày khởi tạo: 2026-11-30.
-- Giai đoạn: GĐ1 — thử tích hợp MBTiles vào Android. Benchmark vùng Bắc Giang–Bắc Ninh đã chạy thành công; chưa xác nhận offline trên thiết bị.
+- Giai đoạn: GĐ1 — tích hợp dữ liệu MBTiles. Benchmark vùng Bắc Giang–Bắc Ninh thành công; APK MBTiles build thành công và chủ dự án xác nhận bản đồ hiển thị khi bật chế độ máy bay trên Android thật. Offline đã được xác minh trong phạm vi vùng thử nghiệm; chưa có độ phủ toàn quốc.
 - Trạng thái repo lúc khởi tạo: public; nhánh mặc định `main`; trước phiên khởi tạo chỉ có 1 commit `Initial commit`; README ban đầu chỉ có tiêu đề `# vn-map`.
 - Ba tài liệu nền tảng đã được tạo và xác minh đọc lại từ nhánh main theo sự đồng ý của chủ dự án. Đã bổ sung hướng dẫn cho AI agents, README và thư mục khung GĐ0.
 - Đã tạo mã Android khởi tạo, workflow CI và tích hợp style online. CI run #4 build APK debug thành công. Chủ dự án xác nhận đã tải APK, cài đặt thành công trên Android thật và bản đồ hiển thị. GĐ0 đã qua cổng kiểm tra; chưa có dữ liệu offline.
@@ -15,7 +15,7 @@
 - [x] Thêm nhánh đọc MBTiles trong MainActivity: copy asset ra filesDir, kiểm tra SHA-256 theo luồng, dùng style vector local không phụ thuộc glyph/sprite.
 - [x] Tạo workflow Android MBTiles test (manual): tái tạo MBTiles trong CI, đóng gói tạm vào APK và upload artifact; không commit file MBTiles.
 - [x] Cập nhật README hướng dẫn chạy workflow và thử nghiệm trên điện thoại.
-- [ ] Chạy workflow Android MBTiles test (manual), xác minh APK build và thử cài/airplane mode trên Android thật.
+- [x] Chạy workflow Android MBTiles test (manual) run #1 (46392968204), job Build APK with regional MBTiles SUCCESS; chủ dự án đã cài APK và xác nhận mở/xem bản đồ khi bật chế độ máy bay trên Android thật (2026-11-30).
 - [x] Cập nhật Handover sang ĐANG CHẠY phiên 8; commit e322c9d.
 - [x] Đối soát đầu phiên: đọc đầy đủ ba tài liệu nền tảng, kiểm tra 15 commit gần nhất và 10 Actions runs; main không có thay đổi sau phiên 5, Android CI run #4 vẫn success.
 - [x] Đọc README/`pom.xml` đúng tag Planetiler OpenMapTiles v3.16; xác minh tag commit `5be22807170439320354b39ed9b390aa796a2cee`, Docker image digest Linux AMD64 và yêu cầu Java 21 của tag.
@@ -47,8 +47,8 @@
 - [x] Xác nhận cài đặt, mở ứng dụng và bản đồ online hiển thị trên Android thật (chủ dự án xác nhận ngày 2026-11-30).
 
 ### GĐ1 — Dữ liệu
-- [ ] Tích hợp thử MBTiles MVT vào MapLibre Android 13.5.4 bằng mbtiles://; cần xác minh API/SDK thực tế trước khi kết luận.
-- [ ] Tạo workflow thủ công tái tạo MBTiles thử nghiệm trong CI và đóng gói vào APK artifact, không commit file dữ liệu.
+- [x] Tích hợp thử MBTiles MVT vào MapLibre Android 13.5.4 bằng mbtiles://; APK thử nghiệm chạy offline trên Android thật theo xác nhận chủ dự án.
+- [x] Workflow thủ công tái tạo MBTiles thử nghiệm trong CI và đóng gói vào APK artifact, không commit file dữ liệu; run #1 SUCCESS.
 - [ ] Xây dựng style local và xử lý glyph/sprite; style online hiện tại không đáp ứng offline hoàn chỉnh.
 - [x] Rà soát nguồn OSM/Geofabrik, Planetiler, điều khoản và giới hạn runner; benchmark khu vực đã chạy thành công. Chỉ chứng minh pipeline vùng nhỏ, không chứng minh build toàn quốc.
 - [x] Chọn vùng benchmark bounding box `105.9,21.0,106.5,21.6` (W,S,E,N), cắt từ Geofabrik Vietnam snapshot bằng Osmium `complete_ways`; script sẽ kiểm tra MD5 và ghi SHA-256.
@@ -60,9 +60,10 @@
 - [ ] Tạo manifest versioned, SHA-256 và quy trình release/rollback.
 
 ### GĐ2 — Offline lõi
-- [ ] TileRepository, LocalTileServer localhost, TMS-Y, gzip, glyph/sprite.
+- [x] Kiểm thử offline đầu tiên trên Android thật: bật airplane mode, mở ứng dụng và xem được MBTiles vùng thử nghiệm (xác nhận của chủ dự án, 2026-11-30).
+- [ ] Hoàn thiện TileRepository/LocalTileServer theo kiến trúc chuẩn, TMS-Y, gzip, glyph/sprite và xử lý lỗi file/metadata.
 - [ ] SourceResolver và chuyển nguồn không mất camera.
-- [ ] Unit/integration tests; kiểm thử airplane mode thực tế.
+- [ ] Kiểm thử pan/zoom sâu, ranh giới coverage, không request mạng; test thiếu file/hash sai và unit/integration tests.
 
 ### GĐ3 — Tính năng
 - [ ] WorkManager Range/resume/.part/hash/atomic rename/rollback.
@@ -172,3 +173,8 @@
 - Commit bàn giao đang chạy: e322c9dfe313e3e41bb46bdf443f87d4058f93e1.
 - MainActivity chưa có tích hợp MBTiles; workflow build APK hiện không đưa MBTiles vào app.
 - MapLibre Native Android có API VectorSource/TileSet và tài liệu chính thức MVT; protocol mbtiles:// có xác nhận trong tài liệu MapLibre Native/Flutter và maintainer discussion. Phiên bản 13.5.4 chưa được kiểm thử.
+
+
+## Nhật ký xác minh thiết bị mới nhất
+- 2026-11-30: Chủ dự án báo đã tải/cài APK MBTiles mới nhất, bật chế độ máy bay vẫn mở và xem được bản đồ. Đây là xác nhận thiết bị thật; chưa có ảnh/log đính kèm. Chứng minh luồng MBTiles local hoạt động cho vùng dữ liệu đóng gói; không chứng minh độ phủ ngoài bounds, nhãn tiếng Việt, glyph/sprite hoặc toàn quốc.
+- Android MBTiles test workflow run #1: `46392968204`, commit `3f01b3b6441cb41513885c5e639013e450b096e3`, job `Build APK with regional MBTiles` SUCCESS. URL: https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46392968204.
