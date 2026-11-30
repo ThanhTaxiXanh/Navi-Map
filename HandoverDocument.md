@@ -1,48 +1,57 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO  
-Phiên số: 4 · AI/mode: GPT-6 · Ngày: 2026-11-30  
-Commit trước phiên: `9f3e02aab07f1063515a46ef0a475d1c6d5680ad`  
-Actions: Android CI run #4 — SUCCESS; artifact debug APK tồn tại.
+Trạng thái: ĐÃ BÀN GIAO
+Phiên số: 5 · AI/mode: GPT-6 · Ngày: 2026-11-30
+Giai đoạn: GĐ1 — Dữ liệu
+Actions Android gần nhất: run #4 — SUCCESS.
 
 ## Mục tiêu phiên
-Ghi nhận xác nhận thử nghiệm trên Android thật và mở GĐ1 — dữ liệu bản đồ offline.
-
-## Mục tiêu dự án
-Xây dựng Navi-Map cho Việt Nam, online/offline; Android trước, iOS sau v1.0.
+Ghi nhận GĐ0 đã được chủ dự án nghiệm thu trên Android thật; khảo sát sơ bộ nguồn OSM, Planetiler và giới hạn runner để chuẩn bị benchmark.
 
 ## Giai đoạn và cổng
-- GĐ0 — Nền móng: **ĐẠT**. CI build APK debug thành công; chủ dự án xác nhận tải, cài APK thành công trên Android thật và bản đồ hiển thị.
-- GĐ1 — Dữ liệu: **ĐANG BẮT ĐẦU**. Chưa có MBTiles, places DB hoặc terrain data.
+- GĐ0: ĐẠT — APK build, cài đặt và bản đồ online hiển thị trên Android thật (chủ dự án xác nhận).
+- GĐ1: ĐANG TRIỂN KHAI — mới khảo sát nguồn và công cụ; chưa tạo MBTiles.
 
 ## Đã làm
-- Đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md; kiểm tra 10 commit gần nhất.
-- Đối chiếu trạng thái cũ: tài liệu trước chưa ghi nhận kiểm thử thiết bị.
-- Chủ dự án xác nhận trong hội thoại ngày 2026-11-30: đã tải APK, cài đặt thành công và bản đồ hiển thị.
-- Cập nhật trạng thái dự án sang GĐ1; cập nhật README và Memory.
+- Đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md và kiểm tra 10 commit gần nhất.
+- Đối soát xác nhận chủ dự án cài APK thành công và bản đồ hiển thị.
+- Cập nhật README, Memory, Handover sang GĐ1.
+- Geofabrik Vietnam PBF hiện khoảng 319 MB; public extract bỏ user name/ID/changeset metadata. Dữ liệu OSM-derived theo ODbL 1.0; phải ghi nguồn và giữ điều kiện license cho derived database.
+- Planetiler OpenMapTiles profile v3.16 là release mới nhất quan sát được; README có hướng dẫn Docker và yêu cầu Java 25+ nếu build source. Code BSD, cartographic decisions CC-BY; bản đồ cần credit OpenMapTiles.org và OpenStreetMap contributors.
+- Public GitHub Actions ubuntu-latest có 4 vCPU, 16 GB RAM, 14 GB SSD; standard runner miễn phí/không giới hạn cho public repo theo docs hiện tại.
 
-## Việc đang dở / chưa xác minh
-- Chưa thử chế độ máy bay; chưa chứng minh offline.
-- Chưa đo pan/zoom lâu, GPS, tìm kiếm, độ ổn định hoặc hiệu năng.
-- Chưa benchmark Planetiler; chưa tạo dữ liệu bản đồ offline.
+## Việc chưa làm / chưa xác minh
+- Chưa tải PBF vào Actions, chưa chạy Planetiler.
+- Chưa đo peak RAM/disk, thời gian, MBTiles size, tile coverage.
+- Chưa xác minh PBF có dữ liệu mong muốn cho Hoàng Sa, Trường Sa, Biển Đông và nhãn tiếng Việt.
+- Chưa chốt profile/schema hoặc cách phân vùng.
 
 ## Việc tiếp theo
-1. Rà soát phiên bản hiện hành, license và cách lấy extract OSM Việt Nam từ Geofabrik; xác định dữ liệu biên đảo/biển.
-2. Rà soát Planetiler, profile OpenMapTiles và khả năng chạy trong GitHub Actions public runner.
-3. Thiết kế benchmark nhỏ có thể lặp lại; ghi input checksum, tool version, CPU/RAM/disk/thời gian/output size.
-4. Chạy thử một vùng nhỏ; không build toàn quốc trước khi có số liệu.
-5. Kiểm tra MBTiles metadata, bounds, zoom, tile coverage, glyph/sprite và attribution.
+1. Đọc README và options của Planetiler v3.16, xác định phương thức chạy có thể pin version/hash ổn định.
+2. Thiết kế benchmark tái lập được cho một khu vực nhỏ, giới hạn zoom và thời gian; lưu input URL, checksum, tool version, runner, RAM/disk/time/output.
+3. Thêm workflow manual-only build-data-benchmark.yml, quyền tối thiểu, timeout, concurrency, không tự publish dữ liệu.
+4. Chạy benchmark; nếu disk/RAM/timeout không đạt, thay đổi cách chia vùng trước khi build toàn quốc.
+5. Kiểm tra MBTiles metadata/bounds/zoom/tile content, glyph tiếng Việt, attribution và vùng biển/đảo.
+
+## Quyết định
+- Chưa chốt build toàn quốc trên runner; 319 MB PBF không đủ để kết luận output MBTiles hoặc peak disk.
+- Không lưu MBTiles trong Git; artifact benchmark tạm thời, thời hạn ngắn.
+- Chưa dùng OpenFreeMap tiles làm dữ liệu offline.
+
+## Nguồn khảo sát
+- Geofabrik Vietnam: https://download.geofabrik.de/asia/vietnam/index.html
+- Geofabrik license/technical: https://www.geofabrik.de/en/data/download.html
+- Planetiler OpenMapTiles profile: https://github.com/openmaptiles/planetiler-openmaptiles
+- GitHub-hosted runners: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 
 ## Việc chủ dự án cần làm
-Hiện chưa cần thao tác điện thoại. Khi có bản APK chứa dữ liệu offline, sẽ hướng dẫn bật chế độ máy bay để nghiệm thu offline.
-
-## Quyết định đang chờ
-Không có thay đổi kiến trúc. Mọi nguồn dữ liệu mới phải qua license audit trước khi phân phối.
+Chưa cần thao tác điện thoại trong bước benchmark. Khi có APK thử offline mới sẽ yêu cầu kiểm tra airplane mode.
 
 ## Đối soát
-So với bàn giao phiên 3: cổng Android thật đã được chủ dự án xác nhận đạt; cập nhật GĐ0 từ chưa xác minh sang hoàn tất. Không suy rộng xác nhận này thành kiểm thử offline hoặc kiểm thử mọi chức năng.
+GĐ0 chuyển từ chờ xác nhận sang đạt dựa trên xác nhận trực tiếp của chủ dự án. GĐ1 hiện mới khảo sát nguồn; chưa có kết quả build dữ liệu.
 
 ## Nhật ký
-- Phiên 2: tạo Android Compose + MapLibre online và workflow CI.
-- Phiên 3: xác minh CI build APK, cập nhật hướng dẫn cài.
-- Phiên 4: chủ dự án xác nhận APK cài thành công và bản đồ hiển thị; mở GĐ1.
+- Phiên 2: tạo Android Compose + MapLibre online và CI.
+- Phiên 3: xác minh CI build APK.
+- Phiên 4: chủ dự án nghiệm thu APK trên Android; mở GĐ1.
+- Phiên 5: rà soát Geofabrik, Planetiler và runner; chuẩn bị benchmark.
