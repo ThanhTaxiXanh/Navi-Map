@@ -7,7 +7,7 @@ Navi-Map là dự án ứng dụng bản đồ Việt Nam ưu tiên Android, hư
 - GĐ0 hoàn tất: Android debug APK build thành công trên GitHub Actions; chủ dự án đã cài thành công trên Android thật và xác nhận bản đồ hiển thị.
 - Benchmark dữ liệu vùng Bắc Giang–Bắc Ninh đã chạy thành công: Planetiler tạo MBTiles 700 KiB, 33 vector tiles, SQLite integrity OK.
 - APK MBTiles thử nghiệm đã build thành công (Android MBTiles test run #1). Chủ dự án xác nhận cài đặt và mở/xem được bản đồ khi bật chế độ máy bay trên Android thật — offline đã được kiểm chứng trong phạm vi vùng dữ liệu Bắc Giang–Bắc Ninh.
-- Chưa có dữ liệu toàn quốc, nhãn địa danh/glyph/sprite offline, tìm kiếm hoặc điều hướng; không coi đây là bản đồ dẫn đường hoàn chỉnh.
+- Dữ liệu chi tiết hiện chỉ phủ vùng benchmark Bắc Giang–Bắc Ninh. Chủ dự án xác nhận tên đường tiếng Việt hiển thị tại vùng này nhưng không hiển thị ở Hà Nội, Đà Nẵng và TP. Hồ Chí Minh; đây là giới hạn dữ liệu MBTiles, chưa phải kết luận lỗi font. Chưa có dữ liệu đường chi tiết toàn quốc, tìm kiếm hoặc điều hướng; không coi đây là bản đồ dẫn đường hoàn chỉnh.
 
 ## Tải APK thử nghiệm trên điện thoại Android
 1. Mở [Android CI — lần build thành công](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46361635671).
@@ -56,14 +56,14 @@ Cách chạy trên điện thoại:
 4. Chờ job hoàn tất màu xanh. Nếu job đỏ, mở log bước lỗi và gửi ảnh chụp màn hình.
 5. Trong run, tải artifact **navi-map-mbtiles-vietnamese-label-test-apk**, giải nén ZIP.
 6. Gỡ bản Navi-Map cũ trước khi cài APK thử nghiệm nếu Android báo xung đột chữ ký. Bản debug từ các lần chạy CI khác nhau có thể được ký bằng khóa debug tạm khác nhau.
-7. Cài APK mới. Ứng dụng sẽ tự mở dữ liệu cục bộ nếu file và SHA-256 hợp lệ; style thử nghiệm nạp font Noto Sans từ APK assets và vẽ nhãn place/đường. Android CI PR #1 đã build APK debug thành công ([run #8](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46396835446)); tuy nhiên workflow đóng gói MBTiles + font và kiểm thử thiết bị vẫn đang chờ. Chỉ cài artifact từ workflow manual sau khi job xanh.
+7. Cài APK mới. Ứng dụng sẽ tự mở dữ liệu cục bộ nếu file và SHA-256 hợp lệ; style thử nghiệm nạp font Noto Sans từ APK assets và vẽ nhãn place/đường. Android CI đã build APK debug thành công ([run #8](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46396835446)). Chủ dự án đã cài APK và xác nhận nhãn đường tiếng Việt hiển thị trong vùng Bắc Giang–Bắc Ninh; tại Hà Nội, Đà Nẵng và TP. Hồ Chí Minh không hiển thị tên đường. Kết quả phù hợp với dữ liệu chi tiết chỉ được tạo trong bbox benchmark, không phải độ phủ toàn quốc.
 8. Bật chế độ máy bay trước khi mở ứng dụng; thử kéo bản đồ và phóng to/thu nhỏ quanh Bắc Giang–Bắc Ninh. Chụp ảnh màn hình và báo nếu bản đồ trống hoặc có lỗi.
 
-Bản MBTiles hiện tại đã được chủ dự án xác nhận mở và hiển thị khi bật chế độ máy bay trên Android thật, trong phạm vi vùng thử nghiệm. Nhánh WIP `wip/2026-11-30-offline-glyphs` đang thử nghiệm font Noto Sans đóng gói cục bộ và nhãn địa danh/đường tiếng Việt; chưa nghiệm thu trên thiết bị. Chưa có tìm kiếm, tải dữ liệu hoặc độ phủ toàn quốc. Không dùng làm bản đồ dẫn đường thực tế.
+Bản MBTiles hiện tại đã được chủ dự án xác nhận mở và hiển thị khi bật chế độ máy bay trên Android thật trong phạm vi vùng thử nghiệm. Nhãn đường tiếng Việt đã được xác nhận hiển thị tại Bắc Giang–Bắc Ninh; không hiển thị tại Hà Nội, Đà Nẵng và TP. Hồ Chí Minh do dữ liệu chi tiết ngoài bbox chưa được tạo. Chưa có tìm kiếm, tải dữ liệu hoặc độ phủ toàn quốc. Không dùng làm bản đồ dẫn đường thực tế.
 
 ## Thử nghiệm nhãn tiếng Việt offline (đang phát triển trên nhánh WIP)
 
-Nhánh `wip/2026-11-30-offline-glyphs` bổ sung `font-faces` trỏ tới `asset://fonts/NotoSans-Regular.ttf`, các lớp nhãn `place` và `transportation_name`, đồng thời workflow tải font Noto Sans từ commit cố định của `openmaptiles/fonts` và kiểm tra Git blob SHA trước khi đóng gói APK. Font được phân phối theo SIL Open Font License 1.1; bản sao license được đưa vào assets APK. Android CI build debug đã thành công, nhưng chưa chạy workflow đóng gói MBTiles + font và chưa xác minh hiển thị nhãn trên thiết bị.
+Nhánh `wip/2026-11-30-offline-glyphs` bổ sung `font-faces` trỏ tới `asset://fonts/NotoSans-Regular.ttf`, các lớp nhãn `place` và `transportation_name`, đồng thời workflow tải font Noto Sans từ commit cố định của `openmaptiles/fonts` và kiểm tra Git blob SHA trước khi đóng gói APK. Font được phân phối theo SIL Open Font License 1.1; bản sao license được đưa vào assets APK. APK thử nghiệm đã được cài trên Android thật và nhãn tiếng Việt được xác nhận hiển thị ở vùng có dữ liệu Bắc Giang–Bắc Ninh. Các đô thị ngoài vùng benchmark chưa có độ phủ đường chi tiết; cần mở rộng dữ liệu trước khi đánh giá tiếp.
 
 Tài liệu: [docs/offline-fonts.md](docs/offline-fonts.md).
 
