@@ -3,54 +3,190 @@ package vn.navimap.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
+import java.io.File
+import java.io.IOException
+import java.security.MessageDigest
 
 private const val ONLINE_STYLE_URL =
     "https://tiles.openfreemap.org/styles/liberty"
+private const val OFFLINE_ASSET_NAME = "benchmark.mbtiles"
+private const val OFFLINE_HASH_ASSET_NAME = "benchmark.mbtiles.sha256"
+private const val OFFLINE_FILE_NAME = "benchmark.mbtiles"
 
 class MainActivity : ComponentActivity() {
     private var mapView: MapView? = null
+    private var offlineTilesFile: File? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         MapLibre.getInstance(this)
+        offlineTilesFile = installBundledOfflineTiles()
 
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    MapScreen(savedInstanceState)
+                    MapScreen(savedInstanceState, offlineTilesFile)
                 }
             }
         }
     }
 
+    private fun installBundledOfflineTiles(): File? {
+        val target = File(filesDir, OFFLINE_FILE_NAME)
+        return try {
+            assets.open(OFFLINE_ASSET_NAME).use { input ->
+                target.outputStream().use { output -> input.copyTo(output) }
+            }
+            val expectedHash = assets.open(OFFLINE_HASH_ASSET_NAME)
+                .bufferedReader()
+                .use { it.readText().trim().lowercase() }
+            if (!expectedHash.matches(Regex("[a-f0-9]{64}"))) {
+                target.delete()
+                return null
+            }
+            val actualHash = MessageDigest.getInstance("SHA-256")
+                .digest(target.readBytes())
+                .joinToString("") { "%02x".format(it) }
+            if (actualHash != expectedHash || target.length() == 0L) {
+                target.delete()
+                null
+            } else {
+                target
+            }
+        } catch (_: IOException) {
+            target.delete()
+            null
+        }
+    }
+
     @Composable
-    private fun MapScreen(savedInstanceState: Bundle?) {
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = { context ->
-                MapView(context).also { view ->
-                    mapView = view
-                    view.onCreate(savedInstanceState)
-                    view.getMapAsync { map ->
-                        map.cameraPosition = CameraPosition.Builder()
-                            .target(LatLng(16.0, 107.5))
-                            .zoom(5.0)
-                            .build()
-                        map.setStyle(ONLINE_STYLE_URL)
+    private fun MapScreen(savedInstanceState: Bundle?, offlineFile: File?) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { context ->
+                    MapView(context).also { view ->
+                        mapView = view
+                        view.onCreate(savedInstanceState)
+                        view.getMapAsync { map ->
+                            if (offlineFile != null) {
+                                map.cameraPosition = CameraPosition.Builder()
+                                    .target(LatLng(21.3, 106.2))
+                                    .zoom(10.0)
+                                    .build()
+                                map.setStyle(
+                                    Style.Builder().fromJson(offlineStyleJson(offlineFile))
+                                )
+                            } else {
+                                map.cameraPosition = CameraPosition.Builder()
+                                    .target(LatLng(16.0, 107.5))
+                                    .zoom(5.0)
+                                    .build()
+                                map.setStyle(ONLINE_STYLE_URL)
+                            }
+                        }
                     }
                 }
+            )
+            Text(
+                text = if (offlineFile != null) {
+                    "DỮ LIỆU OFFLINE THỬ NGHIỆM · © OpenMapTiles © OpenStreetMap contributors"
+                } else {
+                    "Bản đồ online · © OpenFreeMap © OpenStreetMap contributors"
+                },
+                color = Color.DarkGray,
+                fontSize = 11.sp,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(8.dp)
+                    .background(Color.White.copy(alpha = 0.9f))
+                    .padding(horizontal = 8.dp, vertical = 6.dp)
+            )
+        }
+    }
+
+    private fun offlineStyleJson(file: File): String {
+        val tileUri = "mbtiles://${file.absolutePath}"
+        return """
+            {
+              "version": 8,
+              "name": "Navi-Map offline benchmark",
+              "sources": {
+                "local": {
+                  "type": "vector",
+                  "url": "$tileUri"
+                }
+              },
+              "layers": [
+                {
+                  "id": "background",
+                  "type": "background",
+                  "paint": { "background-color": "#f1f0e9" }
+                },
+                {
+                  "id": "landcover",
+                  "type": "fill",
+                  "source": "local",
+                  "source-layer": "landcover",
+                  "paint": { "fill-color": "#dce8d2", "fill-opacity": 0.55 }
+                },
+                {
+                  "id": "landuse",
+                  "type": "fill",
+                  "source": "local",
+                  "source-layer": "landuse",
+                  "paint": { "fill-color": "#e8e2cf", "fill-opacity": 0.45 }
+                },
+                {
+                  "id": "water",
+                  "type": "fill",
+                  "source": "local",
+                  "source-layer": "water",
+                  "paint": { "fill-color": "#a9d4e8" }
+                },
+                {
+                  "id": "waterway",
+                  "type": "line",
+                  "source": "local",
+                  "source-layer": "waterway",
+                  "paint": { "line-color": "#69a9cf", "line-width": 1.2 }
+                },
+                {
+                  "id": "transportation",
+                  "type": "line",
+                  "source": "local",
+                  "source-layer": "transportation",
+                  "paint": { "line-color": "#8b8175", "line-width": 1.1 }
+                },
+                {
+                  "id": "boundary",
+                  "type": "line",
+                  "source": "local",
+                  "source-layer": "boundary",
+                  "paint": { "line-color": "#a58d83", "line-width": 0.8 }
+                }
+              ]
             }
-        )
+        """.trimIndent()
     }
 
     override fun onStart() {
