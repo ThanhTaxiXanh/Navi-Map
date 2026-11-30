@@ -47,7 +47,7 @@ Có thể khởi chạy bằng điện thoại: mở tab **Actions** → **Data 
 Chi tiết cấu hình, nguồn dữ liệu và tiêu chí kiểm tra: [docs/data-pipeline-benchmark.md](docs/data-pipeline-benchmark.md).
 
 ## APK thử nghiệm MBTiles + nhãn tiếng Việt (nhánh WIP, chạy thủ công)
-Workflow **Android MBTiles test (manual)** sẽ dựng lại MBTiles vùng Bắc Giang–Bắc Ninh, kiểm tra SQLite, chép dữ liệu vào APK trong lúc build và tạo artifact. File MBTiles không được commit vào Git.
+Workflow **Android MBTiles + Vietnamese labels test (manual)** sẽ dựng lại MBTiles vùng Bắc Giang–Bắc Ninh, kiểm tra SQLite, tải font Noto Sans có license OFL 1.1 và chép dữ liệu/font vào APK trong lúc build; tạo artifact. File MBTiles không được commit vào Git.
 
 Cách chạy trên điện thoại:
 1. Mở tab **Actions** của repository.
