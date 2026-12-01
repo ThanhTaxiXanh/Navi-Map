@@ -8,7 +8,7 @@
 - Planetiler OpenMapTiles v3.16, image pin digest, 4 CPU, Docker RAM cap 12 GiB, JVM heap 8 GiB.
 - Toàn bộ PBF Việt Nam, không cắt vùng; zoom 0–14.
 - Workflow manual-only, timeout 240 phút, permissions chỉ `contents: read`.
-- MBTiles chỉ upload artifact nếu không vượt 350 MiB; nếu lớn hơn chỉ upload diagnostics để tránh tiêu thụ artifact quota.
+- MBTiles chỉ upload artifact nếu không vượt 450 MiB; nếu lớn hơn chỉ upload diagnostics. Ngưỡng được nâng sau lần chạy đầu tạo MBTiles 385.613.824 byte (~367,7 MiB), vượt ngưỡng 350 MiB.
 
 ## QA
 - Kiểm tra SQLite integrity, metadata bắt buộc, tile count, zoom distribution, vector layers.
@@ -23,4 +23,4 @@ Mở GitHub Actions → workflow **National MBTiles zoom 0-14 benchmark (manual)
 Sau khi có kết quả, so sánh kích thước, thời gian, peak memory sample, disk sample và số named features ở 5 đô thị. Nếu runner thất bại hoặc MBTiles vượt ngưỡng artifact, không hạ zoom âm thầm; xem diagnostics rồi đề xuất chia vùng/zoom nếu cần.
 
 ## Trạng thái
-Workflow và script đã được thêm vào nhánh WIP riêng. Chưa chạy trên GitHub Actions; chưa có số liệu z12–14 và chưa có APK z14.
+Lần chạy thứ 2 (2026-12-01) hoàn tất: Planetiler z0–14 thành công trong 221 giây; MBTiles 385.613.824 byte, SQLite integrity OK, 482.712 tiles. Lấy mẫu 5 đô thị cho thấy dữ liệu đường có tên đến z14. Artifact đầu tiên chỉ chứa diagnostics vì MBTiles vượt ngưỡng 350 MiB; ngưỡng đã được nâng lên 450 MiB để lần chạy kế tiếp lưu cả MBTiles. Chưa có APK z14 và chưa kiểm thử offline trên thiết bị.
