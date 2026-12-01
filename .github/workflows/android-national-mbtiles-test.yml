@@ -113,4 +113,4 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-# Rebuild after removing the generic boundary layer from the offline style.
+# Rebuild with disputed boundary overlay hidden and Vietnamese road/place labels restored.
