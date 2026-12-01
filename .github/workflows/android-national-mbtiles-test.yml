@@ -1,0 +1,110 @@
+name: Android national MBTiles + Vietnamese labels test (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: android-national-mbtiles-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build APK with national MBTiles and Noto Sans
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout Vietnamese-label test branch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: wip/2026-11-30-offline-glyphs
+          persist-credentials: false
+
+      - name: Download validated national MBTiles artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          artifact-ids: "15435852771"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: "46539680700"
+          path: benchmark-artifact
+
+      - name: Verify and package national MBTiles
+        env:
+          EXPECTED_SHA256: 66d51c4a2873d2e1db52d21bccbb60fc40c6093d6982d1c32fe0acaf1491aa7d
+        run: |
+          set -euo pipefail
+          MBTILES="benchmark-artifact/benchmark-data/vietnam-national-z0-11.mbtiles"
+          test -s "$MBTILES"
+          printf '%s  %s\\n' "$EXPECTED_SHA256" "$MBTILES" | sha256sum --check -
+          mkdir -p android/app/src/main/assets
+          cp "$MBTILES" android/app/src/main/assets/benchmark.mbtiles
+          sha256sum android/app/src/main/assets/benchmark.mbtiles | awk '{print $1}' > android/app/src/main/assets/benchmark.mbtiles.sha256
+          test "$(wc -c < android/app/src/main/assets/benchmark.mbtiles)" -eq 31051776
+
+      - name: Package pinned Noto Sans font and OFL license
+        run: |
+          set -euo pipefail
+          FONT_COMMIT="d48c5fce2fc58b55c98d353558d807cac45e7262"
+          FONT_DIR="android/app/src/main/assets/fonts"
+          mkdir -p "$FONT_DIR"
+          curl --fail --location --retry 3 --retry-all-errors \\
+            "https://raw.githubusercontent.com/openmaptiles/fonts/$FONT_COMMIT/noto-sans/NotoSans-Regular.ttf" \\
+            --output "$FONT_DIR/NotoSans-Regular.ttf"
+          curl --fail --location --retry 3 --retry-all-errors \\
+            "https://raw.githubusercontent.com/openmaptiles/fonts/$FONT_COMMIT/noto-sans/LICENSE" \\
+            --output "$FONT_DIR/OFL-1.1.txt"
+          test "$(git hash-object "$FONT_DIR/NotoSans-Regular.ttf")" = "ebd7703f6906b4810dac8112f9188adfb0427495"
+          test "$(git hash-object "$FONT_DIR/OFL-1.1.txt")" = "d952d62c065f3f35fb83a173496e90b21525aef3"
+          sha256sum "$FONT_DIR/NotoSans-Regular.ttf" | tee benchmark-logs-noto-font-sha256.txt
+
+      - name: Set up Java
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+        with:
+          gradle-version: "9.9.3"
+
+      - name: Generate Gradle wrapper
+        working-directory: android
+        run: gradle wrapper --gradle-version 9.9.3 --gradle-distribution-sha256-sum 4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b
+
+      - name: Build debug APK with national MBTiles
+        working-directory: android
+        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Upload national MBTiles test APK
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: navi-map-national-mbtiles-vietnamese-label-test-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: navi-map-national-mbtiles-test-evidence
+          path: |
+            benchmark-artifact/benchmark-logs/national-mbtiles-summary.txt
+            benchmark-artifact/benchmark-logs/mbtiles-sha256.txt
+            benchmark-logs-noto-font-sha256.txt
+          if-no-files-found: warn
+          retention-days: 14
