@@ -1,5 +1,22 @@
 # HandoverDocument.md — Bản bàn giao
 
+Trạng thái: ĐANG CHẠY — phiên 15, benchmark MBTiles toàn quốc z0–14 và sửa style nhãn offline (WIP)
+Phiên số: 15 · AI/mode: GPT-6 · Ngày: 2026-12-01
+Nhánh làm việc: `wip/2026-12-01-national-z14-benchmark` (tạo từ main; main và hai WIP cũ giữ nguyên)
+Mục tiêu: đo khả năng Planetiler toàn quốc z0–14; kiểm tra dữ liệu tên đường z10–14 tại 5 đô thị; sửa style thiếu symbol layers trên APK thử nghiệm.
+
+## Phiên 15 — tiến độ hiện tại
+- [x] Đọc lại SKILL.md, Memory.md, HandoverDocument.md trên main.
+- [x] Tải artifact MBTiles quốc gia z0–11 và kiểm tra trực tiếp; xác nhận `transportation_name` cùng feature có tên tồn tại trong tile mẫu các đô thị.
+- [x] Xác định MainActivity trước sửa không khai báo `symbol` layers cho địa danh hoặc tên đường; đây là nguyên nhân style trực tiếp làm nhãn không được yêu cầu render.
+- [x] Tạo nhánh WIP riêng từ main: `wip/2026-12-01-national-z14-benchmark`.
+- [x] Thêm script/ workflow manual-only benchmark toàn quốc z0–14; QA tile z10–14 tại Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng và TP.HCM.
+- [x] Thêm style thử nghiệm `font-faces` Noto Sans, `place-labels`, `road-labels` với ưu tiên `name:vi`, fallback `name`, `name:latin`, `ref`.
+- [ ] Chạy workflow benchmark z0–14; kiểm tra dung lượng, thời gian, RAM/disk và độ phủ road labels.
+- [ ] Build APK trên nhánh WIP; kiểm tra CI, cài đặt và thử airplane mode trên Android thật.
+- [ ] So sánh ảnh cùng tọa độ/zoom với APK trước; chỉ sau đó quyết định tăng zoom hoặc chia vùng.
+
+
 Trạng thái: ĐANG CHẠY — phiên 14, đối soát repository và đồng bộ tài liệu nền tảng
 Phiên số: 14 · AI/mode: GPT-6 · Ngày: 2026-12-01
 Nhánh làm việc tài liệu: main
