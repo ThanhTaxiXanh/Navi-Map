@@ -1,13 +1,14 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 17, xác minh artifact z14 và kết quả build APK quốc gia
+Trạng thái: ĐÃ BÀN GIAO — phiên 17, xác minh artifact z14 và kết quả build APK quốc gia
 Phiên số: 17 · AI/mode: GPT-6 · Ngày: 2026-12-01
 Nhánh làm việc tài liệu: main
-Commit main trước phiên: a68b9cd9ac5baf5f77711d6df67496b572f75ac9
-Commit khởi tạo phiên: a68b9cd9ac5baf5f77711d6df67496b572f75ac9
+Commit main trước phiên 17: 464a6c42c7c66ac678daa4de8019f150b711b4ec
+Commit khởi tạo phiên 17: 2aa533e25a912a34f1cedc40add1c9ecd5410ec9
 Commit Handover đối soát: 0d91dd3be466ddde638347b1c1427fa4db8bde2
-Commit Memory đồng bộ ban đầu: e0fed1385d1a32f762d73b0ac46a8c837dffe8a4; cập nhật số liệu WIP: c4a646cb6a55a9fade4285ee9e5d144355b12536
-Giai đoạn: GĐ1 — benchmark dữ liệu quốc gia z0–14 đã tạo artifact; GĐ2 quốc gia chưa nghiệm thu trên Android.
+Commit Memory phiên 16: 88d2d77946cf4258edcd08bec7131beebb90b65a; Memory phiên 17: 708a00fd81595a8b34044bcb22cf662881f00b98, cập nhật cuối: a7caa8ace8a3b606b405daae9dff0ecd4a3c6ffe
+Commit Handover cập nhật xác minh phiên 17: a0bd304d34dae247df2923075652a6158a7c3448
+Giai đoạn: GĐ1 — benchmark dữ liệu quốc gia z0–14 và MBTiles checksum đã xác minh; GĐ2 quốc gia chưa nghiệm thu trên Android thật.
 
 ## Mục tiêu phiên 16 (đã hoàn tất)
 Đọc ba tài liệu nền tảng; đối chiếu 15 commit mới nhất, mọi nhánh WIP, PR và bằng chứng GitHub Actions; sửa thông tin lỗi thời giữa SKILL/Memory/Handover. Không gộp/rebase/ghi đè WIP khi chưa kiểm tra tác động.
@@ -79,6 +80,15 @@ So sánh từng nhánh tại snapshot main `9ce0b22dc9b05d5485857d08fbfb36c8b22b
 4. Tiếp tục kiểm tra attribution/license và dữ liệu Hoàng Sa, Trường Sa, Biển Đông; hiện attribution metadata chỉ xác nhận OpenMapTiles + OpenStreetMap.
 5. Hoàn thiện manifest/hash/rollback, places.db và terrain sau license audit; không commit MBTiles/PBF vào Git.
 6. Chỉ sau test thiết bị mới kết luận GĐ2 offline quốc gia/z14 đạt.
+
+## Hoàn tất phiên 17
+- [x] Đọc SKILL.md, Memory.md, HandoverDocument.md và tuân thủ giao thức phiên.
+- [x] Lấy log gốc benchmark run `46580133291`: SQLite integrity OK, MBTiles SHA-256/size, 16 layers, 482.712 tiles, 5 đô thị z10–14 không decode error.
+- [x] Xác minh Actions run collection; run Android national mới nhất `46619453639` SUCCESS.
+- [x] Xác minh downstream job đã kiểm tra ZIP digest, MBTiles SHA-256, size, pinned font và Gradle assembleDebug; APK artifact `15471672755` đã upload.
+- [x] Ghi rõ APK được build từ WIP commit `29ec0e1a...`, không phải main; không merge WIP.
+- [x] Đồng bộ Memory và Handover; không sửa mã ứng dụng.
+- [ ] Chủ dự án cài APK và xác nhận offline trên Android thật — cổng GĐ2 vẫn mở.
 
 ## Quyết định đang giữ
 - Giữ Kotlin/Compose + MapLibre Native, MBTiles tự dựng; 3D WebView local theo SKILL.
