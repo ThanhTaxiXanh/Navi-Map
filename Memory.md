@@ -1,6 +1,6 @@
 # Memory.md — Navi-Map
 
-## Trạng thái hiện tại — xác minh phiên 17 (2026-12-01)
+## Trạng thái hiện tại — xác minh phiên 18 (2026-12-01)
 - Main trước phiên 16: `a68b9cd9ac5baf5f77711d6df67496b572f75ac9`; Handover khởi tạo phiên 16 được commit sau đối soát thành `0d91dd3be466ddde638347b1c1427fa4db8bde2d`.
 - Giai đoạn: GĐ1 — benchmark MBTiles toàn quốc z0–14 đã chạy thành công và có artifact upload; GĐ2 offline vùng thử nghiệm đã được xác nhận trên Android, nhưng offline quốc gia/z14 chưa nghiệm thu.
 - Run benchmark tạo artifact `46580133291`: MBTiles 385.613.824 bytes, 482.712 tiles, SQLite integrity OK, 16 vector layers; SHA-256 `46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506`; Planetiler thực tế 273 giây. Bounds `100.60679,6.21835,114.64079,23.50247`; attribution OpenMapTiles + OpenStreetMap. QA MVT mẫu z10–14 tại Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng, TP.HCM có road/name features, 0 decode errors; không chứng minh app render hay coverage toàn quốc.
@@ -10,7 +10,7 @@
 - PR #1 và #2 vẫn OPEN theo truy vấn PR mở; không coi nhánh z14 là đã merge.
 - 15 commit mới nhất trên main đã được liệt kê trong Handover phiên 16. Các commit gần đây khôi phục nhãn địa danh/đường, ẩn lớp đường biên biển đang tranh chấp, sửa style offline và kích hoạt build APK. Commit “Build APK” không chứng minh Actions xanh.
 - Đã truy xuất trực tiếp Actions collection qua GitHub API: tổng 33 runs, snapshot 15 runs mới nhất tại 2026-12-01. Run Android national mới nhất `46619453639` SUCCESS; run ngay trước `46619394446` FAILURE (API không trả job cho run lỗi), trước đó `46613653184` và `46612327966` SUCCESS. Run `46611134089` CANCELLED do concurrency; không coi là lỗi build.
-- Thiết bị: chủ dự án xác nhận APK MBTiles vùng thử nghiệm chạy trong airplane mode (2026-11-30). Bản đồ toàn quốc và tên địa danh tiếng Việt từng hiển thị trên Android nhưng trạng thái Internet lúc đó chưa rõ. Chưa có bằng chứng offline toàn quốc/z14 hoặc xác nhận thiết bị sau các lần sửa style gần nhất.
+- Thiết bị: chủ dự án đã tải và cài thành công APK national z14 artifact `15471672755`; xác nhận tên đường, phường, xã, thành phố và tỉnh đều hiển thị tiếng Việt (phản hồi 2026-12-01). Đây là xác nhận thiết bị thật về cài đặt và render nhãn; chưa xác nhận airplane mode, pan/zoom z10–14 hoặc không phát sinh request mạng. Xác nhận airplane mode trước đó chỉ áp dụng APK MBTiles vùng thử nghiệm ngày 2026-11-30.
 - SKILL.md không đổi; kiến trúc giữ Kotlin/Compose + MapLibre Native, MBTiles tự dựng, WebView local cho 3D. Không có quyết định kiến trúc mới.
 
 ## Việc hôm nay
@@ -242,3 +242,10 @@
 
 ## Nhật ký phiên 17
 - Xác minh benchmark và APK bằng job logs gốc; sửa số liệu thời gian benchmark 273 giây cho run tạo artifact; ghi rõ giới hạn kiểm tra ZIP local và nguồn WIP của APK.
+
+
+## Phản hồi kiểm thử thiết bị — phiên 18 (2026-12-01)
+- [x] Chủ dự án báo đã tải và cài đặt thành công APK national z14 từ artifact `15471672755` (workflow run `46619453639`).
+- [x] Chủ dự án xác nhận nhãn tên đường, phường, xã, thành phố, tỉnh đều hiển thị bằng tiếng Việt trên thiết bị thật.
+- [ ] Chưa có xác nhận bật airplane mode rồi force-stop/reopen app và pan/zoom bản đồ z10–14; chưa kết luận offline quốc gia đạt.
+- [ ] Tiếp tục audit attribution/license và dữ liệu Hoàng Sa, Trường Sa, Biển Đông; không merge WIP trước khi rà soát diff từng commit.
