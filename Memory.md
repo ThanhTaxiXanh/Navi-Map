@@ -237,3 +237,22 @@ Workflow run #1 hoàn tất SUCCESS (run ID 46539680700); artifact navi-map-nati
 
 Run: https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46539680700
 Artifact: https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46539680700/artifacts/15435852771
+
+
+### Đối chiếu thuộc tính tên đúng theo style Android
+Đã giải mã trực tiếp MVT trong artifact (không chỉ dựa trên bộ đếm named_features). Số feature có thuộc tính name trong cửa sổ 3×3:
+- Bắc Giang: z10=165, z11=94.
+- Bắc Ninh: z10=186, z11=126.
+- Hà Nội: z10=186, z11=156.
+- Đà Nẵng: z10=34, z11=36.
+- TP.HCM: z10=131, z11=111.
+Các mẫu đều có chuỗi tên tiếng Việt trong thuộc tính name, ví dụ Đường Giáp Hải, Nguyễn Tất Thành, Đường Lạc Long Quân, Đường Tránh Nam Hải Vân-Túy Loan, Phan Văn Khải. Thuộc tính name:vi riêng lẻ ít hơn (Bắc Giang 3/2; Bắc Ninh 2/2; Hà Nội 2/2; Đà Nẵng 5/7; TP.HCM 29/21 ở z10/z11). Điều này phù hợp với style coalesce name:vi → name; bộ lọc Android [has, name] có dữ liệu để vẽ ở cả 5 vùng mẫu. Các cửa sổ z10/z11 giữa Bắc Ninh và Hà Nội có phần chồng tile do độ phân giải zoom thấp; số liệu là số feature trong tile mẫu, không phải thống kê tổng đô thị.
+
+
+## APK quốc gia — workflow thủ công đã chuẩn bị (2026-12-01)
+- Đã thêm workflow trên default branch: .github/workflows/android-national-mbtiles-test.yml (main commit 1ba49208c87d6a48b580d32bad86db33306abfff).
+- Workflow tải artifact MBTiles quốc gia theo run ID 46539680700 và artifact ID 15435852771, kiểm tra SHA-256 cố định, đóng gói vào APK cùng font Noto Sans + OFL 1.1 từ commit đã pin.
+- Quyền tối thiểu cần thiết: contents: read và actions: read để download artifact từ workflow run trước. Không dùng secret riêng, không publish.
+- Checkout mã app từ nhánh wip/2026-11-30-offline-glyphs; workflow chỉ được dispatch từ main theo yêu cầu GitHub.
+- Chưa chạy workflow APK này. Artifact dữ liệu giữ 3 ngày, cần chạy trước khi hết hạn.
+- Hướng dẫn thao tác: Actions → Android national MBTiles + Vietnamese labels test (manual) → Run workflow trên main. Khi APK sẵn sàng, cài trên Android, bật airplane mode, kiểm tra Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng và TP.HCM tại zoom 9–11.
