@@ -149,3 +149,13 @@ Artifact ghi docker_memory_sample_max_gib=1024.000, nhưng dữ liệu gốc doc
 - Planetiler có các data counters: render_snap_fix_input=10.635, osm_multipolygon_missing_way=783, osm_boundary_missing_way=78; job vẫn thành công nhưng cần QA polygon/ranh giới.
 
 PBF SHA-256: 7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38.
+
+
+### Đối chiếu thuộc tính tên đúng theo style Android
+Đã giải mã trực tiếp MVT trong artifact (không chỉ dựa trên bộ đếm named_features). Số feature có thuộc tính name trong cửa sổ 3×3:
+- Bắc Giang: z10=165, z11=94.
+- Bắc Ninh: z10=186, z11=126.
+- Hà Nội: z10=186, z11=156.
+- Đà Nẵng: z10=34, z11=36.
+- TP.HCM: z10=131, z11=111.
+Các mẫu đều có chuỗi tên tiếng Việt trong thuộc tính name, ví dụ Đường Giáp Hải, Nguyễn Tất Thành, Đường Lạc Long Quân, Đường Tránh Nam Hải Vân-Túy Loan, Phan Văn Khải. Thuộc tính name:vi riêng lẻ ít hơn (Bắc Giang 3/2; Bắc Ninh 2/2; Hà Nội 2/2; Đà Nẵng 5/7; TP.HCM 29/21 ở z10/z11). Điều này phù hợp với style coalesce name:vi → name; bộ lọc Android [has, name] có dữ liệu để vẽ ở cả 5 vùng mẫu. Các cửa sổ z10/z11 giữa Bắc Ninh và Hà Nội có phần chồng tile do độ phân giải zoom thấp; số liệu là số feature trong tile mẫu, không phải thống kê tổng đô thị.
