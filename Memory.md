@@ -1,5 +1,16 @@
 # Memory.md — Navi-Map
 
+## Trạng thái hiện tại — phiên 23 (2026-12-02)
+
+- Main HEAD đầu phiên: `dfdae0bd7ba790f6fc1a5016a0f95261b5015237`; commit mở phiên Handover: `215c4bc8bb360663b7020b7cb998d208360852bb`.
+- Đối soát 15 commit gần nhất, 6 nhánh (main + 5 WIP), 10 Actions runs gần nhất và PR #1/#2; PR #1/#2 vẫn OPEN. WIP audit so với main: diverged, ahead 3 / behind 11 tại đầu phiên; không merge/rebase/force-push WIP.
+- Bổ sung script `data-pipeline/scripts/inventory-osm-candidate-names.py` trên WIP audit để xuất TSV + thống kê mọi biến thể `name:*`, các tên phụ và tags phân loại của toàn bộ candidate PBF. Audit shell script gọi inventory này. Workflow chuyển về manual-only sau hai push liền nhau cùng tạo run.
+- WIP audit HEAD hiện tại: `62629dae6d1a3b05f22bc1c2b10a05e961ed1259`. Các commit phiên 23: `23d0d9018acf129d708d10b8232e20669c773304`, `1c70ba6c3dfa07ef3ae704d253902845c0ffa6bf`, `be0f445d4107df8f18bcfb990d0003c939a81e3e`, `a18bad194cbc6ac68ee6361db37f5ff52427f4f7`, `62629dae6d1a3b05f22bc1c2b10a05e961ed1259`.
+- Actions run `46715370357` (head `1c70ba6c...`) đang `in_progress`; bước setup/checkout/install Osmium SUCCESS, audit đang chạy. Checkout xảy ra trước commit mở rộng parser cho mọi `name:*`, nên run này chỉ là bản kiểm tra sơ bộ. Run `46715392094` (head `be0f445d...`) đang `pending`; cần kiểm tra job checkout có lấy WIP HEAD mới `62629dae...` hay không trước khi dùng artifact. Không báo thành công khi chưa hoàn tất.
+- Main docs cập nhật bằng commit `bf58c4b0c9622bc1e18a4fd1441a73d520b555f3`; ghi rõ trạng thái hai run và phương pháp inventory.
+- Chưa có inventory kết quả, chưa merge PBF, chưa chạy `osmium check-refs -r`, chưa chạy Planetiler/MBTiles/APK. Bounds MBTiles hiện tại không đổi; không thêm polygon/đường biên biển/claim.
+- Bước tiếp: theo dõi run 46715370357 và 46715392094; ưu tiên artifact từ job checkout script HEAD `62629dae...`; nếu run 2 không lấy được bản mới thì dispatch workflow thủ công từ WIP HEAD mới. Đọc inventory TSV/summary, rồi mới quyết định merge QA có kiểm soát.
+
 ## Trạng thái hiện tại — phiên 22 (2026-12-01)
 
 - Tiếp tục phiên 21; đọc lại SKILL.md, Memory.md, HandoverDocument.md theo thứ tự, kiểm tra 15 commit gần nhất, 6 nhánh, Actions collection và PR #1/#2. PR #1/#2 vẫn OPEN; không thay đổi các WIP cũ.
