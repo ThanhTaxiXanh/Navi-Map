@@ -1,14 +1,25 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO — phiên 17, xác minh artifact z14 và kết quả build APK quốc gia
-Phiên số: 17 · AI/mode: GPT-6 · Ngày: 2026-12-01
+Trạng thái: ĐANG CHẠY — phiên 18, ghi nhận phản hồi kiểm thử APK quốc gia z14 trên thiết bị
+Phiên số: 18 · AI/mode: GPT-6 · Ngày: 2026-12-01
 Nhánh làm việc tài liệu: main
-Commit main trước phiên 17: 464a6c42c7c66ac678daa4de8019f150b711b4ec
-Commit khởi tạo phiên 17: 2aa533e25a912a34f1cedc40add1c9ecd5410ec9
+Commit main trước phiên 18: 83278db965c1197eda9ffa01862cac17a34d3a63
+Commit khởi tạo phiên 18: đang tạo
 Commit Handover đối soát: 0d91dd3be466ddde638347b1c1427fa4db8bde2
 Commit Memory phiên 16: 88d2d77946cf4258edcd08bec7131beebb90b65a; Memory phiên 17: 708a00fd81595a8b34044bcb22cf662881f00b98, cập nhật cuối: a7caa8ace8a3b606b405daae9dff0ecd4a3c6ffe
 Commit Handover cập nhật xác minh phiên 17: a0bd304d34dae247df2923075652a6158a7c3448
 Giai đoạn: GĐ1 — benchmark dữ liệu quốc gia z0–14 và MBTiles checksum đã xác minh; GĐ2 quốc gia chưa nghiệm thu trên Android thật.
+
+
+## Mục tiêu phiên 18
+Ghi nhận kết quả chủ dự án đã tải/cài APK national z14 và xác nhận nhãn đường, phường, xã, thành phố, tỉnh đều hiển thị tiếng Việt; đối soát repository/Actions/WIP; phân biệt rõ phần đã kiểm chứng với bài test airplane mode còn cần xác nhận. Không merge WIP hoặc thay đổi mã ứng dụng khi chưa có kết quả offline.
+
+## Đối soát đầu phiên 18
+- Đã đọc SKILL.md, Memory.md, HandoverDocument.md theo thứ tự bắt buộc.
+- Main HEAD trước phiên: `83278db965c1197eda9ffa01862cac17a34d3a63`; 15 commit gần nhất đã truy xuất, commit mới nhất là bàn giao phiên 17.
+- Ba WIP vẫn diverged: offline-glyphs ahead 20/behind 41; national-benchmark ahead 40/behind 41; national-z14-benchmark ahead 21/behind 32. Merge-base lần lượt `7e932f30271232c0249b6f4992c20a880e2d0e1b`, `7e932f30271232c0249b6f4992c20a880e2d0e1b`, `1f9d9926e7238b64179cd97f60a0adcad5c78a53`. Không merge/rebase/force-push.
+- PR #1 và #2 vẫn OPEN. Actions run Android quốc gia mới nhất trong snapshot vẫn `46619453639` SUCCESS; run kế trước `46619394446` FAILURE.
+- Phản hồi mới của chủ dự án: đã tải và cài đặt APK thành công; xác nhận tên đường, phường, xã, thành phố, tỉnh đều hiển thị tiếng Việt. Đây là kiểm chứng thiết bị thật cho cài đặt và hiển thị nhãn; chưa mặc định suy ra airplane mode/offline toàn quốc đã đạt.
 
 ## Mục tiêu phiên 16 (đã hoàn tất)
 Đọc ba tài liệu nền tảng; đối chiếu 15 commit mới nhất, mọi nhánh WIP, PR và bằng chứng GitHub Actions; sửa thông tin lỗi thời giữa SKILL/Memory/Handover. Không gộp/rebase/ghi đè WIP khi chưa kiểm tra tác động.
