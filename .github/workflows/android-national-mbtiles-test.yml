@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/android-national-mbtiles-test.yml"
+      - "android/app/src/main/java/vn/navimap/app/MainActivity.kt"
 
 permissions:
   contents: read
@@ -24,10 +25,10 @@ jobs:
       contents: read
       actions: read
     steps:
-      - name: Checkout Vietnamese-label test branch
+      - name: Checkout main source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: wip/2026-12-01-sea-island-labels
+          ref: main
           persist-credentials: false
 
       - name: Download validated national MBTiles artifact
