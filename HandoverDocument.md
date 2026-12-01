@@ -1,5 +1,10 @@
 # HandoverDocument.md — Bản bàn giao
 
+Trạng thái: ĐANG CHẠY — phiên 15, benchmark MBTiles toàn quốc z0–14 và sửa style nhãn offline trên WIP
+Phiên số: 15 · AI/mode: GPT-6 · Ngày: 2026-12-01
+Nhánh WIP: `wip/2026-12-01-national-z14-benchmark` (tạo từ main; hai WIP cũ được giữ nguyên)
+Workflow dispatch trên main: `.github/workflows/build-data-national-z14-benchmark.yml` — đã tạo, chưa chạy.
+
 Trạng thái: ĐANG CHẠY — phiên 14, đối soát repository và đồng bộ tài liệu nền tảng
 Phiên số: 14 · AI/mode: GPT-6 · Ngày: 2026-12-01
 Nhánh làm việc tài liệu: main
