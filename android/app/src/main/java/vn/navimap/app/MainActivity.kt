@@ -151,6 +151,29 @@ class MainActivity : ComponentActivity() {
                 "local": {
                   "type": "vector",
                   "url": "$tileUri"
+                },
+                "vn-sea-island-labels": {
+                  "type": "geojson",
+                  "data": {
+                    "type": "FeatureCollection",
+                    "features": [
+                      {
+                        "type": "Feature",
+                        "geometry": { "type": "Point", "coordinates": [110.0004, 13.5] },
+                        "properties": { "name:vi": "Biển Đông" }
+                      },
+                      {
+                        "type": "Feature",
+                        "geometry": { "type": "Point", "coordinates": [112.035, 16.417] },
+                        "properties": { "name:vi": "Quần đảo Hoàng Sa (Việt Nam)" }
+                      },
+                      {
+                        "type": "Feature",
+                        "geometry": { "type": "Point", "coordinates": [114.4167, 9.4167] },
+                        "properties": { "name:vi": "Quần đảo Trường Sa (Việt Nam)" }
+                      }
+                    ]
+                  }
                 }
               },
               "layers": [
@@ -219,6 +242,66 @@ class MainActivity : ComponentActivity() {
                     "text-color": "#34495e",
                     "text-halo-color": "#ffffff",
                     "text-halo-width": 1.2
+                  }
+                },
+                {
+                  "id": "water-name-labels-vi",
+                  "type": "symbol",
+                  "source": "local",
+                  "source-layer": "water_name",
+                  "minzoom": 5,
+                  "filter": ["has", "name:vi"],
+                  "layout": {
+                    "text-field": ["get", "name:vi"],
+                    "text-font": ["Noto Sans Regular"],
+                    "text-size": ["interpolate", ["linear"], ["zoom"], 5, 10, 9, 13],
+                    "text-max-width": 10,
+                    "text-allow-overlap": false
+                  },
+                  "paint": {
+                    "text-color": "#52758a",
+                    "text-halo-color": "#ffffff",
+                    "text-halo-width": 1.3
+                  }
+                },
+                {
+                  "id": "island-labels",
+                  "type": "symbol",
+                  "source": "local",
+                  "source-layer": "place",
+                  "minzoom": 7,
+                  "filter": ["==", ["get", "class"], "island"],
+                  "layout": {
+                    "text-field": ["coalesce", ["get", "name:vi"], ["get", "name"], ["get", "name:latin"]],
+                    "text-font": ["Noto Sans Regular"],
+                    "text-size": ["interpolate", ["linear"], ["zoom"], 7, 10, 11, 13],
+                    "text-max-width": 9,
+                    "text-allow-overlap": false
+                  },
+                  "paint": {
+                    "text-color": "#405d70",
+                    "text-halo-color": "#ffffff",
+                    "text-halo-width": 1.2
+                  }
+                },
+                {
+                  "id": "vn-sea-island-overlay-labels",
+                  "type": "symbol",
+                  "source": "vn-sea-island-labels",
+                  "minzoom": 5,
+                  "layout": {
+                    "text-field": ["get", "name:vi"],
+                    "text-font": ["Noto Sans Regular"],
+                    "text-size": ["interpolate", ["linear"], ["zoom"], 5, 11, 9, 15, 13, 17],
+                    "text-max-width": 14,
+                    "text-anchor": "center",
+                    "text-allow-overlap": true,
+                    "text-ignore-placement": true
+                  },
+                  "paint": {
+                    "text-color": "#355f78",
+                    "text-halo-color": "#ffffff",
+                    "text-halo-width": 1.6
                   }
                 },
                 {
