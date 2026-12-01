@@ -1,15 +1,16 @@
 # Memory.md — Navi-Map
 
 ## Trạng thái hiện tại — phiên 20 (2026-12-01)
-- Người dùng đã xác nhận cài APK artifact 15485851280 (run 46640233828) thành công; ba nhãn “Biển Đông”, “Quần đảo Hoàng Sa (Việt Nam)”, “Quần đảo Trường Sa (Việt Nam)” hiển thị đầy đủ ở tất cả mức zoom đã thử và vẫn hiển thị khi bật airplane mode. Đây là kiểm thử thiết bị thật thành công cho ba nhãn.
-- Đã tích hợp chọn lọc vào main, không merge toàn WIP: MainActivity commit 87a348c3de80043a2c8ff752433aef0e2c5ba968 (Noto Sans, nhãn địa danh/đường/đảo/biển và GeoJSON ba nhãn); tài liệu docs/sea-island-labels.md commit 4ad62eb5d893aff895926ca23f152ade4e214161; workflow commit 999a8aa8c1d7020fa4513fe7748c92ad17552a07 (checkout main, build khi MainActivity đổi).
-- Android CI run 46648124812 COMPLETED/SUCCESS; artifact debug APK 15489310528, 30.571.224 bytes, digest sha256:76ac436b70d68747f55815d8d2c32737a87672ac3a14482baf43525a5cc64c2e. Đây là APK debug CI cơ bản, không đóng gói MBTiles quốc gia.
-- National MBTiles test run 46648177401 đang chạy; checkout main, download artifact MBTiles 15455433626, SHA-256/size check, Noto Sans hash, style JSON/ba nhãn và attribution đều SUCCESS; đang ở bước Generate Gradle wrapper, chưa có APK artifact.
-- WIP wip/2026-12-01-sea-island-labels HEAD 6684baa1a855f96c0b855fb1744dcab04662f65a vẫn diverged với main: ahead 24 / behind 54, merge-base 1f9d9926e7238b64179cd97f60a0adcad5c78a53. Không merge/rebase/force-push. Phần còn lại trên WIP gồm workflow/script benchmark z14 và tài liệu cũ; không được tự động tích hợp.
-- PR #1 và #2 vẫn OPEN. Ba WIP cũ không bị thay đổi hoặc xóa.
-- Dữ liệu MBTiles vẫn có bounds 100.60679,6.21835,114.64079,23.50247; phạm vi Trường Sa trong nguồn Khánh Hòa nêu tới 117°20'E, nên phần phía đông còn thiếu độ phủ. Việc bổ sung nhãn không có nghĩa là đã bổ sung dữ liệu địa hình/đảo tại vùng ngoài bounds.
-- Giữ nguyên kiến trúc Kotlin/Compose + MapLibre Native, MBTiles tự dựng; không vẽ polygon/đường biên hoặc đường yêu sách. Nguồn/giấy phép/điểm neo ghi ở docs/sea-island-labels.md. SKILL.md không đổi.
-- Việc tiếp theo: xác nhận run 46648177401 hoàn tất và artifact APK quốc gia build từ main; nếu xanh, ghi kết quả và gửi link cài đặt cho người dùng. Sau đó giữ WIP benchmark z14 riêng; xử lý coverage phía đông Trường Sa là task độc lập.
+- Người dùng xác nhận APK artifact 15485851280 (run 46640233828) cài thành công; ba nhãn “Biển Đông”, “Quần đảo Hoàng Sa (Việt Nam)”, “Quần đảo Trường Sa (Việt Nam)” hiển thị đầy đủ ở mọi mức zoom đã thử và vẫn hoạt động khi bật airplane mode. Đã đạt cổng kiểm thử thiết bị thật cho nhãn biển đảo.
+- Đã tích hợp chọn lọc vào main, không merge toàn WIP: MainActivity commit 87a348c3de80043a2c8ff752433aef0e2c5ba968; docs/sea-island-labels.md commit 4ad62eb5d893aff895926ca23f152ade4e214161; workflow checkout main commit 999a8aa8c1d7020fa4513fe7748c92ad17552a07.
+- Android CI run 46648124812 COMPLETED/SUCCESS; artifact debug APK 15489310528, 30.571.224 bytes, digest sha256:76ac436b70d68747f55815d8d2c32737a87672ac3a14482baf43525a5cc64c2e.
+- National MBTiles test run 46648177401 COMPLETED/SUCCESS; checkout main source commit 999a8aa8c1d7020fa4513fe7748c92ad17552a07; download MBTiles artifact 15455433626, MBTiles SHA/size checks PASS; Noto Sans hash/OFL asset check PASS; JSON style/three labels/attribution validation PASS; Gradle assembleDebug PASS; upload APK/evidence PASS. APK artifact 15488716895, 363.024.410 bytes, ZIP digest sha256:896c4d465975c456e119590e71708216175e96d9204772b7db4f13f68b4d9979, evidence artifact 15489091172 (609 bytes), expires 2026-12-15.
+- APK artifact 15488716895 was built from main source at commit 999a8aa8c1d7020fa4513fe7748c92ad17552a07; run URL https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46648177401/artifacts/15488716895. It is a debug test APK, not a signed release.
+- WIP wip/2026-12-01-sea-island-labels HEAD 6684baa1a855f96c0b855fb1744dcab04662f65a remains diverged from current main: ahead 24 / behind 54, merge-base 1f9d9926e7238b64179cd97f60a0adcad5c78a53. Its remaining diff includes z14 benchmark workflow/scripts/docs and historical Memory/Handover; do not merge/rebase/force-push.
+- PR #1 and #2 remain OPEN. Three earlier WIP branches are untouched.
+- MBTiles bounds remain 100.60679,6.21835,114.64079,23.50247; Khánh Hòa source states Trường Sa range to 117°20'E, so eastern coverage remains incomplete. Adding point labels does not add map geometry/terrain outside bounds.
+- Architecture unchanged: Kotlin/Compose + MapLibre Native + self-built MBTiles; no polygons/maritime boundaries/claims added. Attribution and anchor/source/licensing notes are in docs/sea-island-labels.md. SKILL.md unchanged.
+- Next: optional install main-built APK artifact 15488716895 to verify exact main package on device; then continue separate audit/remediation of eastern Trường Sa data coverage and remaining offline architecture tasks.
 
 ## Việc hôm nay
 ## Đối soát repository — phiên 14 (2026-12-01)
