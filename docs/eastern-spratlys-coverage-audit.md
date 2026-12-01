@@ -37,6 +37,13 @@ Ngày rà soát: 2026-12-01
 6. QA vector tiles tại các điểm đảo/đá có thật trong PBF, nhiều zoom; xác nhận tile có dữ liệu và decode không lỗi. Sau đó mới build APK và thử render/airplane mode trên Android.
 7. Ghi lại dung lượng download 3.4 GB, disk preflight, peak RAM/disk, thời gian, MBTiles size và SHA-256. Nếu runner không đủ tài nguyên hoặc artifact vượt giới hạn, dừng an toàn và thiết kế chia vùng/zoom; không tự giảm zoom.
 
+## Workflow audit nguồn đã chuẩn bị
+
+- Đã tạo nhánh thử nghiệm riêng `wip/2026-12-01-eastern-spratlys-audit` từ main.
+- Script `data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh` tải hai snapshot `261127`, kiểm MD5 + SHA-256, lưu `osmium fileinfo --extended`, trích bbox phụ bằng `complete_ways` và thống kê ứng viên `place=island`, `place=islet`, `natural=reef`.
+- Workflow `.github/workflows/audit-eastern-spratlys-osm-source.yml` là `workflow_dispatch` thủ công, quyền chỉ `contents: read`, timeout 120 phút, upload log nhỏ; không upload PBF và không build/publish MBTiles.
+- Chưa có quyền gọi workflow dispatch qua connector trong phiên này; workflow chưa chạy, nên chưa có kết quả nội dung PBF.
+
 ## Rủi ro và cổng quyết định
 
 - Snapshot cùng ngày chưa tự động chứng minh hai file có cùng replication timestamp; phải đọc header trước merge.
