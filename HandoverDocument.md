@@ -1,13 +1,28 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHỜ KIỂM THỬ THIẾT BỊ — phiên 19, APK có nhãn biển đảo đã build xanh
-Phiên số: 19 · AI/mode: GPT-6 · Ngày: 2026-12-01
-Nhánh làm việc chính: main (chỉ tài liệu, audit script/workflow và workflow test; không tích hợp app code)
-Main HEAD trước cập nhật Handover cuối phiên: 41e68dd1db716352cd77ad87c85a3e0f68f418b1
+Trạng thái: ĐANG CHẠY — phiên 20, người dùng đã xác nhận ba nhãn biển đảo hiển thị mọi mức zoom và hoạt động offline
+Phiên số: 20 · AI/mode: GPT-6 · Ngày: 2026-12-01
+Nhánh làm việc chính: main (rà soát diff WIP; chỉ tích hợp các commit an toàn sau kiểm tra)
+Main HEAD đầu phiên: fbedb0b6f7d5e757f5ab351f92ec90778f820691
+Nhánh thử nghiệm app: wip/2026-12-01-sea-island-labels @ 6684baa1a855f96c0b855fb1744dcab04662f65a
+Mục tiêu: ghi nhận kiểm thử thiết bị; rà soát commit-by-commit WIP so với main; đánh giá nguồn/license, workflow, code và phạm vi MBTiles; chỉ tích hợp phần nhãn biển đảo an toàn nếu diff độc lập và không kéo theo thay đổi benchmark ngoài phạm vi.
+Rủi ro: WIP diverged đáng kể; MBTiles bounds chưa phủ hết phần phía đông Trường Sa; không merge toàn nhánh tự động hoặc thay đổi kiến trúc.
 Commit khởi tạo phiên 19: 8927a4e21bd18468837edfedb2f2e87f5b630fe6
 Mục tiêu đã đạt: xác nhận offline trên thiết bị theo phản hồi người dùng; xác định nguyên nhân thiếu nhãn; tạo lớp nhãn riêng, có nguồn và attribution; build APK debug xanh.
 Nhánh thử nghiệm app: wip/2026-12-01-sea-island-labels @ 6684baa1a855f96c0b855fb1744dcab04662f65a
 Rủi ro còn lại: APK mới chưa được thử trên thiết bị; MBTiles chưa phủ hết phía đông Trường Sa đến 117°20'E. Không merge/rebase/force-push WIP trước khi người dùng xác nhận render và review diff.
+
+
+## Mục tiêu phiên 20
+Người dùng đã xác nhận APK có ba nhãn Hoàng Sa, Trường Sa, Biển Đông hiển thị đầy đủ ở mọi mức zoom và vẫn chạy trong airplane mode. Phiên này rà soát chi tiết nhánh WIP wip/2026-12-01-sea-island-labels so với main, xác định commit/phần thay đổi an toàn để tích hợp hoặc tiếp tục giữ WIP; không merge toàn nhánh nếu có thay đổi ngoài phạm vi.
+
+## Đối soát đầu phiên 20
+- Đã đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md theo thứ tự.
+- Main HEAD đầu phiên: fbedb0b6f7d5e757f5ab351f92ec90778f820691; 15 commit gần nhất đã truy xuất. 14 commit mới nhất trong danh sách đều là các cập nhật phiên 19; không có thay đổi app code trên main.
+- Người dùng xác nhận APK artifact 15485851280 đã cài, ba nhãn hiển thị đầy đủ ở tất cả mức zoom đã thử và hoạt động khi bật airplane mode. Đây là xác nhận thiết bị thật, đạt cổng kiểm thử render/offline cho ba nhãn.
+- WIP wip/2026-12-01-sea-island-labels HEAD 6684baa1a855f96c0b855fb1744dcab04662f65a; ba WIP cũ vẫn tồn tại. PR #1/#2 OPEN.
+- Actions mới nhất: run Android 46640233828 SUCCESS; audit MBTiles 46640113615 SUCCESS. Không có run đang chạy.
+- Việc tiếp theo: compare WIP với main và đọc nội dung từng commit/file trước khi chọn phương án tích hợp.
 
 ## Mục tiêu phiên 18
 Ghi nhận kết quả chủ dự án đã tải/cài APK national z14 và xác nhận nhãn đường, phường, xã, thành phố, tỉnh đều hiển thị tiếng Việt; đối soát repository/Actions/WIP; phân biệt rõ phần đã kiểm chứng với bài test airplane mode còn cần xác nhận. Không merge WIP hoặc thay đổi mã ứng dụng khi chưa có kết quả offline.
