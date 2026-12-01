@@ -200,3 +200,10 @@
 ## Nhật ký xác minh thiết bị mới nhất
 - 2026-11-30: Chủ dự án báo đã tải/cài APK MBTiles mới nhất, bật chế độ máy bay vẫn mở và xem được bản đồ. Đây là xác nhận thiết bị thật; chưa có ảnh/log đính kèm. Chứng minh luồng MBTiles local hoạt động cho vùng dữ liệu đóng gói; không chứng minh độ phủ ngoài bounds, nhãn tiếng Việt, glyph/sprite hoặc toàn quốc.
 - Android MBTiles test workflow run #1: `46392968204`, commit `3f01b3b6441cb41513885c5e639013e450b096e3`, job `Build APK with regional MBTiles` SUCCESS. URL: https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46392968204.
+
+## Quy tắc tự vận hành GitHub Actions (bổ sung 2026-12-01)
+- Khi phát hiện workflow liên quan Navi-Map bị `failure`/`timed_out` do lỗi hạ tầng hoặc kết nối ngoài (ví dụ Geofabrik tạm thời không truy cập), AI agent phải tự kiểm tra job logs và dùng GitHub Actions `rerun_failed_workflow_run_jobs` để chạy lại các job thất bại nếu connector có quyền. Không yêu cầu chủ dự án bấm Run thủ công cho thao tác retry thông thường.
+- Sau khi yêu cầu rerun được chấp nhận, phải kiểm tra lại trạng thái run/jobs và báo chính xác `queued/in_progress/success/failure`; không được coi `success:true` của thao tác rerun là workflow đã hoàn tất thành công.
+- Giới hạn retry tự động: tối đa 2 lần cho cùng một lỗi hạ tầng thoáng qua; nếu vẫn lỗi, dừng, ghi nguyên nhân và yêu cầu chủ dự án quyết định bước tiếp theo. Không retry lỗi mã nguồn/dữ liệu có tính lặp lại nếu chưa sửa nguyên nhân.
+- Trước mọi lần chạy lại: kiểm tra logs, xác định failure step, tránh rerun workflow không liên quan; ưu tiên rerun failed jobs thay vì chạy lại job đã thành công.
+- Nếu không có quyền/tool dispatch hoặc rerun, báo rõ giới hạn thực tế; không tuyên bố đã chạy.
