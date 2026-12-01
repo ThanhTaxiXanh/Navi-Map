@@ -113,4 +113,4 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-# Rebuild with disputed boundary overlay hidden and Vietnamese road/place and administrative labels restored.
+# Rebuild with disputed boundary overlay hidden and Rollback unverified label style after blank-map regression; preserve base layers and hide boundary lines.
