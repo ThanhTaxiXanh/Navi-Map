@@ -18,6 +18,7 @@ print("MBTILES_ATTRIBUTION=" + str(metadata.get("attribution")))
 targets = {
     "Hoang Sa": (112.0, 16.5),
     "Truong Sa": (114.0, 9.5),
+    "Bien Dong label anchor": (110.0004, 13.5),
     "Bien Dong west": (112.8, 14.0),
     "Bien Dong east": (114.2, 14.0),
     "Bien Dong beyond current east bound": (115.2, 14.0),
