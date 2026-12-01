@@ -78,8 +78,7 @@ fi
 
 python3 -m venv "$ROOT/.benchmark-venv"
 "$ROOT/.benchmark-venv/bin/pip" install --disable-pip-version-check --only-binary=:all: "mapbox-vector-tile==2.2.0"
-sed 's/ZOOMS = (10, 11)/ZOOMS = (10, 11, 12, 13, 14)/' data-pipeline/scripts/inspect-national-mbtiles.py > "$ROOT/.benchmark-venv/inspect-z14.py"
-"$ROOT/.benchmark-venv/bin/python" "$ROOT/.benchmark-venv/inspect-z14.py" "$MBTILES_FILE" "$LOG_DIR/national-z14-validation.txt" | tee "$LOG_DIR/national-z14-summary.txt"
+"$ROOT/.benchmark-venv/bin/python" data-pipeline/scripts/inspect-national-mbtiles-z14.py "$MBTILES_FILE" "$LOG_DIR/national-z14-validation.txt" | tee "$LOG_DIR/national-z14-summary.txt"
 
 sha256sum "$MBTILES_FILE" | tee "$LOG_DIR/mbtiles-sha256.txt"
 MBTILES_BYTES="$(stat --printf='%s' "$MBTILES_FILE")"
