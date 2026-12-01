@@ -122,3 +122,16 @@ So sánh từng nhánh tại snapshot main `9ce0b22dc9b05d5485857d08fbfb36c8b22b
 - Phiên 14: đối soát main/WIP/Actions và cập nhật tài liệu.
 - Phiên 13: benchmark toàn quốc z0–11; 8.386 tiles, ~29,6 MiB.
 - Phiên 8–9: tích hợp MBTiles vùng thử nghiệm và xác nhận airplane mode trên Android thật.
+
+
+## Cập nhật phiên 19 — xác nhận offline và audit nhãn biển đảo
+
+- Người dùng xác nhận đã cài APK quốc gia, tất cả nhãn đường/phường/xã/thành phố/tỉnh hiển thị tiếng Việt; bật chế độ máy bay mà bản đồ vẫn hoạt động. GĐ2 offline được xác nhận thực tế ở mức này.
+- Tạo audit script data-pipeline/scripts/audit-sea-island-labels.py và workflow .github/workflows/audit-sea-island-labels.yml. Run 46639756421 SUCCESS, tải đúng artifact MBTiles cũ, kiểm SHA-256 và đọc trực tiếp vector tiles.
+- MBTiles có layer water_name và place, nhưng tại mẫu z8–10 không có nhãn “Biển Đông”, “Quần đảo Hoàng Sa”, “Quần đảo Trường Sa”; Hoàng Sa chỉ thấy S. Triton Straits trong water_name; vùng Trường Sa có các place village như An Bang, Song Tử Tây, Đá Tây A. Kiểm tra đúng anchor Biển Đông 13.5N, 110.0004E cũng không thấy tên Biển Đông trong water_name.
+- Bounds MBTiles: 100.60679,6.21835,114.64079,23.50247. Phạm vi được nguồn Khánh Hòa nêu cho Trường Sa kéo đến 117°20'E, vì vậy gói dữ liệu hiện tại chưa phủ hết phía đông; điểm neo nhãn nằm trong bounds nhưng không thể coi đây là coverage đầy đủ.
+- Tạo nhánh mới wip/2026-12-01-sea-island-labels từ commit 29ec0e1a90836816fb1a766bfbc194b2913e3c49; không sửa/merge ba WIP cũ. Commit thêm style/GeoJSON overlay: 9632aec805fb158c468138fd4e7deb739ab535de; tài liệu nguồn và phạm vi: 813d0c9f631c9f2cb7bdd4fbca063005a61a383f; ghi attribution trong UI: 6684baa1a855f96c0b855fb1744dcab04662f65a.
+- Overlay chỉ thêm ba nhãn điểm tiếng Việt, không thêm polygon/đường biên: Biển Đông, Quần đảo Hoàng Sa (Việt Nam), Quần đảo Trường Sa (Việt Nam). water_name chỉ bật name:vi; place bổ sung class=island. Ghi rõ điểm neo là điểm đặt chữ, không phải ranh giới; nguồn và giấy phép/giới hạn đã ghi trong docs/sea-island-labels.md.
+- Workflow Android run 46639817159 đang chạy; bước tải MBTiles, xác thực SHA-256, đóng gói Noto Sans và kiểm tra JSON style/ba nhãn đều SUCCESS; Gradle build chưa hoàn tất. Run tiếp theo cần chứa commit attribution 6684baa1.
+- Nhánh WIP mới đang diverged so với main (ahead 23 / behind 45 tại snapshot main e2e6b43235916150aca99c461dce41ad770d241a); không merge/rebase. PR #1/#2 vẫn OPEN.
+- Việc còn lại: đợi APK CI xanh, xác nhận SHA/Artifact; cập nhật workflow để log chính xác commit WIP được build nếu cần; người dùng cài APK mới và thử ba nhãn ở chế độ máy bay. Sau đó mới quyết định tích hợp; audit coverage Trường Sa phía đông là task riêng.
