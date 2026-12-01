@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/audit-sea-island-labels.yml"
+      - "data-pipeline/scripts/audit-sea-island-labels.py"
   workflow_dispatch:
 
 permissions:
