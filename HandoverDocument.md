@@ -8,6 +8,7 @@ Commit khởi tạo phiên 18: bb53c661a78900d8a6164fc24cb7c497fe9fc118
 Commit Handover đối soát: 0d91dd3be466ddde638347b1c1427fa4db8bde2
 Commit Memory phiên 16: 88d2d77946cf4258edcd08bec7131beebb90b65a; Memory phiên 17: 708a00fd81595a8b34044bcb22cf662881f00b98, cập nhật cuối: a7caa8ace8a3b606b405daae9dff0ecd4a3c6ffe
 Commit Handover cập nhật xác minh phiên 17: a0bd304d34dae247df2923075652a6158a7c3448
+Commit Memory phiên 18: f152b9a5ba733dc1db74beaafdace661472ec6d9
 Giai đoạn: GĐ1 — benchmark dữ liệu quốc gia z0–14 và MBTiles checksum đã xác minh; GĐ2 quốc gia chưa nghiệm thu trên Android thật.
 
 
