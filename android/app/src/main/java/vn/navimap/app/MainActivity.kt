@@ -123,7 +123,7 @@ class MainActivity : ComponentActivity() {
             )
             Text(
                 text = if (offlineFile != null) {
-                    "DỮ LIỆU OFFLINE THỬ NGHIỆM · © OpenMapTiles © OpenStreetMap contributors"
+                    "DỮ LIỆU OFFLINE · © OpenMapTiles © OpenStreetMap contributors\nNhãn biển đảo: UBND Hoàng Sa · Du lịch số Khánh Hòa · OSM Wiki (CC BY-SA 2.0)"
                 } else {
                     "Bản đồ online · © OpenFreeMap © OpenStreetMap contributors"
                 },
