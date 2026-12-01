@@ -1,8 +1,9 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 22 tiếp tục xác minh kết quả audit nguồn OSM phía đông Trường Sa; chưa merge PBF, chưa tạo MBTiles
+Trạng thái: ĐÃ BÀN GIAO — phiên 22 đã xác minh snapshot PBF và extract ứng viên; chưa merge/Planetiler/MBTiles
 Phiên số: 22 · AI/mode: GPT-6 · Ngày: 2026-12-01
 Main HEAD đầu phiên 22: bac1f9f6fe0d5c6db01f097b53ca6d2d999e4685
+Main HEAD trước commit bàn giao: 515b78672af07dd4158e200dbb19112b1dcdead3
 Run audit nguồn: 46650344560, attempt 2 SUCCESS; artifact log 15500402099
 Nhánh làm việc chính: main
 Main HEAD đầu phiên: f44245240f5adc40bdf29b7799edb1871350641f
@@ -14,6 +15,28 @@ Mục tiêu đã đạt: xác nhận offline trên thiết bị theo phản hồ
 Nhánh thử nghiệm app: wip/2026-12-01-sea-island-labels @ 6684baa1a855f96c0b855fb1744dcab04662f65a
 Rủi ro còn lại: APK mới chưa được thử trên thiết bị; MBTiles chưa phủ hết phía đông Trường Sa đến 117°20'E. Không merge/rebase/force-push WIP trước khi người dùng xác nhận render và review diff.
 
+
+## Kết quả tiếp tục phiên 22 — audit PBF phía đông Trường Sa
+
+### Đối soát và workflow
+- Đọc lại đầy đủ SKILL.md, Memory.md, HandoverDocument.md; kiểm tra 15 commit gần nhất, 6 nhánh, 10 Actions runs gần nhất và PR #1/#2. PR #1/#2 vẫn OPEN; không sửa, merge, rebase hoặc xóa các WIP cũ.
+- Main HEAD đầu phiên `bac1f9f6fe0d5c6db01f097b53ca6d2d999e4685`; commit mở phiên cập nhật Handover `b340cdd51f51821bddb5b78f35d274615cc44023`.
+- Run `46650344560` trên nhánh `wip/2026-12-01-eastern-spratlys-audit`, source commit `b374c299a39031c246fcd86f69c96392dbd90171`: attempt 1 lỗi kết nối Geofabrik; đã tự rerun failed job theo ủy quyền; attempt 2 COMPLETED/SUCCESS. Install Osmium, download, audit và upload log đều SUCCESS.
+- Artifact log `15500402099`: 6.424 bytes, SHA-256 ZIP `89f3b0b64ad7d89741de5688e6ff5f023d1652e369c1d908ed0964f059cb8a17`, hết hạn 2026-12-08 14:45 UTC. Artifact chỉ chứa log, không chứa PBF.
+
+### Kết quả snapshot
+- SEA `sea-261127.osm.pbf`: 3.698.183.742 bytes; MD5 PASS; SHA-256 `e6c3c9c79f7b62fed1378d0baf2c122403aa582998d2f948378ddf4ff704df33`; replication sequence 398; timestamp `2026-11-27T21:21:21Z`.
+- Vietnam `vietnam-261127.osm.pbf`: 334.653.206 bytes; MD5 PASS; SHA-256 `7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38`; replication sequence 4983; timestamp trùng chính xác `2026-11-27T21:21:21Z`.
+- Extract SEA bbox xử lý `114.65,6.0,117.4,12.5`, strategy `complete_ways`: 5.993.687 bytes; 906.346 nodes, 49.226 ways, 1.048 relations. Data bbox thực tế `110.8313771,4.1036667,127,22.6193592` do hoàn thiện ways và tham chiếu.
+- Candidate filter `place=island/islet`, `natural=reef`: 531.052 bytes; 87.249 nodes, 1.439 ways, 148 relations; bbox `114.5853639,5.9916827,117.5129746,11.9935921`. `known-name-hits.txt` có 0 dòng khớp danh sách grep hiện tại; không được suy diễn thành không có địa danh vì chưa inventory đầy đủ tags/name variants.
+- Tài liệu main cập nhật: `docs/eastern-spratlys-coverage-audit.md`, commits `5f12194077c3e34852187fc50f766cf57f4b44e6` và `01475242e5417cb7b7499866ccfc59c9de511f0a`. Memory commit `515b78672af07dd4158e200dbb19112b1dcdead3`.
+
+### Trạng thái và việc tiếp theo
+- **Đã xác minh:** checksum MD5, SHA-256, fileinfo và replication timestamp hai snapshot; SEA PBF có dữ liệu trong bbox và filter được các ứng viên island/islet/reef.
+- **Chưa xác minh:** inventory đầy đủ tên/tags; object version collisions sau merge; referential integrity của PBF hợp nhất; MBTiles coverage/render.
+- Không merge PBF, không chạy Planetiler, không tạo MBTiles/APK. Bounds MBTiles hiện tại vẫn `100.60679,6.21835,114.64079,23.50247`. Không thêm polygon, đường biên biển hay claim.
+- Việc tiếp theo ưu tiên: (1) cải thiện inventory tên và tags để giải thích 0 name hits; (2) nếu kết quả inventory hợp lý, chạy merge QA có kiểm soát do replication timestamp trùng; (3) chạy `osmium check-refs -r` và kiểm kê object/bounds; (4) chỉ khi QA merge đạt mới benchmark Planetiler z0–14. Không build APK/MBTiles trước cổng QA.
+- Không cần thao tác điện thoại ở giai đoạn audit này.
 
 ## Bổ sung phiên 21 — ủy quyền tự chạy Actions
 
