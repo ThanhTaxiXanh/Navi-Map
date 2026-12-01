@@ -1,5 +1,19 @@
 # Memory.md — Navi-Map
 
+## Trạng thái hiện tại — phiên 22 (2026-12-01)
+
+- Tiếp tục phiên 21; đọc lại SKILL.md, Memory.md, HandoverDocument.md theo thứ tự, kiểm tra 15 commit gần nhất, 6 nhánh, Actions collection và PR #1/#2. PR #1/#2 vẫn OPEN; không thay đổi các WIP cũ.
+- Main HEAD lúc mở phiên: `bac1f9f6fe0d5c6db01f097b53ca6d2d999e4685`; commit mở phiên 22 cập nhật Handover: `b340cdd51f51821bddb5b78f35d274615cc44023`.
+- Workflow audit `wip/2026-12-01-eastern-spratlys-audit`, source commit `b374c299a39031c246fcd86f69c96392dbd90171`: run `46650344560` attempt 1 FAILURE do runner không kết nối `download.geofabrik.de:443`; tự rerun failed job theo quyền người dùng; attempt 2 COMPLETED/SUCCESS. Tất cả 5 bước job (setup, checkout, install Osmium, audit, upload logs) SUCCESS.
+- Artifact log `15500402099`, 6.424 bytes, SHA-256 ZIP `89f3b0b64ad7d89741de5688e6ff5f023d1652e369c1d908ed0964f059cb8a17`, expires 2026-12-08 14:45 UTC. Artifact chỉ chứa log, không có PBF.
+- SEA snapshot `sea-261127.osm.pbf`: 3.698.183.742 bytes; MD5 PASS; SHA-256 `e6c3c9c79f7b62fed1378d0baf2c122403aa582998d2f948378ddf4ff704df33`; replication sequence 398; timestamp `2026-11-27T21:21:21Z`.
+- Vietnam snapshot `vietnam-261127.osm.pbf`: 334.653.206 bytes; MD5 PASS; SHA-256 `7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38`; replication sequence 4983; timestamp trùng chính xác `2026-11-27T21:21:21Z`.
+- SEA extract bbox xử lý `114.65,6.0,117.4,12.5`, Osmium `complete_ways`: 5.993.687 bytes; 906.346 nodes, 49.226 ways, 1.048 relations; data bbox mở rộng `110.8313771,4.1036667,127,22.6193592` do hoàn thiện ways/references.
+- Candidate filter `place=island/islet`, `natural=reef`: 531.052 bytes; 87.249 nodes, 1.439 ways, 148 relations; bbox `114.5853639,5.9916827,117.5129746,11.9935921`. `known-name-hits.txt` rỗng với danh sách grep hiện tại; đây chưa phải kết luận không có đảo/địa danh, cần inventory đầy đủ các tag/name variants.
+- Đã cập nhật `docs/eastern-spratlys-coverage-audit.md` trên main: commits `5f12194077c3e34852187fc50f766cf57f4b44e6`, `01475242e5417cb7b7499866ccfc59c9de511f0a`.
+- Chưa merge PBF, chưa chạy `osmium check-refs` trên PBF hợp nhất, chưa chạy Planetiler, chưa tạo MBTiles/APK; bounds MBTiles vẫn `100.60679,6.21835,114.64079,23.50247`. Không thêm polygon/đường biên biển/khẳng định chủ quyền.
+- Next: kiểm tra toàn bộ named candidate tags (không chỉ grep danh sách tên); sau đó mới thực hiện merge QA có kiểm soát do timestamp khớp, chạy `osmium check-refs -r` và thống kê object/bounds. Chỉ khi merge QA đạt mới benchmark Planetiler; chưa thay đổi dữ liệu sản phẩm.
+
 ## Trạng thái hiện tại — phiên 20 (2026-12-01)
 - Người dùng xác nhận APK artifact 15485851280 (run 46640233828) cài thành công; ba nhãn “Biển Đông”, “Quần đảo Hoàng Sa (Việt Nam)”, “Quần đảo Trường Sa (Việt Nam)” hiển thị đầy đủ ở mọi mức zoom đã thử và vẫn hoạt động khi bật airplane mode. Đã đạt cổng kiểm thử thiết bị thật cho nhãn biển đảo.
 - Đã tích hợp chọn lọc vào main, không merge toàn WIP: MainActivity commit 87a348c3de80043a2c8ff752433aef0e2c5ba968; docs/sea-island-labels.md commit 4ad62eb5d893aff895926ca23f152ade4e214161; workflow checkout main commit 999a8aa8c1d7020fa4513fe7748c92ad17552a07.
