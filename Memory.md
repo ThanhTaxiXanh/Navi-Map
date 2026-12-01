@@ -209,8 +209,9 @@
 - QA sample 3×3 tile quanh Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng và TP.HCM ở z10–14: có road features và feature có tên; không có decode errors. Chỉ chứng minh dữ liệu MVT trong mẫu, không chứng minh Android render/offline hoặc coverage mọi nơi.
 - Docker memory sample cao nhất 3,889 GiB/12 GiB. Runner filesystem used sample lớn nhất khoảng 43,4 GB; đây là số đo toàn filesystem, không phải riêng Planetiler.
 - Artifact 15453945951 chỉ có diagnostics (19.438 bytes) vì MBTiles 385.613.824 bytes vượt ngưỡng 350 MiB; bước upload MBTiles bị skip. Đã nâng ngưỡng trong script trên WIP lên 450 MiB (commit 3047a037b2f911c3156a7e3f82d3773a31cd3f3a) và cập nhật docs (commit 786118100da6690ba6566387870b634344144bd7).
-- Để tự khởi chạy lượt build artifact mới, cập nhật workflow trên main với push trigger chỉ theo dõi chính file workflow; commit 28a9a12d30533eee2b17d32669fcf4c211c8cb0b đã tự kích hoạt run 46580133291 (event push), hiện cần theo dõi đến khi kết thúc. Workflow vẫn giữ workflow_dispatch.
-- Khi run 46580133291 thành công, tải artifact chứa MBTiles và log, xác minh SHA/integrity, sau đó chạy workflow Android national MBTiles test/build APK. Chưa có APK z14 và chưa có kiểm thử airplane mode cho bản z14.
+- Commit 28a9a12d30533eee2b17d32669fcf4c211c8cb0b đã kích hoạt run 46580133291 (event push); run đã COMPLETED/SUCCESS, bước upload MBTiles/evidence SUCCESS. Artifact 15455433626 (ZIP 385.685.685 bytes) đã được xác nhận tồn tại và chưa hết hạn tại thời điểm đối soát phiên 16.
+- Artifact 15453945951 của run 46574069298 chỉ chứa diagnostics vì bước upload MBTiles bị SKIPPED theo ngưỡng cũ; không dùng làm gói dữ liệu. Chưa tải/kiểm tra nội dung artifact 15455433626, chưa xác minh SHA-256 MBTiles bên trong, chưa có bằng chứng APK z14 hoặc kiểm thử airplane mode quốc gia.
+- Các lần build APK sau đó xuất hiện trong 15 commit main mới nhất, nhưng run/job/artifact của workflow Android national chưa truy xuất được; trạng thái build APK mới nhất vẫn CHƯA XÁC MINH.
 
 
 ## Đối soát repository — phiên 16 (2026-12-01)
