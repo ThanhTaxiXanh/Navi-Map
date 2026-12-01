@@ -28,11 +28,11 @@ for line in sys.stdin:
     head = line.split(" ", 1)[0]
     tags = {unquote(k): unquote(v) for k, v in TAG_RE.findall(line)}
     key_counts.update(tags.keys())
-    names = {k: v for k, v in tags.items() if k in NAME_KEYS and v}
+    names = {k: v for k, v in tags.items() if (k in NAME_KEYS or k.startswith("name:")) and v}
     if names:
         named += 1
         name_counts.update(names.keys())
-    relevant = {k: v for k, v in tags.items() if k in INTEREST_KEYS}
+    relevant = {k: v for k, v in tags.items() if (k in INTEREST_KEYS or k.startswith("name:"))}
     if not names and not relevant:
         continue
     other_names = {k: v for k, v in names.items() if k not in {"name", "name:vi", "name:en"}}
