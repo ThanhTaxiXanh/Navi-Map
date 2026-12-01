@@ -1,11 +1,11 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO — phiên 20 hoàn tất tích hợp chọn lọc nhãn biển đảo vào main; CI và APK quốc gia từ main đều SUCCESS
-Phiên số: 20 · AI/mode: GPT-6 · Ngày: 2026-12-01
+Trạng thái: ĐANG CHẠY — phiên 21 audit nguồn dữ liệu và phương án mở rộng MBTiles phía đông Trường Sa
+Phiên số: 21 · AI/mode: GPT-6 · Ngày: 2026-12-01
 Nhánh làm việc chính: main
-Main HEAD trước commit Handover cuối phiên: a3660e50c57a9b2b124bcfd4dbedcd1199709d13
+Main HEAD đầu phiên: f44245240f5adc40bdf29b7799edb1871350641f
 Nhánh thử nghiệm app: wip/2026-12-01-sea-island-labels @ 6684baa1a855f96c0b855fb1744dcab04662f65a (giữ nguyên, không merge)
-Mục tiêu đạt: người dùng xác nhận ba nhãn hiển thị ở mọi mức zoom đã thử và airplane mode; tích hợp chọn lọc app/style + attribution/docs vào main; build APK quốc gia từ main thành công.
+Mục tiêu phiên: đối soát repo; nghiên cứu nguồn dữ liệu có license rõ, phạm vi địa lý và khả năng mở rộng MBTiles; chưa thay đổi dữ liệu bản đồ khi chưa xác minh nguồn.
 Rủi ro còn lại: MBTiles bounds 114.64079°E chưa bao phủ hết phạm vi phía đông Trường Sa tới 117°20'E; APK main mới build chưa cần cài lại để chứng minh khác biệt hiển thị vì app source trùng với bản WIP đã test, nhưng khuyến nghị cài để xác nhận artifact main.
 Commit khởi tạo phiên 19: 8927a4e21bd18468837edfedb2f2e87f5b630fe6
 Mục tiêu đã đạt: xác nhận offline trên thiết bị theo phản hồi người dùng; xác định nguyên nhân thiếu nhãn; tạo lớp nhãn riêng, có nguồn và attribution; build APK debug xanh.
