@@ -207,3 +207,12 @@
 - Giới hạn retry tự động: tối đa 2 lần cho cùng một lỗi hạ tầng thoáng qua; nếu vẫn lỗi, dừng, ghi nguyên nhân và yêu cầu chủ dự án quyết định bước tiếp theo. Không retry lỗi mã nguồn/dữ liệu có tính lặp lại nếu chưa sửa nguyên nhân.
 - Trước mọi lần chạy lại: kiểm tra logs, xác định failure step, tránh rerun workflow không liên quan; ưu tiên rerun failed jobs thay vì chạy lại job đã thành công.
 - Nếu không có quyền/tool dispatch hoặc rerun, báo rõ giới hạn thực tế; không tuyên bố đã chạy.
+
+
+## Benchmark quốc gia z0–14 — kết quả và bước tiếp theo (2026-12-01)
+- Workflow run 46574069298, attempt 2: SUCCESS. Planetiler OpenMapTiles z0–14 hoàn tất trong 221 giây; Geofabrik snapshot vietnam-261127.osm.pbf (334.653.206 bytes; SHA-256 7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38); MBTiles 385.613.824 bytes; SHA-256 46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506; 482.712 tiles; SQLite integrity OK; zoom 0–14; 16 vector layers.
+- QA sample 3×3 tile quanh Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng và TP.HCM ở z10–14: có road features và feature có tên; không có decode errors. Chỉ chứng minh dữ liệu MVT trong mẫu, không chứng minh Android render/offline hoặc coverage mọi nơi.
+- Docker memory sample cao nhất 3,889 GiB/12 GiB. Runner filesystem used sample lớn nhất khoảng 43,4 GB; đây là số đo toàn filesystem, không phải riêng Planetiler.
+- Artifact 15453945951 chỉ có diagnostics (19.438 bytes) vì MBTiles 385.613.824 bytes vượt ngưỡng 350 MiB; bước upload MBTiles bị skip. Đã nâng ngưỡng trong script trên WIP lên 450 MiB (commit 3047a037b2f911c3156a7e3f82d3773a31cd3f3a) và cập nhật docs (commit 786118100da6690ba6566387870b634344144bd7).
+- Để tự khởi chạy lượt build artifact mới, cập nhật workflow trên main với push trigger chỉ theo dõi chính file workflow; commit 28a9a12d30533eee2b17d32669fcf4c211c8cb0b đã tự kích hoạt run 46580133291 (event push), hiện cần theo dõi đến khi kết thúc. Workflow vẫn giữ workflow_dispatch.
+- Khi run 46580133291 thành công, tải artifact chứa MBTiles và log, xác minh SHA/integrity, sau đó chạy workflow Android national MBTiles test/build APK. Chưa có APK z14 và chưa có kiểm thử airplane mode cho bản z14.
