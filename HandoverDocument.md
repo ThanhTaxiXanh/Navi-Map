@@ -1,10 +1,10 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 18, ghi nhận phản hồi kiểm thử APK quốc gia z14 trên thiết bị
+Trạng thái: ĐÃ BÀN GIAO — phiên 18, đã ghi nhận cài đặt APK quốc gia và nhãn tiếng Việt trên thiết bị
 Phiên số: 18 · AI/mode: GPT-6 · Ngày: 2026-12-01
 Nhánh làm việc tài liệu: main
 Commit main trước phiên 18: 83278db965c1197eda9ffa01862cac17a34d3a63
-Commit khởi tạo phiên 18: đang tạo
+Commit khởi tạo phiên 18: bb53c661a78900d8a6164fc24cb7c497fe9fc118
 Commit Handover đối soát: 0d91dd3be466ddde638347b1c1427fa4db8bde2
 Commit Memory phiên 16: 88d2d77946cf4258edcd08bec7131beebb90b65a; Memory phiên 17: 708a00fd81595a8b34044bcb22cf662881f00b98, cập nhật cuối: a7caa8ace8a3b606b405daae9dff0ecd4a3c6ffe
 Commit Handover cập nhật xác minh phiên 17: a0bd304d34dae247df2923075652a6158a7c3448
@@ -85,12 +85,18 @@ So sánh từng nhánh tại snapshot main `9ce0b22dc9b05d5485857d08fbfb36c8b22b
 - GĐ3–GĐ6: chưa nghiệm thu.
 
 ## Việc tiếp theo (ưu tiên)
-1. Chủ dự án tải APK artifact `15471672755` từ [GitHub Actions run #9](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46619453639/artifacts/15471672755), cài lên Android thật; ghi model/Android version và app version.
-2. Thử nghiệm airplane mode: force-stop/reopen app, mở bản đồ, pan/zoom qua z10–14; kiểm tra nhãn địa danh/đường tại Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng, TP.HCM; xác nhận không có request mạng. Ghi ảnh/kết quả và lỗi cụ thể.
+1. Chủ dự án đã tải và cài APK artifact `15471672755`; đã xác nhận nhãn đường, phường, xã, thành phố, tỉnh hiển thị tiếng Việt.
+2. Thử nghiệm airplane mode: bật chế độ máy bay, force-stop/reopen app, mở bản đồ, pan/zoom qua z10–14; kiểm tra nhãn tại Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng, TP.HCM và xác nhận không có request mạng. Báo kết quả ngắn gọn; nếu đã thử thì nêu rõ kết quả.
 3. Vì APK được build từ WIP commit `29ec0e1a...`, đối chiếu diff của WIP với main trước khi quyết định cherry-pick/tích hợp; không merge toàn nhánh tự động.
 4. Tiếp tục kiểm tra attribution/license và dữ liệu Hoàng Sa, Trường Sa, Biển Đông; hiện attribution metadata chỉ xác nhận OpenMapTiles + OpenStreetMap.
 5. Hoàn thiện manifest/hash/rollback, places.db và terrain sau license audit; không commit MBTiles/PBF vào Git.
 6. Chỉ sau test thiết bị mới kết luận GĐ2 offline quốc gia/z14 đạt.
+
+## Hoàn tất phiên 18
+- [x] Đọc ba tài liệu nền tảng; đối soát 15 commit gần nhất, 3 WIP, PR #1/#2 và Actions mới nhất.
+- [x] Ghi nhận phản hồi thiết bị: APK national z14 cài đặt thành công; nhãn đường, phường, xã, thành phố, tỉnh đều hiển thị tiếng Việt.
+- [x] Cập nhật Memory và Handover; không sửa mã ứng dụng, không merge/rebase WIP.
+- [ ] Chờ xác nhận airplane mode, force-stop/reopen và pan/zoom z10–14 để nghiệm thu offline quốc gia.
 
 ## Hoàn tất phiên 17
 - [x] Đọc SKILL.md, Memory.md, HandoverDocument.md và tuân thủ giao thức phiên.
@@ -109,9 +115,10 @@ So sánh từng nhánh tại snapshot main `9ce0b22dc9b05d5485857d08fbfb36c8b22b
 - Ưu tiên xác minh artifact z14 và APK quốc gia trước khi mở rộng tính năng.
 
 ## Thao tác chủ dự án
-**Cần chủ dự án thao tác:** tải [APK test quốc gia z14 từ artifact 15471672755](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46619453639/artifacts/15471672755), cài trên Android thật và chạy bài test airplane mode theo mục Việc tiếp theo. Không gửi mật khẩu/token. Đây là APK debug lớn, khoảng 363 MB ZIP.
+**Cần chủ dự án thao tác:** APK artifact `15471672755` đã được tải/cài thành công; nhãn tiếng Việt đã xác nhận. Chỉ còn bài test airplane mode theo mục Việc tiếp theo để nghiệm thu offline quốc gia. Không gửi mật khẩu/token.
 
 ## Nhật ký
+- Phiên 18: chủ dự án xác nhận APK national z14 cài thành công và nhãn đường/đơn vị hành chính hiển thị tiếng Việt; airplane mode còn chờ xác nhận. Đối soát 15 commit, WIP, PR và Actions; chỉ cập nhật tài liệu.
 - Phiên 17: xác minh log benchmark z14, Actions run 46619453639, SHA/size MBTiles và build APK artifact; bàn giao kiểm thử airplane mode trên Android thật.
 - Phiên 16: đối soát 15 commit, 3 WIP, PR #1/#2, Actions run 46580133291 và cập nhật trạng thái tài liệu.
 - Phiên 15: benchmark z0–14, sửa ngưỡng upload MBTiles và tạo lượt rebuild artifact.
