@@ -221,7 +221,7 @@
 - [x] Kiểm tra PR #1/#2 còn OPEN; không merge.
 - [x] Kiểm tra Actions run `46580133291`: job benchmark z0–14 SUCCESS, upload MBTiles SUCCESS, artifact `15455433626` tồn tại và chưa hết hạn. Kiểm tra run `46574069298`: attempt 2 SUCCESS nhưng MBTiles upload SKIPPED, artifact chỉ diagnostics.
 - [x] Ghi rõ giới hạn công cụ: không thể liệt kê toàn bộ workflow runs; run APK mới nhất chưa xác minh.
-- [x] Cập nhật Handover phiên 16, commit `0d91dd3be466ddde638347b1c1427fa4db8bde2`.
+- [x] Cập nhật Handover phiên 16, commit khởi tạo `0d91dd3be466ddde638347b1c1427fa4db8bde2`; cập nhật đối soát WIP và trạng thái bàn giao ở các commit tiếp theo trong phiên.
 - [ ] Tải và xác minh artifact `15455433626` (MBTiles SHA, SQLite integrity, metadata).
 - [ ] Xác minh APK workflow/artifact quốc gia mới nhất; cài và thử airplane mode trên Android thật.
 - [ ] Audit attribution/license và dữ liệu Hoàng Sa, Trường Sa, Biển Đông trước khi chốt GĐ1/GĐ2.
