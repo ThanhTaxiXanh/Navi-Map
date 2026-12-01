@@ -80,7 +80,11 @@ for city, (lon, lat) in CITIES.items():
         road_tiles = 0
         road_features = 0
         named_features = 0
+        name_features = 0
+        latin_name_features = 0
+        reference_features = 0
         vietnamese_name_features = 0
+        name_samples = []
         decode_errors = 0
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
@@ -111,6 +115,14 @@ for city, (lon, lat) in CITIES.items():
                     props = feature.get("properties") or {}
                     if any(props.get(key) for key in ("name", "name:vi", "name:latin", "ref")):
                         named_features += 1
+                    if props.get("name"):
+                        name_features += 1
+                        if len(name_samples) < 5:
+                            name_samples.append(str(props["name"]))
+                    if props.get("name:latin"):
+                        latin_name_features += 1
+                    if props.get("ref"):
+                        reference_features += 1
                     if props.get("name:vi"):
                         vietnamese_name_features += 1
         lines.append(
@@ -118,7 +130,11 @@ for city, (lon, lat) in CITIES.items():
             f"tiles_with_transportation_name={road_tiles}, "
             f"transportation_name_features={road_features}, "
             f"named_features={named_features}, "
+            f"name_features={name_features}, "
             f"name_vi_features={vietnamese_name_features}, "
+            f"name_latin_features={latin_name_features}, "
+            f"ref_features={reference_features}, "
+            f"name_samples={json.dumps(name_samples, ensure_ascii=False)}, "
             f"decode_errors={decode_errors}"
         )
 
