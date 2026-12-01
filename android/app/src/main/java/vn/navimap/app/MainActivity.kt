@@ -191,63 +191,6 @@ class MainActivity : ComponentActivity() {
                   "source-layer": "transportation",
                   "paint": { "line-color": "#8b8175", "line-width": 1.1 }
                 },
-                {
-                  "id": "transportation-name",
-                  "type": "symbol",
-                  "source": "local",
-                  "source-layer": "transportation_name",
-                  "layout": {
-                    "symbol-placement": "line",
-                    "text-field": ["coalesce", ["get", "name:vi"], ["get", "name"]],
-                    "text-font": ["Noto Sans Regular"],
-                    "text-size": ["interpolate", ["linear"], ["zoom"], 10, 10, 14, 13],
-                    "text-max-angle": 30,
-                    "text-allow-overlap": false
-                  },
-                  "paint": {
-                    "text-color": "#62584d",
-                    "text-halo-color": "#ffffff",
-                    "text-halo-width": 1.2
-                  }
-                },
-                {
-                  "id": "place-name",
-                  "type": "symbol",
-                  "source": "local",
-                  "source-layer": "place",
-                  "layout": {
-                    "text-field": ["coalesce", ["get", "name:vi"], ["get", "name"]],
-                    "text-font": ["Noto Sans Regular"],
-                    "text-size": ["interpolate", ["linear"], ["zoom"], 3, 10, 8, 13, 12, 15],
-                    "text-max-width": 9,
-                    "text-allow-overlap": false
-                  },
-                  "paint": {
-                    "text-color": "#403b35",
-                    "text-halo-color": "#ffffff",
-                    "text-halo-width": 1.5
-                  }
-                },
-                {
-                  "id": "administrative-boundary-name",
-                  "type": "symbol",
-                  "source": "local",
-                  "source-layer": "boundary",
-                  "filter": ["has", "name"],
-                  "layout": {
-                    "symbol-placement": "point",
-                    "text-field": ["coalesce", ["get", "name:vi"], ["get", "name"]],
-                    "text-font": ["Noto Sans Regular"],
-                    "text-size": ["interpolate", ["linear"], ["zoom"], 5, 10, 10, 12, 14, 14],
-                    "text-max-width": 10,
-                    "text-allow-overlap": false
-                  },
-                  "paint": {
-                    "text-color": "#51483e",
-                    "text-halo-color": "#ffffff",
-                    "text-halo-width": 1.6
-                  }
-                }
               ]
             }
         """.trimIndent()
