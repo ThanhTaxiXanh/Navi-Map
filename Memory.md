@@ -236,6 +236,7 @@
 - [x] Tải ZIP artifact `15455433626`; không mở được tại container (runtime ClientError) và materialize bị giới hạn 100 MiB. Đối chứng thay thế có sức nặng: downstream run xác minh ZIP digest, MBTiles SHA-256 và size chính xác.
 - [x] Lấy log run Android `46619453639`: artifact MBTiles downloaded, SHA check OK, size check OK, Noto Sans pinned hash OK, Gradle assembleDebug BUILD SUCCESSFUL.
 - [x] APK artifact `15471672755` tồn tại, 363.023.269 bytes ZIP, digest `f91fac5920dcb860be7c79d78cc820e8bddf5e4afa97570e18053cded66a5ac5`; build source là WIP commit `29ec0e1a90836816fb1a766bfbc194b2913e3c49`, không phải main.
+- [x] Cập nhật Handover phiên 17 với log benchmark, run #9, artifact APK và yêu cầu kiểm thử thiết bị; commit Handover `a0bd304d34dae247df2923075652a6158a7c3448`.
 - [ ] Chủ dự án tải APK từ Actions và cài lên Android thật; thử airplane mode, pan/zoom và nhãn tại 5 đô thị; ghi lại thiết bị/phiên bản/kết quả.
 - [ ] Không đánh dấu GĐ2 offline quốc gia hoàn tất trước khi test thiết bị.
 
