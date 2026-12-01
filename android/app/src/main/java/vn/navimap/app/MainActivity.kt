@@ -144,6 +144,9 @@ class MainActivity : ComponentActivity() {
             {
               "version": 8,
               "name": "Navi-Map offline benchmark",
+              "font-faces": {
+                "Noto Sans Regular": "asset://fonts/NotoSans-Regular.ttf"
+              },
               "sources": {
                 "local": {
                   "type": "vector",
@@ -197,6 +200,46 @@ class MainActivity : ComponentActivity() {
                   "source": "local",
                   "source-layer": "boundary",
                   "paint": { "line-color": "#a58d83", "line-width": 0.8 }
+                },
+                {
+                  "id": "place-labels",
+                  "type": "symbol",
+                  "source": "local",
+                  "source-layer": "place",
+                  "minzoom": 4,
+                  "layout": {
+                    "text-field": ["coalesce", ["get", "name:vi"], ["get", "name"], ["get", "name:latin"]],
+                    "text-font": ["Noto Sans Regular"],
+                    "text-size": ["interpolate", ["linear"], ["zoom"], 4, 10, 10, 13, 14, 16],
+                    "text-max-width": 9
+                  },
+                  "paint": {
+                    "text-color": "#514b43",
+                    "text-halo-color": "#ffffff",
+                    "text-halo-width": 1.2
+                  }
+                },
+                {
+                  "id": "road-labels",
+                  "type": "symbol",
+                  "source": "local",
+                  "source-layer": "transportation_name",
+                  "minzoom": 9,
+                  "filter": ["any", ["has", "name:vi"], ["has", "name"], ["has", "name:latin"], ["has", "ref"]],
+                  "layout": {
+                    "symbol-placement": "line",
+                    "text-field": ["coalesce", ["get", "name:vi"], ["get", "name"], ["get", "name:latin"], ["get", "ref"]],
+                    "text-font": ["Noto Sans Regular"],
+                    "text-size": ["interpolate", ["linear"], ["zoom"], 9, 9, 12, 11, 14, 13],
+                    "text-max-angle": 30,
+                    "text-padding": 2,
+                    "text-keep-upright": true
+                  },
+                  "paint": {
+                    "text-color": "#665b50",
+                    "text-halo-color": "#ffffff",
+                    "text-halo-width": 1.1
+                  }
                 }
               ]
             }
