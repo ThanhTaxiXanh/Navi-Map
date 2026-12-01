@@ -33,7 +33,7 @@ def tile_xy(lon, lat, zoom):
     return x, y
 
 for target, (lon, lat) in targets.items():
-    print(f"\\nTARGET={target} lon={lon} lat={lat}")
+    print(f"\nTARGET={target} lon={lon} lat={lat}")
     for zoom in (5, 6, 7, 8, 9, 10):
         cx, cy = tile_xy(lon, lat, zoom)
         n = 1 << zoom
@@ -51,7 +51,7 @@ for target, (lon, lat) in targets.items():
                     continue
                 hits += 1
                 blob = bytes(row[0])
-                if blob[:2] == b"\\x1f\\x8b":
+                if blob[:2] == b"\x1f\x8b":
                     blob = gzip.decompress(blob)
                 tile = decode(blob)
                 for layer_name, layer in tile.items():
