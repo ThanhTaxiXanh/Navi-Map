@@ -99,3 +99,20 @@ Sau khi workflow APK quốc gia hoàn tất, chủ dự án cần cài APK và t
 - Khi run thất bại do lỗi transient bên ngoài, đọc job logs, sau đó dùng thao tác GitHub Actions rerun failed jobs nếu có quyền. Kiểm tra lại trạng thái sau khi GitHub chấp nhận yêu cầu.
 - Tối đa 2 lần retry tự động cho cùng lỗi hạ tầng; lỗi code/config/data cần sửa nguyên nhân trước, không lặp vô hạn.
 - Chỉ báo `SUCCESS` khi GitHub xác nhận run/job completed với conclusion success. Việc API chấp nhận rerun chỉ là `rerun requested`.
+
+
+## Phiên 15 — kết quả benchmark z0–14 và artifact rebuild (2026-12-01)
+- [x] Workflow run 46574069298 attempt 2 SUCCESS; Planetiler z0–14 chạy 221 giây.
+- [x] MBTiles tạo thành công: 385.613.824 bytes (~367,7 MiB), 482.712 tiles, SQLite integrity OK, 16 vector layers; SHA-256 46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506.
+- [x] QA MVT mẫu 5 đô thị ở z10–14: có road/name features, 0 decode errors; chỉ là kiểm tra mẫu dữ liệu, không thay thế Android render/offline test.
+- [x] Xác định upload MBTiles bị skip vì ngưỡng 350 MiB; nâng ngưỡng lên 450 MiB trong script (WIP commit 3047a037b2f911c3156a7e3f82d3773a31cd3f3a), cập nhật benchmark doc (commit 786118100da6690ba6566387870b634344144bd7).
+- [x] Sửa workflow main để commit thay đổi workflow có thể tự kích hoạt lần benchmark mới; commit 28a9a12d30533eee2b17d32669fcf4c211c8cb0b.
+- [ ] Theo dõi run 46580133291; nếu xanh, tải artifact có MBTiles và kiểm tra checksum/integrity.
+- [ ] Chạy Android national MBTiles test/build APK z14; kiểm tra APK cài đặt và airplane mode trên Android thật.
+
+### Số đo benchmark
+- Nguồn Geofabrik vietnam-261127.osm.pbf, 334.653.206 bytes; SHA-256 7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38.
+- Planetiler OpenMapTiles image pin digest, 4 threads, JVM heap 8 GiB, Docker cap 12 GiB; exit 0; 221 giây.
+- Docker memory sample max 3,889 GiB/12 GiB. Disk used samples là toàn runner, max khoảng 43,4 GB, không phải riêng Planetiler.
+- Artifact diagnostics run 46574069298: ID 15453945951, 19.438 bytes; không chứa MBTiles do ngưỡng cũ. Artifact hết hạn 2026-12-04 UTC.
+- Chưa có APK z14; chưa xác nhận nhãn/glyph/offline trên thiết bị. Không suy rộng sample QA thành coverage toàn quốc hoặc ranh giới biển/đảo pháp lý.
