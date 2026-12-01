@@ -1,6 +1,11 @@
 # Memory.md — Navi-Map
 
 ## Trạng thái hiện tại
+- Ngày cập nhật: 2026-12-01; phiên hiện tại: 15 (benchmark quốc gia z0–14 và sửa style nhãn offline trên nhánh WIP riêng).
+- Nhánh: `wip/2026-12-01-national-z14-benchmark`, tạo từ `main`; không sửa main hoặc hai nhánh WIP cũ.
+- Đã thêm workflow manual-only, script Planetiler z0–14 và QA 5 đô thị tại zoom 10–14. Chưa dispatch; chưa có số liệu/MBTiles z14.
+- Đã bổ sung `font-faces` Noto Sans cùng symbol layers `place-labels` và `road-labels` trong MainActivity của nhánh thử nghiệm. Cần CI build và Android airplane-mode test; chưa xác nhận render trên thiết bị.
+- Chẩn đoán mã nguồn: MainActivity trước sửa chỉ có các lớp nền/đường/boundary, không khai báo symbol layers; do đó thiếu tên đường là lỗi style thực sự bên cạnh giới hạn dữ liệu z0–11.
 - Ngày cập nhật: 2026-12-01; phiên hiện tại: 14 (đối soát và đồng bộ tài liệu).
 - Giai đoạn: GĐ1 — dữ liệu MBTiles. Benchmark toàn bộ Geofabrik Vietnam z0–11 đã thành công: MBTiles 31.051.776 bytes (~29,6 MiB), 8.386 tiles, 13 vector layers, SQLite integrity OK. Đây là thành công của pipeline dữ liệu, chưa phải nghiệm thu offline toàn quốc trên Android.
 - GĐ0 đã qua cổng: APK debug build/cài được và bản đồ online hiển thị trên Android thật.
