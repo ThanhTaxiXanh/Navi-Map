@@ -1,7 +1,10 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO — phiên 22 đã xác minh snapshot PBF và extract ứng viên; chưa merge/Planetiler/MBTiles
-Phiên số: 22 · AI/mode: GPT-6 · Ngày: 2026-12-01
+Trạng thái: ĐANG CHẠY — phiên 23 inventory đầy đủ tên/tags ứng viên OSM phía đông Trường Sa
+Phiên số: 23 · AI/mode: GPT-6 · Ngày: 2026-12-02
+Main HEAD đầu phiên 23: dfdae0bd7ba790f6fc1a5016a0f95261b5015237
+Mục tiêu phiên: hoàn tất inventory tên và tags trên PBF ứng viên đã trích xuất; đánh giá dữ liệu có đủ căn cứ cho merge QA hay không.
+Rủi ro: không tải lại PBF 3.7 GB nếu có thể xử lý artifact hiện có; chưa merge PBF, chưa tạo MBTiles/APK, không thêm ranh giới/claim.
 Main HEAD đầu phiên 22: bac1f9f6fe0d5c6db01f097b53ca6d2d999e4685
 Main HEAD trước commit bàn giao: 515b78672af07dd4158e200dbb19112b1dcdead3
 Run audit nguồn: 46650344560, attempt 2 SUCCESS; artifact log 15500402099
