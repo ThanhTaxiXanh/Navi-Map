@@ -1,6 +1,9 @@
 # Memory.md — Navi-Map
 
 ## Trạng thái hiện tại
+- Ngày 2026-12-01: phiên 15 đang chạy trên nhánh WIP `wip/2026-12-01-national-z14-benchmark`, tách từ main; không ghi đè hai nhánh WIP cũ.
+- Workflow thủ công `build-data-national-z14-benchmark.yml` đã được thêm vào main để người dùng có thể dispatch; workflow checkout script trên nhánh WIP. Chưa chạy, chưa có kết quả z12–14.
+- Nhánh WIP có benchmark z0–14, QA tên đường z10–14 ở 5 đô thị và style thử nghiệm có symbol layers/ Noto Sans; chưa build hoặc thử trên Android.
 - Ngày cập nhật: 2026-12-01; phiên hiện tại: 14 (đối soát và đồng bộ tài liệu).
 - Giai đoạn: GĐ1 — dữ liệu MBTiles. Benchmark toàn bộ Geofabrik Vietnam z0–11 đã thành công: MBTiles 31.051.776 bytes (~29,6 MiB), 8.386 tiles, 13 vector layers, SQLite integrity OK. Đây là thành công của pipeline dữ liệu, chưa phải nghiệm thu offline toàn quốc trên Android.
 - GĐ0 đã qua cổng: APK debug build/cài được và bản đồ online hiển thị trên Android thật.
