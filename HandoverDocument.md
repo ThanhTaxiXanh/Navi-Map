@@ -31,7 +31,7 @@ Người dùng đã xác nhận APK có ba nhãn Hoàng Sa, Trường Sa, Biển
 - Người dùng xác nhận APK WIP artifact 15485851280 (run 46640233828) cài thành công; nhãn Biển Đông, Quần đảo Hoàng Sa (Việt Nam), Quần đảo Trường Sa (Việt Nam) hiển thị đầy đủ ở tất cả mức zoom đã thử và vẫn hiển thị khi bật airplane mode. Cổng kiểm thử thiết bị cho nhãn biển đảo đạt.
 
 ### Rà soát WIP và phạm vi tích hợp
-- WIP wip/2026-12-01-sea-island-labels có 24 commit ahead / 54 behind so với main cuối phiên; merge-base 1f9d9926e7238b64179cd97f60a0adcad5c78a53. Diverged, không merge/rebase/force-push.
+- WIP wip/2026-12-01-sea-island-labels có 24 commit ahead / 57 behind so với main cuối phiên; merge-base 1f9d9926e7238b64179cd97f60a0adcad5c78a53. Diverged, không merge/rebase/force-push.
 - Đã truy xuất chuỗi 24 commit ahead. Phần nhãn biển đảo tách biệt ở các commit 9632aec805fb158c468138fd4e7deb739ab535de (style/GeoJSON), 813d0c9f631c9f2cb7bdd4fbca063005a61a383f (tài liệu nguồn/giấy phép), 6684baa1a855f96c0b855fb1744dcab04662f65a (attribution). Phần nhãn đường/địa danh và font Noto Sans có từ commit 29ec0e1a90836816fb1a766bfbc194b2913e3c49. Các commit khác gồm benchmark z14 và lịch sử tài liệu; không nhập toàn nhánh.
 - Tích hợp chọn lọc vào main:
   - MainActivity commit 87a348c3de80043a2c8ff752433aef0e2c5ba968 — Noto Sans, nhãn địa danh/đường, lớp water_name name:vi, nhãn island và ba GeoJSON point labels.
