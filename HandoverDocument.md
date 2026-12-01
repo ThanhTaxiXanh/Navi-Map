@@ -1,6 +1,6 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 16, đối soát trạng thái repository sau các thay đổi z14 và nhãn tiếng Việt
+Trạng thái: ĐÃ BÀN GIAO — phiên 16, đối soát trạng thái repository sau các thay đổi z14 và nhãn tiếng Việt
 Phiên số: 16 · AI/mode: GPT-6 · Ngày: 2026-12-01
 Nhánh làm việc tài liệu: main
 Commit main trước phiên: a68b9cd9ac5baf5f77711d6df67496b572f75ac9
