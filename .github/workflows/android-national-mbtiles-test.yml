@@ -27,7 +27,7 @@ jobs:
       - name: Checkout Vietnamese-label test branch
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: wip/2026-12-01-national-z14-benchmark
+          ref: wip/2026-12-01-sea-island-labels
           persist-credentials: false
 
       - name: Download validated national MBTiles artifact
