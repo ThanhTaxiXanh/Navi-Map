@@ -1,16 +1,60 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 21 audit nguồn dữ liệu và phương án mở rộng MBTiles phía đông Trường Sa
+Trạng thái: ĐÃ BÀN GIAO — phiên 21 đã audit nguồn ứng viên và chuẩn bị workflow kiểm chứng PBF; chưa có dữ liệu MBTiles mới
 Phiên số: 21 · AI/mode: GPT-6 · Ngày: 2026-12-01
 Nhánh làm việc chính: main
 Main HEAD đầu phiên: f44245240f5adc40bdf29b7799edb1871350641f
 Nhánh thử nghiệm app: wip/2026-12-01-sea-island-labels @ 6684baa1a855f96c0b855fb1744dcab04662f65a (giữ nguyên, không merge)
-Mục tiêu phiên: đối soát repo; nghiên cứu nguồn dữ liệu có license rõ, phạm vi địa lý và khả năng mở rộng MBTiles; chưa thay đổi dữ liệu bản đồ khi chưa xác minh nguồn.
+Mục tiêu phiên: audit nguồn dữ liệu hợp pháp và thiết kế bước kiểm chứng coverage phía đông Trường Sa.
 Rủi ro còn lại: MBTiles bounds 114.64079°E chưa bao phủ hết phạm vi phía đông Trường Sa tới 117°20'E; APK main mới build chưa cần cài lại để chứng minh khác biệt hiển thị vì app source trùng với bản WIP đã test, nhưng khuyến nghị cài để xác nhận artifact main.
 Commit khởi tạo phiên 19: 8927a4e21bd18468837edfedb2f2e87f5b630fe6
 Mục tiêu đã đạt: xác nhận offline trên thiết bị theo phản hồi người dùng; xác định nguyên nhân thiếu nhãn; tạo lớp nhãn riêng, có nguồn và attribution; build APK debug xanh.
 Nhánh thử nghiệm app: wip/2026-12-01-sea-island-labels @ 6684baa1a855f96c0b855fb1744dcab04662f65a
 Rủi ro còn lại: APK mới chưa được thử trên thiết bị; MBTiles chưa phủ hết phía đông Trường Sa đến 117°20'E. Không merge/rebase/force-push WIP trước khi người dùng xác nhận render và review diff.
+
+
+## Kết quả phiên 21 — audit nguồn coverage phía đông Trường Sa
+
+### Đối soát
+- Đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md theo thứ tự.
+- Main đầu phiên `f44245240f5adc40bdf29b7799edb1871350641f`; commit mở phiên cập nhật Handover `9dc05e75a55512446c33a9999b43bb55ce6706d3`.
+- Đã truy xuất 15 commit gần nhất, 5 nhánh (main + 4 WIP), so sánh 4 WIP và PR #1/#2. Cả bốn WIP đều diverged; PR #1/#2 vẫn OPEN. Không thay đổi/xóa/rebase/merge các WIP cũ.
+- Branch comparison tại snapshot đầu phiên:
+  - offline-glyphs ahead 20 / behind 69, merge-base `7e932f30271232c0249b6f4992c20a880e2d0e1b`
+  - national-benchmark ahead 40 / behind 69, cùng merge-base `7e932f30271232c0249b6f4992c20a880e2d0e1b`
+  - national-z14-benchmark ahead 21 / behind 60, merge-base `1f9d9926e7238b64179cd97f60a0adcad5c78a53`
+  - sea-island-labels ahead 24 / behind 60, cùng merge-base `1f9d9926e7238b64179cd97f60a0adcad5c78a53`
+- Workflow z0–14 hiện trên main vẫn checkout nhánh WIP benchmark, không coi là pipeline đã tích hợp hoàn toàn vào main. Connector không cung cấp danh sách Actions runs mới nhất trong phiên này; không tuyên bố đã kiểm tra hết Actions.
+
+### Nguồn và license
+- Geofabrik Vietnam clipping polygon kết thúc phía đông khoảng 114.6423°E, phù hợp bounds MBTiles 114.64079°E. Đây là clipping boundary của extract, không phải ranh giới pháp lý.
+- Geofabrik South-East Asia PBF snapshot `sea-261127.osm.pbf` được liệt kê khoảng 3.4 GB; Vietnam snapshot cùng ngày là `vietnam-261127.osm.pbf`. Cùng ngày không tự chứng minh cùng replication timestamp.
+- SEA clipping polygon kiểm tra point-in-polygon: điểm 117.333333°E, 9.4°N và bốn góc bbox thử nghiệm 114.65–117.4°E, 6–12.5°N đều nằm trong polygon.
+- Geofabrik công bố dữ liệu OSM download theo ODbL 1.0; yêu cầu attribution và share-alike. Government page về tọa độ Trường Sa không có license tái sử dụng rõ trong nội dung đã kiểm tra; không lấy hình học từ đó.
+- Tài liệu chi tiết: `docs/eastern-spratlys-coverage-audit.md`.
+
+### Workflow audit đã chuẩn bị
+- Tạo WIP mới `wip/2026-12-01-eastern-spratlys-audit` từ main; giữ riêng biệt.
+- Script `data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh`: tải SEA + Vietnam snapshots, kiểm MD5/SHA-256, ghi fileinfo, extract bbox bằng Osmium `complete_ways`, kiểm kê `place=island/islet` và `natural=reef`, lưu log tên đối tượng.
+- Workflow `.github/workflows/audit-eastern-spratlys-osm-source.yml`: manual-only, permissions `contents: read`, timeout 120 phút, chỉ upload log, không upload PBF, không build/publish MBTiles.
+- Commit script `82d4e604496aa2172321b0ebcd882ee91b30002f`; commit workflow `0726cad5eb9f1f6a3cd934d90b77e331b15841d7`.
+- Workflow chưa được dispatch; chưa xác minh nội dung PBF, replication timestamp, object coverage hoặc khả năng merge. Không có MBTiles/APK mới.
+
+### Main commits trong phiên
+- `3a79fe45792966f4ff688417d2aa880d647fd982`: thêm tài liệu audit `docs/eastern-spratlys-coverage-audit.md`.
+- `ac730b72dda8f0ae4a25d0c93a8d6cc586355fa5`: bổ sung WIP workflow/script và kết luận hiện tại vào tài liệu audit.
+- `a38807b6069c4d2c24924851aa84e95fd2a81cd7`: cập nhật Memory.
+- Handover phiên 21 sẽ là commit bàn giao cuối.
+
+## Việc tiếp theo — ưu tiên
+1. Chạy workflow thủ công từ nhánh `wip/2026-12-01-eastern-spratlys-audit`; kiểm tra 3.4 GB download, MD5/SHA-256, header timestamp hai snapshot, extract bounds và inventory đảo/đá/rạn. Nếu connector không có thao tác dispatch, hướng dẫn chủ dự án bấm Actions.
+2. Nếu timestamp hai PBF khớp và inventory cho thấy đủ dữ liệu, thử merge có kiểm soát; nếu timestamp lệch hoặc object version conflict thì dừng và thiết kế cách tái tạo từ một nguồn snapshot duy nhất.
+3. Chỉ sau khi PBF qua QA mới chạy Planetiler z0–14 và so sánh bounds/tile count/size/QA với MBTiles hiện tại.
+4. Không tích hợp hoặc phát hành dữ liệu mới cho tới khi APK build và test thiết bị hoàn tất.
+
+## Thao tác chủ dự án
+- Chưa cần thao tác điện thoại.
+- Để chạy audit, mở GitHub Actions → **Audit OSM source coverage east of Spratlys (manual)** → chọn branch `wip/2026-12-01-eastern-spratlys-audit` → Run workflow. Nếu không muốn tự chạy, có thể để bước này chờ; workflow chỉ tải dữ liệu công khai, không publish APK/MBTiles.
 
 
 ## Mục tiêu phiên 20
