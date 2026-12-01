@@ -190,7 +190,7 @@ class MainActivity : ComponentActivity() {
                   "source": "local",
                   "source-layer": "transportation",
                   "paint": { "line-color": "#8b8175", "line-width": 1.1 }
-                },
+                }
               ]
             }
         """.trimIndent()
