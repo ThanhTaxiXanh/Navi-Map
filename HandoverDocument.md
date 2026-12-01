@@ -1,9 +1,9 @@
 # HandoverDocument.md — Bản bàn giao
 
 Trạng thái: ĐANG TRIỂN KHAI — benchmark toàn quốc z0–11 đã thành công; cần đóng gói MBTiles vào APK và nghiệm thu hiển thị trên thiết bị
-Phiên số: 12 · AI/mode: GPT-6 · Ngày: 2026-12-01
-Commit Memory mới nhất: f42eeb6e6f883c6000a4245c5a48f6a0f2f7ea55
-Commit workflow WIP: bd91693c4662e6a79c1f842a3b8e160c67b7059d; workflow dispatch main: ed726c17169572b393d8ebd6d60fe7ef987b31a0; script benchmark mới nhất: 23aa8990273fc7b248d9c4a4591beafdf6a7dfc8
+Phiên số: 13 · AI/mode: GPT-6 · Ngày: 2026-12-01
+Commit Memory mới nhất: 89f5c42b7e132b05a69af662573fccd0818aeb62
+Workflow benchmark WIP: bd91693c4662e6a79c1f842a3b8e160c67b7059d; script RAM parser: bcb7fb000685a7eb9370b6b0c381dadc1fb2c77a; QA MVT: c650e4214d50ef6b942d2d45466d8353b38873bc; PR #2 head/docs: 02d6cad7f40af0cf3dc3ed7172449de8c39cf664; APK national workflow main: 1ba49208c87d6a48b580d32bad86db33306abfff
 Giai đoạn: GĐ1 — MBTiles toàn bộ Geofabrik Vietnam z0–11 đã tạo hợp lệ; offline toàn quốc và nhãn đường trên thiết bị chưa nghiệm thu
 Actions đã đối soát: Android MBTiles test run #1 SUCCESS (46392968204), Android CI run #14 SUCCESS (46528228949), benchmark vùng SUCCESS (46387662243), benchmark toàn quốc SUCCESS (46539680700; artifact 15435852771).
 
