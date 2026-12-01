@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="${GITHUB_WORKSPACE:-$(pwd)}"
+DATA_DIR="$ROOT/audit-data"
+LOG_DIR="$ROOT/audit-logs"
+mkdir -p "$DATA_DIR" "$LOG_DIR"
+
+SNAPSHOT="261127"
+SEA_URL="https://download.geofabrik.de/asia/sea/sea-${SNAPSHOT}.osm.pbf"
+VN_URL="https://download.geofabrik.de/asia/vietnam/vietnam-${SNAPSHOT}.osm.pbf"
+SEA_PBF="$DATA_DIR/sea-${SNAPSHOT}.osm.pbf"
+VN_PBF="$DATA_DIR/vietnam-${SNAPSHOT}.osm.pbf"
+REGION_PBF="$DATA_DIR/spratlys-east-${SNAPSHOT}.osm.pbf"
+CANDIDATES_PBF="$DATA_DIR/spratlys-east-candidates-${SNAPSHOT}.osm.pbf"
+
+{
+  echo "date_utc=$(date -u +%FT%TZ)"
+  echo "osmium_version=$(osmium --version)"
+  echo "snapshot=$SNAPSHOT"
+  echo "sea_source=$SEA_URL"
+  echo "vietnam_source=$VN_URL"
+  echo "audit_bbox=114.65,6.0,117.4,12.5"
+  echo "extract_strategy=complete_ways"
+  echo "purpose=source coverage audit only; no MBTiles generated"
+} | tee "$LOG_DIR/audit-info.txt"
+
+AVAILABLE_BYTES="$(df -B1 --output=avail "$ROOT" | tail -n 1 | tr -d ' ')"
+MIN_BYTES=$((8 * 1024 * 1024 * 1024))
+if [ "$AVAILABLE_BYTES" -lt "$MIN_BYTES" ]; then
+  echo "Insufficient disk: need at least 8 GiB free before downloading 3.4 GB SEA PBF and Vietnam PBF." | tee "$LOG_DIR/disk-preflight-failed.txt"
+  exit 70
+fi
+df -h "$ROOT" | tee "$LOG_DIR/disk-before-download.txt"
+
+download_and_verify() {
+  local url="$1"
+  local file="$2"
+  curl --fail --location --retry 3 --retry-all-errors "$url" --output "$file"
+  curl --fail --location --retry 3 --retry-all-errors "${url}.md5" --output "$file.md5"
+  local expected
+  expected="$(awk 'NR==1 {print $1}' "$file.md5")"
+  test "${#expected}" -eq 32
+  (cd "$(dirname "$file")" && printf '%s  %s\n' "$expected" "$(basename "$file")" | md5sum --check -)
+  sha256sum "$file"
+  stat --printf='%n bytes=%s\n' "$file"
+}
+
+download_and_verify "$SEA_URL" "$SEA_PBF" | tee "$LOG_DIR/sea-source-checksums.txt"
+download_and_verify "$VN_URL" "$VN_PBF" | tee "$LOG_DIR/vietnam-source-checksums.txt"
+
+osmium fileinfo --extended "$SEA_PBF" | tee "$LOG_DIR/sea-source-fileinfo.txt"
+osmium fileinfo --extended "$VN_PBF" | tee "$LOG_DIR/vietnam-source-fileinfo.txt"
+
+# This rectangle is a processing window only, not a maritime boundary or claim.
+osmium extract --bbox=114.65,6.0,117.4,12.5 --strategy=complete_ways "$SEA_PBF" \
+  --output="$REGION_PBF" --verbose 2>&1 | tee "$LOG_DIR/eastern-extract.log"
+osmium fileinfo --extended "$REGION_PBF" | tee "$LOG_DIR/eastern-extract-fileinfo.txt"
+
+# Inventory island/islet/reef objects and their referenced members; this is not a legal boundary dataset.
+osmium tags-filter "$REGION_PBF" \
+  nwr/place=island nwr/place=islet nwr/natural=reef \
+  --output="$CANDIDATES_PBF" --verbose 2>&1 | tee "$LOG_DIR/island-candidate-filter.log"
+osmium fileinfo --extended "$CANDIDATES_PBF" | tee "$LOG_DIR/island-candidate-fileinfo.txt"
+
+# Preserve a compact list of candidate objects whose tags contain known local or English names.
+osmium cat --output-format=opl "$CANDIDATES_PBF" \
+  | grep -Ei 'Song T|Nam Y|An Bang|Da Tay|Spratly|Truong Sa|Trường Sa|Nam Yết|Đá Tây|Song Tử' \
+  > "$LOG_DIR/known-name-hits.txt" || true
+
+df -h "$ROOT" | tee "$LOG_DIR/disk-after-audit.txt"
+echo "audit_status=source_extract_and_candidate_inventory_completed" | tee -a "$LOG_DIR/audit-info.txt"
+echo "merge_status=not_attempted"
+echo "planetiler_status=not_attempted"
+echo "mbtiles_status=not_generated"
