@@ -20,6 +20,14 @@
 - Đã thêm `docs/eastern-spratlys-coverage-audit.md` trên main và WIP script/workflow manual-only để kiểm checksum, fileinfo, extract `complete_ways` và kiểm kê đối tượng đảo/đá/rạn. Workflow chưa chạy; nội dung PBF, replication timestamp và tính tương thích merge vẫn CHƯA XÁC MINH.
 - Không sửa MBTiles/app/style; không merge PBF, không chạy Planetiler, không tạo APK mới. Bounds thực tế vẫn `100.60679,6.21835,114.64079,23.50247`.
 
+## Quy ước tự động chạy GitHub Actions (đã được chủ dự án cho phép, 2026-12-01)
+
+- Trong các phiên Navi-Map tiếp theo, AI chủ động chạy GitHub Actions phù hợp cho build/test/QA/audit/benchmark an toàn khi workflow và nhánh mục tiêu đã rõ; không hỏi lại và không yêu cầu chủ dự án tự vào GitHub chỉ để bấm Run workflow.
+- Ưu tiên cơ chế tự kích hoạt bằng push commit nhỏ, có mục đích, trên nhánh WIP chuyên biệt nếu connector không có thao tác workflow_dispatch; hoặc dùng thao tác dispatch trực tiếp khi có sẵn. Sau khi kích hoạt phải theo dõi run tới kết quả cuối, đọc job/step logs và artifacts khi cần, cập nhật Memory/Handover.
+- Giới hạn ủy quyền: tự chạy các workflow không phá hủy, có permissions tối thiểu, không phát hành/publish/deploy production, không xóa dữ liệu/branch/artifact, không tiêu tiền hoặc tạo dịch vụ trả phí, không thay đổi secrets/permissions/repository settings. Các thao tác có tác động ngoài phạm vi test/audit hoặc không thể đảo ngược phải xin xác nhận riêng.
+- Không khởi chạy đồng thời nhiều job nặng khi có thể tránh; kiểm tra concurrency, chi phí tài nguyên, timeout, artifact retention và dung lượng trước khi chạy. Không coi run queued/in_progress là thành công.
+- Đây là quy ước trong tài liệu dự án; không đồng nghĩa thay đổi cài đặt tài khoản GitHub hay cấp thêm quyền cho connector.
+ 
 ## Việc hôm nay
 ## Đối soát repository — phiên 14 (2026-12-01)
 - [x] Đọc đầy đủ SKILL.md, Memory.md và HandoverDocument.md trên main.
