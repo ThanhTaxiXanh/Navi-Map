@@ -1,10 +1,10 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 23 inventory đầy đủ tên/tags ứng viên OSM phía đông Trường Sa
+Trạng thái: ĐÃ BÀN GIAO — phiên 23 đã bổ sung inventory đầy đủ; Actions còn chạy/chờ, chưa có kết quả
 Phiên số: 23 · AI/mode: GPT-6 · Ngày: 2026-12-02
 Main HEAD đầu phiên 23: dfdae0bd7ba790f6fc1a5016a0f95261b5015237
 Mục tiêu phiên: hoàn tất inventory tên và tags trên PBF ứng viên đã trích xuất; đánh giá dữ liệu có đủ căn cứ cho merge QA hay không.
-Rủi ro: không tải lại PBF 3.7 GB nếu có thể xử lý artifact hiện có; chưa merge PBF, chưa tạo MBTiles/APK, không thêm ranh giới/claim.
+Rủi ro: hai Actions run đã được tạo trước khi workflow chuyển manual-only; run đầu chưa chứa parser name:* mới, run thứ hai cần xác minh checkout HEAD mới nhất. Chưa merge PBF, chưa tạo MBTiles/APK, không thêm ranh giới/claim.
 Main HEAD đầu phiên 22: bac1f9f6fe0d5c6db01f097b53ca6d2d999e4685
 Main HEAD trước commit bàn giao: 515b78672af07dd4158e200dbb19112b1dcdead3
 Run audit nguồn: 46650344560, attempt 2 SUCCESS; artifact log 15500402099
@@ -18,6 +18,19 @@ Mục tiêu đã đạt: xác nhận offline trên thiết bị theo phản hồ
 Nhánh thử nghiệm app: wip/2026-12-01-sea-island-labels @ 6684baa1a855f96c0b855fb1744dcab04662f65a
 Rủi ro còn lại: APK mới chưa được thử trên thiết bị; MBTiles chưa phủ hết phía đông Trường Sa đến 117°20'E. Không merge/rebase/force-push WIP trước khi người dùng xác nhận render và review diff.
 
+
+## Kết quả phiên 23 — chuẩn bị inventory OSM
+
+- Đã đọc SKILL.md, Memory.md, HandoverDocument.md theo thứ tự; kiểm tra 15 commit gần nhất, 6 nhánh, 10 Actions runs và PR #1/#2. PR #1/#2 vẫn OPEN. Không sửa/merge/rebase các WIP khác.
+- Main HEAD đầu phiên `dfdae0bd7ba790f6fc1a5016a0f95261b5015237`; commit mở phiên `215c4bc8bb360663b7020b7cb998d208360852bb`.
+- So sánh nhánh audit với main tại đầu phiên: diverged, ahead 3 / behind 11. Các WIP khác cũng diverged; giữ nguyên.
+- Tạo inventory parser trên WIP audit; parser xuất TSV cho object ID/type và mọi biến thể `name:*`, tên phụ, place/natural/geological/reef/atoll và Wikidata/Wikipedia; giải mã percent-encoding OPL và thống kê tất cả tag keys.
+- Workflow audit được chuyển về manual-only sau hai lần push liên tiếp cùng kích hoạt. Hai run vẫn cần theo dõi:
+  - `46715370357`: `in_progress`; setup, checkout, cài Osmium thành công; audit đang chạy. Checkout diễn ra trước commit parser mở rộng mọi `name:*`, nên không dùng làm kết quả cuối.
+  - `46715392094`: `pending`; cần xác minh job checkout đã lấy WIP HEAD `62629dae6d1a3b05f22bc1c2b10a05e961ed1259` trước khi chấp nhận artifact.
+- WIP HEAD phiên 23: `62629dae6d1a3b05f22bc1c2b10a05e961ed1259`. Main docs commit: `bf58c4b0c9622bc1e18a4fd1441a73d520b555f3`; Memory commit: `2c0ec02fac09d93c52aaac5c0f8cb5584bf53967`.
+- Chưa có kết quả inventory. Chưa merge PBF, chưa chạy `osmium check-refs -r` trên bản hợp nhất, chưa chạy Planetiler, chưa tạo MBTiles/APK. Không cần thao tác điện thoại.
+- Việc tiếp theo: theo dõi cả hai run; dùng artifact của run checkout đúng HEAD `62629dae...`. Nếu run 2 không dùng đúng commit, dispatch workflow manual từ HEAD mới. Đọc TSV/summary, xác định candidate có địa danh và tags, rồi mới thực hiện merge QA.
 
 ## Kết quả tiếp tục phiên 22 — audit PBF phía đông Trường Sa
 
