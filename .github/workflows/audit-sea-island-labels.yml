@@ -42,7 +42,7 @@ jobs:
           set -euo pipefail
           MBTILES="benchmark-artifact/benchmark-data/vietnam-national-z0-14.mbtiles"
           test -s "$MBTILES"
-          printf '%s  %s\\n' "46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506" "$MBTILES" | sha256sum --check -
+          printf '%s  %s\n' "46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506" "$MBTILES" | sha256sum --check -
           python3 -m venv .audit-venv
           .audit-venv/bin/pip install --disable-pip-version-check --only-binary=:all: "mapbox-vector-tile==2.2.0"
           .audit-venv/bin/python data-pipeline/scripts/audit-sea-island-labels.py "$MBTILES" | tee sea-island-label-audit.txt
