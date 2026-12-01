@@ -1,14 +1,31 @@
 # Memory.md — Navi-Map
 
 ## Trạng thái hiện tại
-- Ngày khởi tạo: 2026-11-30.
-- Giai đoạn: GĐ1 — tích hợp dữ liệu MBTiles. Benchmark vùng Bắc Giang–Bắc Ninh thành công; APK MBTiles build thành công và chủ dự án xác nhận bản đồ hiển thị khi bật chế độ máy bay trên Android thật. Offline đã được xác minh trong phạm vi vùng thử nghiệm; chưa có độ phủ toàn quốc.
-- Trạng thái repo lúc khởi tạo: public; nhánh mặc định `main`; trước phiên khởi tạo chỉ có 1 commit `Initial commit`; README ban đầu chỉ có tiêu đề `# vn-map`.
-- Ba tài liệu nền tảng đã được tạo và xác minh đọc lại từ nhánh main theo sự đồng ý của chủ dự án. Đã bổ sung hướng dẫn cho AI agents, README và thư mục khung GĐ0.
-- Đã tạo mã Android khởi tạo, workflow CI và tích hợp style online. CI run #4 build APK debug thành công. Chủ dự án xác nhận đã tải APK, cài đặt thành công trên Android thật và bản đồ hiển thị. GĐ0 đã qua cổng kiểm tra; chưa có dữ liệu offline.
-- Run #1 thất bại do SDK platform 37; cấu hình đã chuyển sang SDK 36 và Compose BOM 2026.06.01. Run #4 trên commit `3e3ed009141e3bca86f7bfcbe62858218d956955` hoàn tất success.
+- Ngày cập nhật: 2026-12-01; phiên hiện tại: 14 (đối soát và đồng bộ tài liệu).
+- Giai đoạn: GĐ1 — dữ liệu MBTiles. Benchmark toàn bộ Geofabrik Vietnam z0–11 đã thành công: MBTiles 31.051.776 bytes (~29,6 MiB), 8.386 tiles, 13 vector layers, SQLite integrity OK. Đây là thành công của pipeline dữ liệu, chưa phải nghiệm thu offline toàn quốc trên Android.
+- GĐ0 đã qua cổng: APK debug build/cài được và bản đồ online hiển thị trên Android thật.
+- GĐ2 mới đạt một phần: chủ dự án xác nhận APK MBTiles vùng thử nghiệm hiển thị khi bật airplane mode. Chưa có bằng chứng APK quốc gia hoạt động offline.
+- Ngày 2026-12-01, chủ dự án xác nhận bản đồ toàn Việt Nam và tên địa danh tiếng Việt hiển thị trên Android; trạng thái Internet khi quan sát chưa rõ. Tên đường tiếng Việt trước đó chỉ hiển thị ở Bắc Giang; không thấy ở Bắc Ninh, Hà Nội, Đà Nẵng, TP.HCM. Không coi đây là kiểm thử offline quốc gia.
+- National benchmark run #1 `46539680700` SUCCESS; artifact #15435852771; SHA-256 MBTiles `66d51c4a2873d2e1db52d21bccbb60fc40c6093d6982d1c32fe0acaf1491aa7d`. Mẫu MVT z10/z11 có feature chứa `name` tại 5 đô thị; chưa chứng minh renderer Android.
+- Android CI run #14 `46528228949` SUCCESS; regional MBTiles APK run #1 `46392968204` SUCCESS. Workflow APK quốc gia `.github/workflows/android-national-mbtiles-test.yml` đã có trên main nhưng chưa có bằng chứng đã dispatch/build.
+- Main trước phiên 14: `f7b66ad44e96cc4feca786fcc76f6909a3fc78ff`; phiên 14 cập nhật Handover trước, commit mới `5bacefca36ec6891779c45d1847837e13356619b`.
+- Hai nhánh WIP đang diverged với main: glyphs ahead 20/behind 6; national-benchmark ahead 40/behind 6. PR #1 và #2 còn OPEN; nội dung PR ghi Draft. Không tự động merge/rebase.
+- GitHub connector không có thao tác list toàn bộ Actions runs; chỉ kiểm tra được chi tiết các run ID đã biết. Không khẳng định đây là danh sách Actions mới nhất tuyệt đối.
+- Ba tài liệu nền tảng có trên main; SKILL.md vẫn là quy chuẩn vận hành, Memory/Handover được đồng bộ theo bằng chứng hiện tại. Không có thay đổi kiến trúc đã duyệt.
 
 ## Việc hôm nay
+## Đối soát repository — phiên 14 (2026-12-01)
+- [x] Đọc đầy đủ SKILL.md, Memory.md và HandoverDocument.md trên main.
+- [x] Đối chiếu 15 commit gần nhất; commit main trước phiên là `f7b66ad44e96cc4feca786fcc76f6909a3fc78ff`, commit này chỉ thêm `docs/Pictures.zip`.
+- [x] Liệt kê hai nhánh WIP và so sánh với main: glyphs ahead 20/behind 6; national-benchmark ahead 40/behind 6; cả hai diverged, không merge tự động.
+- [x] Kiểm tra PR #1 và #2 còn OPEN; mô tả PR thể hiện Draft, chưa merge.
+- [x] Xác minh run national benchmark #46539680700 SUCCESS và job/steps; Android CI #46528228949 SUCCESS; regional MBTiles APK #46392968204 SUCCESS.
+- [x] Xác minh workflow APK quốc gia đã nằm trên main, có kiểm SHA-256 và đóng gói MBTiles + Noto Sans; chưa có bằng chứng run.
+- [x] Ghi rõ giới hạn connector không liệt kê được toàn bộ workflow runs; không tuyên bố đã xác minh danh sách Actions mới nhất tuyệt đối.
+- [x] Cập nhật Handover main sang phiên 14 và ghi mục Đối soát, commit `5bacefca36ec6891779c45d1847837e13356619b`.
+- [ ] Chạy workflow APK quốc gia, kiểm tra APK artifact và thử airplane mode tại 5 đô thị trên Android thật.
+- [ ] Chỉ sau khi kiểm thử thiết bị mới quyết định nâng zoom 12–14 hoặc chia vùng.
+
 - [x] Phiên 8: đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md; đối soát 10 commit gần nhất, mã Android và hai workflow.
 - [x] Kiểm tra job của Android CI run #4 (46361635671) và Data benchmark run #1 (46387662243): đều SUCCESS. Connector hiện không có API liệt kê 10 Actions runs mới nhất; ghi rõ giới hạn.
 - [x] Xác minh hướng nạp MBTiles qua MapLibre Native: tài liệu/maintainer xác nhận giao thức mbtiles://; file phải nằm trên filesystem. Chưa xác minh riêng SDK 13.5.4.
