@@ -1,118 +1,89 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 15, benchmark MBTiles toàn quốc z0–14 và sửa style nhãn offline trên WIP
-Phiên số: 15 · AI/mode: GPT-6 · Ngày: 2026-12-01
-Nhánh WIP: `wip/2026-12-01-national-z14-benchmark` (tạo từ main; hai WIP cũ được giữ nguyên)
-Workflow dispatch trên main: `.github/workflows/build-data-national-z14-benchmark.yml` — đã tạo, chưa chạy.
-
-Trạng thái: ĐANG CHẠY — phiên 14, đối soát repository và đồng bộ tài liệu nền tảng
-Phiên số: 14 · AI/mode: GPT-6 · Ngày: 2026-12-01
+Trạng thái: ĐANG CHẠY — phiên 16, đối soát trạng thái repository sau các thay đổi z14 và nhãn tiếng Việt
+Phiên số: 16 · AI/mode: GPT-6 · Ngày: 2026-12-01
 Nhánh làm việc tài liệu: main
-Commit main trước phiên: f7b66ad44e96cc4feca786fcc76f6909a3fc78ff
-Commit đầu phiên: f7b66ad44e96cc4feca786fcc76f6909a3fc78ff
-Commit Handover khởi tạo phiên: 5bacefca36ec6891779c45d1847837e13356619b
-Commit Memory đồng bộ phiên 14: 9fd4599edd7786d44bf6c10e05f869a3a3cfce53
-Giai đoạn: GĐ1 — dữ liệu MBTiles; benchmark toàn bộ Geofabrik Vietnam z0–11 đã thành công, APK quốc gia chưa được chạy/kiểm thử thiết bị.
-Actions: benchmark toàn quốc run 46539680700 SUCCESS; Android CI run #14 46528228949 SUCCESS; APK national workflow chưa có bằng chứng run. Connector hiện không có thao tác liệt kê toàn bộ Actions runs mới nhất; đã kiểm tra chi tiết các run ID được lưu trong Memory/Handover, không khẳng định đây là danh sách toàn cục đầy đủ.
+Commit main trước phiên: a68b9cd9ac5baf5f77711d6df67496b572f75ac9
+Commit khởi tạo phiên: a68b9cd9ac5baf5f77711d6df67496b572f75ac9
+Giai đoạn: GĐ1 — benchmark dữ liệu quốc gia z0–14 đã tạo artifact; GĐ2 quốc gia chưa nghiệm thu trên Android.
 
-## Mục tiêu phiên 14
-Đối soát Handover với 15 commit gần nhất, nhánh WIP và Actions đã truy cập được; sửa các trạng thái lỗi thời trên main; không gộp hoặc ghi đè hai nhánh WIP đang phân kỳ. Sau đối soát, tiếp tục cổng build APK với MBTiles toàn quốc và kiểm thử offline/nhãn trên Android thật.
+## Mục tiêu phiên 16
+Đọc ba tài liệu nền tảng; đối chiếu 15 commit mới nhất, mọi nhánh WIP, PR và bằng chứng GitHub Actions; sửa thông tin lỗi thời giữa SKILL/Memory/Handover. Không gộp/rebase/ghi đè WIP khi chưa kiểm tra tác động. Sau đối soát mới chọn công việc kỹ thuật tiếp theo.
 
 ## Đối soát repository — 2026-12-01
 
-### 1. 15 commit gần nhất trên main (mới nhất trước phiên)
-1. `f7b66ad44e96cc4feca786fcc76f6909a3fc78ff` — Add files via upload; chỉ thêm `docs/Pictures.zip`.
-2. `a2be7cf6377cda9bb687a2bdbd0c980478dac131` — Document national MBTiles Android test workflow.
-3. `1ba49208c87d6a48b580d32bad86db33306abfff` — Fix shell escaping in national MBTiles test workflow.
-4. `604dfe0f681b0c0836c872e6adc0f90f9bd132ff` — Add manual national MBTiles Android device-test workflow.
-5. `ed726c17169572b393d8ebd6d60fe7ef987b31a0` — checkout benchmark với `persist-credentials: false`.
-6. `9811f45053186a4ad888f890905d1a18ba0dc37f` — thêm workflow dispatch benchmark quốc gia trên main.
-7. `7e932f30271232c0249b6f4992c20a880e2d0e1b` — khởi tạo phiên 10 glyph offline.
-8. `fb2d37afae4656ab1a86e3dc16610d815f8d311e` — cập nhật trạng thái offline đã kiểm chứng.
-9. `118c6af6854d1d25bded91e0d4ca7fe011880a8d` — bàn giao kết quả offline trên Android thật.
-10. `2457bf674df0cd3739fd82adf4f841bfbe137e50` — ghi nhận kiểm thử MBTiles offline thành công.
-11. `3f01b3b6441cb41513885c5e639013e450b096e3` — bàn giao phiên thử MBTiles.
-12. `c17591944647b40b939ca828d62bf6fe15265a18` — đối soát commit bàn giao phiên 8.
-13. `da93f02ae674b7d65d06010a73d0b44602a9df62` — bàn giao thử nghiệm MBTiles chờ CI.
-14. `2178c23be78e1461f9080d4c7daa3a9369f57e26` — ghi nhận tích hợp thử MBTiles.
-15. `2ec734e97ae980664d408023493344a224ce909f` — hướng dẫn APK thử MBTiles offline.
+### 1. Tài liệu nền tảng
+- Đã đọc đầy đủ SKILL.md, Memory.md và HandoverDocument.md trên main.
+- SKILL.md vẫn là quy chuẩn vận hành và kiến trúc đã chốt; không thấy lý do thay đổi. Memory/Handover trước phiên 16 có nhiều trạng thái mâu thuẫn/lỗi thời: vẫn ghi phiên 14/15 đang chạy, nói chưa có z12–14, chưa theo dõi xong run 46580133291 và chưa có artifact MBTiles z14.
+- Phiên này không sửa SKILL.md; đồng bộ Memory/Handover với bằng chứng repo mới.
 
-### 2. Nhánh WIP và PR
-- `wip/2026-11-30-offline-glyphs`: compare với main cho thấy diverged, ahead 20 / behind 6; thay đổi liên quan workflow MBTiles khu vực, MainActivity, font/style và tài liệu. Không merge tự động.
-- `wip/2026-12-01-national-benchmark`: diverged, ahead 40 / behind 6; chứa workflow/script benchmark toàn quốc, QA MVT và tài liệu kết quả. Không merge tự động.
-- PR #1 “Thử nghiệm font Noto Sans và nhãn tiếng Việt offline”: còn OPEN theo truy vấn PR mở; nội dung PR ghi Draft. Nhánh font không được coi là đã merge.
-- PR #2 “Benchmark Planetiler toàn Việt Nam và kiểm tra nhãn đường”: còn OPEN theo truy vấn PR mở; nội dung PR ghi Draft. Benchmark đã chạy thành công nhưng PR chưa được coi là merge.
-- Hai nhánh WIP cùng có merge-base `7e932f30271232c0249b6f4992c20a880e2d0e1b`; main có 6 commit sau merge-base. Cần rebase/merge có kiểm tra diff khi có quyết định tích hợp, không làm trong phiên đối soát.
+### 2. 15 commit gần nhất trên main (mới nhất trước phiên 16)
+1. `a68b9cd9ac5baf5f77711d6df67496b572f75ac9` — Fix workflow comment and retrigger Vietnamese label APK build.
+2. `457ab17f36b76405b8d67c5ffc95dda4cc4fc9c0` — Build APK with restored verified Vietnamese labels and hidden boundary lines.
+3. `c02deccf02c1d1826a865929e17ead083f3e4296` — Trigger APK rebuild after offline style JSON fix.
+4. `a9660a32c25c4a069ec02efa511d7744002df63b` — Rebuild APK after reverting blank-map style regression.
+5. `e96c9677861b740fc73f6480cd48f5f28e8359f7` — Trigger APK build with administrative labels restored.
+6. `f2648193ba43202a6cb99b7efcc89f750eb3c624` — Rebuild APK with Vietnamese labels restored.
+7. `a9ba157ea71626e2ada3ae86b706ec7f6d77d014` — Rebuild APK without disputed maritime boundary overlays.
+8. `a1be8b9a529bf7ea6b03d069f846ef8b4b424728` — Hide disputed maritime boundary overlays in offline map.
+9. `19384b0843b3c54414179ab5cd73f86c993775ae` — Build Android APK with validated national z14 MBTiles.
+10. `49590ce7f70591a91fcad555d0146d3b7c0cdcea` — Update national z14 benchmark handover.
+11. `56d2f86d7cf9887e90aec1fb8bd6180c7a79408c` — Record national z14 benchmark results.
+12. `28a9a12d30533eee2b17d32669fcf4c211c8cb0b` — Trigger national z14 artifact rebuild after threshold fix.
+13. `aee9c243bf27358b937baea7dcc28472b6a1a7ff` — Document autonomous GitHub Actions retry procedure.
+14. `28662b9bd5e0ef0e31f028bbd606f08e71f5890c` — Document autonomous GitHub Actions retry procedure.
+15. `6c4ec17db220cb42aebae2c3a878dba355884c4f` — [AI:GPT-6] docs: cập nhật Handover phiên 15 benchmark z14.
 
-### 3. Actions và bằng chứng
-- National data benchmark run `46539680700`: job “Build and inspect Vietnam-wide MBTiles” COMPLETED / SUCCESS; tất cả bước chính thành công, upload MBTiles/evidence thành công, diagnostics-only bị skip.
-- Android CI run `46528228949`: job “Build debug APK” COMPLETED / SUCCESS; build và upload APK thành công.
-- Regional MBTiles APK run `46392968204`: job “Build APK with regional MBTiles” COMPLETED / SUCCESS.
-- Workflow `.github/workflows/android-national-mbtiles-test.yml` có trên main, manual-only. Workflow tải artifact run `46539680700`, kiểm SHA-256 cố định và đóng gói MBTiles quốc gia + Noto Sans vào APK. Chưa có bằng chứng workflow APK này đã chạy; chưa có APK quốc gia được xác minh.
-- GitHub connector không cung cấp API liệt kê lịch sử workflow runs của repository. `fetch_commit_workflow_runs` chỉ lọc run theo pull_request event; với head main mới nhất trả danh sách rỗng. Vì vậy không kết luận run 46539680700 là Actions run mới nhất tuyệt đối. Các trạng thái nêu trên là các run được xác minh trực tiếp bằng job/step.
-- Commit main mới nhất `f7b66ad...` chỉ thêm `docs/Pictures.zip`; không có thay đổi mã Android. Combined commit status trả danh sách status rỗng, không thay thế kiểm tra Actions run.
+Commit mới nhất chỉ sửa comment trong workflow `.github/workflows/android-national-mbtiles-test.yml` để comment cuối file hợp lệ; commit diff đã kiểm tra trực tiếp.
 
-### 4. Kết quả dữ liệu toàn quốc
-- Geofabrik Vietnam snapshot `vietnam-261127.osm.pbf`, 334.653.206 bytes; SHA-256 `7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38`.
-- Planetiler OpenMapTiles v3.16, zoom 0–11, 4 threads, heap 8 GiB, Docker cap 12 GiB; exit 0 trong 155 giây.
-- MBTiles 31.051.776 bytes (~29,6 MiB), 8.386 tiles, SQLite integrity OK, 13 vector layers; SHA-256 `66d51c4a2873d2e1db52d21bccbb60fc40c6093d6982d1c32fe0acaf1491aa7d`.
-- Docker memory sample tối đa 2.949 GiB/12 GiB; runner root filesystem 145 GiB, mức used cao nhất ghi nhận 42.501.066.752 bytes. Đây là số đo lấy mẫu/toàn filesystem, không phải peak kernel chính xác hoặc dung lượng riêng Planetiler.
-- QA MVT mẫu z10/z11 có feature chứa `name` tại Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng và TP.HCM; 0 decode errors. Đây chỉ là kiểm tra dữ liệu MVT, không chứng minh app render hoặc offline toàn quốc.
-- Chủ dự án đã xác nhận bản đồ toàn Việt Nam và tên địa danh tiếng Việt hiển thị trên Android (2026-12-01), nhưng chưa xác nhận trạng thái Internet lúc kiểm tra. Tên đường tiếng Việt trước đó chỉ thấy tại Bắc Giang; không thấy tại Bắc Ninh, Hà Nội, Đà Nẵng, TP.HCM. Không được dùng quan sát bản đồ online để tuyên bố offline quốc gia.
-- Bounds Geofabrik không xác nhận đầy đủ Hoàng Sa, Trường Sa, Biển Đông hoặc ranh giới pháp lý.
+### 3. Nhánh WIP và PR
+So sánh từng nhánh với main hiện tại `a68b9cd9...`:
+- `wip/2026-11-30-offline-glyphs`: diverged, ahead 20 / behind 26; merge-base `7e932f30271232c0249b6f4992c20a880e2d0e1b`. Khác biệt gồm workflow MBTiles khu vực, MainActivity, font/style và docs.
+- `wip/2026-12-01-national-benchmark`: diverged, ahead 40 / behind 26; cùng merge-base `7e932f30271232c0249b6f4992c20a880e2d0e1b`. Khác biệt gồm workflow/script benchmark quốc gia, QA MVT và docs.
+- `wip/2026-12-01-national-z14-benchmark`: diverged, ahead 21 / behind 17; merge-base `1f9d9926e7238b64179cd97f60a0adcad5c78a53`. Khác biệt gồm workflow/script z14, QA MVT, MainActivity/style và docs.
+- PR #1 (Noto Sans/offline labels) và PR #2 (national benchmark z0–11) vẫn OPEN theo truy vấn PR mở; không merge. Hai PR không đại diện cho nhánh z14 mới.
+- Không merge, rebase, force-push hoặc xóa WIP trong phiên đối soát.
+
+### 4. GitHub Actions — trạng thái kiểm chứng
+- Run `46580133291` (push, head main commit `28a9a12d...`): job “Benchmark nationwide MBTiles z0-z14” COMPLETED / SUCCESS; bước upload MBTiles/evidence SUCCESS, diagnostics-only SKIPPED. Artifact `15455433626`, tên `navi-map-national-mbtiles-z0-14`, 385.685.685 bytes (ZIP), chưa hết hạn tại thời điểm kiểm tra; digest ZIP `sha256:331def527d5e0711f9a0e65c348ed56f5fbe8a04a0421e265837cbecf3009de2`.
+- Run `46574069298`: attempt 2 SUCCESS; lần chạy này upload MBTiles bị SKIPPED do ngưỡng cũ, chỉ có artifact diagnostics `15453945951` (19.438 bytes). Không dùng artifact này thay cho artifact mới.
+- Workflow runs liên kết với head main mới nhất qua connector trả danh sách rỗng do endpoint chỉ lọc pull_request event. Công cụ hiện có không liệt kê toàn bộ Actions runs mới nhất của repository; vì vậy không tuyên bố đã biết run mới nhất tuyệt đối.
+- 15 commit gần nhất có nhiều lần build APK sau sửa style/nhãn. Tuy nhiên chưa truy xuất được danh sách run/job/artifact tương ứng của workflow Android quốc gia; trạng thái APK build mới nhất và artifact APK vẫn CHƯA XÁC MINH trong phiên này. Commit “Build APK” không tự chứng minh CI xanh.
+
+### 5. Dữ liệu quốc gia và nhãn
+- Benchmark z0–14 được ghi nhận trong Memory: MBTiles 385.613.824 bytes, 482.712 tiles, SQLite integrity OK, 16 vector layers; SHA-256 `46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506`; Planetiler chạy 221 giây. QA mẫu z10–14 ở 5 đô thị có road/name features, 0 decode errors. Đây là kết quả benchmark/kiểm tra mẫu MVT, không phải nghiệm thu render/offline toàn quốc.
+- Run 46580133291 xác nhận đã upload artifact ZIP MBTiles mới sau khi tăng ngưỡng; SHA-256 của ZIP do GitHub cung cấp là digest riêng, không thay SHA-256 MBTiles bên trong. Chưa tải và kiểm tra lại nội dung artifact trong phiên này.
+- Các commit 7–8 loại/ẩn các lớp đường biên biển đang tranh chấp khỏi offline map. Không suy diễn đây là xác minh ranh giới pháp lý hoặc chứng minh đầy đủ Hoàng Sa, Trường Sa, Biển Đông.
+- Các commit 2–6, 9 và 1 tiếp tục sửa style/khôi phục nhãn địa danh, nhãn đường và build APK. Cần xác minh workflow artifact và kiểm thử trên điện thoại; không coi commit là bằng chứng hiển thị.
+- Xác nhận thiết bị trước đó: bản đồ toàn Việt Nam và tên địa danh tiếng Việt hiển thị trên Android, trạng thái Internet lúc quan sát chưa rõ. Xác nhận offline airplane-mode chỉ áp dụng APK MBTiles vùng thử nghiệm ngày 2026-11-30. Chưa có bằng chứng thiết bị offline quốc gia/z14.
 
 ## Giai đoạn và cổng
-- GĐ0: ĐẠT — APK build/cài đặt và bản đồ online hiển thị trên Android thật.
-- GĐ1: benchmark vùng nhỏ và benchmark toàn bộ Geofabrik Vietnam z0–11 đều tạo MBTiles hợp lệ. Chưa có gói zoom chi tiết z12–14, places.db, terrain hoặc kiểm chứng đầy đủ đảo/biển.
-- GĐ2: ĐẠT MỘT PHẦN — APK MBTiles vùng thử nghiệm chạy được trong airplane mode theo xác nhận chủ dự án. Offline toàn quốc chưa nghiệm thu; APK quốc gia chưa build/kiểm thử.
-- GĐ3–GĐ6: chưa triển khai nghiệm thu.
+- GĐ0: ĐẠT — APK debug cài được, bản đồ online hiển thị trên Android thật.
+- GĐ1: benchmark quốc gia z0–14 thành công và có artifact upload từ run 46580133291; places.db, terrain, license audit và kiểm tra đảo/biển vẫn chưa hoàn tất.
+- GĐ2: ĐẠT MỘT PHẦN — offline MBTiles vùng thử nghiệm đã xác nhận trên Android thật; offline toàn quốc/z14 chưa nghiệm thu.
+- GĐ3–GĐ6: chưa nghiệm thu.
 
-## Việc tiếp theo
-1. Chạy workflow **Android national MBTiles + Vietnamese labels test (manual)** trên main; kiểm tra build APK và artifact evidence. Workflow tham chiếu artifact benchmark run 46539680700 (artifact 15435852771), SHA-256 đã pin.
-2. Cài APK trên Android thật; bật airplane mode, force stop/reopen; kiểm tra pan/zoom z9–11 tại Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng và TP.HCM; ghi rõ nhãn đường, nhãn địa danh, coverage và mọi request mạng nếu có.
-3. Nếu APK không build, xử lý lỗi workflow trước khi thay đổi mã mới. Nếu build được nhưng thiếu nhãn, kiểm tra style/filter/glyph/zoom và tile thực tế; không mặc định lỗi font.
-4. Sau cổng thiết bị mới quyết định benchmark z12–14 hoặc chia vùng; không đưa MBTiles vào Git.
-5. Audit Hoàng Sa, Trường Sa, Biển Đông, attribution và license; sau đó mới hoàn thiện manifest/checksum/rollback.
-6. Khi tích hợp WIP, xử lý riêng hai nhánh diverged và PR #1/#2; kiểm tra diff sau cập nhật main, không force-push/merge tùy tiện.
+## Việc tiếp theo (ưu tiên)
+1. Truy xuất/kiểm tra artifact `15455433626`: tải ZIP, xác nhận MBTiles bên trong, kích thước, SHA-256, metadata và SQLite integrity. Không commit dữ liệu vào Git.
+2. Xác minh run/job/artifact mới nhất của `.github/workflows/android-national-mbtiles-test.yml` nếu có thể; nếu không, ghi rõ giới hạn và dùng run/artifact cụ thể đã kiểm chứng.
+3. Cài APK quốc gia mới nhất trên Android thật; force-stop/reopen trong airplane mode; thử pan/zoom, nhãn địa danh/đường và vùng biên tại Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng, TP.HCM. Ghi rõ phiên bản APK và kết quả.
+4. Nếu thiếu nhãn hoặc blank map, đối chiếu style hiện hành, nguồn MBTiles và glyph/font thực tế trước khi sửa code.
+5. Audit attribution/license và dữ liệu Hoàng Sa, Trường Sa, Biển Đông; sau đó mới hoàn thiện manifest/hash/rollback.
+6. Chỉ tích hợp WIP sau khi lập diff theo từng commit và kiểm tra xung đột; giữ nguyên ba nhánh hiện tại cho tới khi có kế hoạch tích hợp.
 
 ## Quyết định đang giữ
-- Giữ Kotlin/Compose + MapLibre Native và MBTiles tự dựng; chưa đổi kiến trúc.
-- Giữ hai WIP riêng biệt, chưa merge trong phiên này.
-- Không đưa MBTiles/PBF lớn, keystore, token hoặc secrets vào Git.
-- Không tuyên bố offline quốc gia từ benchmark MVT hoặc xác nhận thiết bị chưa có airplane-mode evidence.
-- Ưu tiên chạy APK quốc gia đã chuẩn bị trước khi tăng zoom hoặc thay font/style.
+- Giữ Kotlin/Compose + MapLibre Native, MBTiles tự dựng; 3D WebView local theo SKILL.
+- Không commit MBTiles/PBF, keystore, token hoặc secrets.
+- Không coi benchmark MVT, CI xanh hoặc commit “Build APK” là nghiệm thu thiết bị.
+- Không tự động merge/rebase/force-push ba nhánh WIP diverged.
+- Ưu tiên xác minh artifact z14 và APK quốc gia trước khi mở rộng tính năng.
 
 ## Thao tác chủ dự án
-Sau khi workflow APK quốc gia hoàn tất, chủ dự án cần cài APK và thực hiện bài test airplane mode theo mục Việc tiếp theo số 2. Không gửi mật khẩu/token.
+Cần cài APK quốc gia sau khi artifact/build được xác minh và làm bài test airplane mode; không gửi mật khẩu/token. Hiện chưa yêu cầu thao tác điện thoại cho đến khi xác định đúng APK artifact.
 
 ## Nhật ký
-- Phiên 14: đang đối soát main, hai nhánh WIP, PR và Actions; đồng bộ Memory/Handover với bằng chứng hiện tại.
-- Phiên 13: benchmark toàn bộ Geofabrik Vietnam z0–11 thành công; MBTiles 8.386 tiles, ~29,6 MiB; QA MVT 5 đô thị.
-- Phiên 12: tạo workflow benchmark toàn quốc và script/QA trên WIP.
-- Phiên 11: điều tra thiếu tên đường ở các đô thị; xác định cần kiểm tra coverage MVT trước khi quy lỗi font.
-- Phiên 10: thử glyph/font Noto Sans offline.
-- Phiên 8–9: tích hợp MBTiles khu vực và xác nhận airplane mode trên Android thật.
-
-
-## Bổ sung quy trình tự chạy Actions — 2026-12-01
-- AI agent tiếp nhận Navi-Map cần tự theo dõi trạng thái workflow và không yêu cầu chủ dự án bấm Run để retry các lượt chạy đã thất bại.
-- Khi run thất bại do lỗi transient bên ngoài, đọc job logs, sau đó dùng thao tác GitHub Actions rerun failed jobs nếu có quyền. Kiểm tra lại trạng thái sau khi GitHub chấp nhận yêu cầu.
-- Tối đa 2 lần retry tự động cho cùng lỗi hạ tầng; lỗi code/config/data cần sửa nguyên nhân trước, không lặp vô hạn.
-- Chỉ báo `SUCCESS` khi GitHub xác nhận run/job completed với conclusion success. Việc API chấp nhận rerun chỉ là `rerun requested`.
-
-
-## Phiên 15 — kết quả benchmark z0–14 và artifact rebuild (2026-12-01)
-- [x] Workflow run 46574069298 attempt 2 SUCCESS; Planetiler z0–14 chạy 221 giây.
-- [x] MBTiles tạo thành công: 385.613.824 bytes (~367,7 MiB), 482.712 tiles, SQLite integrity OK, 16 vector layers; SHA-256 46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506.
-- [x] QA MVT mẫu 5 đô thị ở z10–14: có road/name features, 0 decode errors; chỉ là kiểm tra mẫu dữ liệu, không thay thế Android render/offline test.
-- [x] Xác định upload MBTiles bị skip vì ngưỡng 350 MiB; nâng ngưỡng lên 450 MiB trong script (WIP commit 3047a037b2f911c3156a7e3f82d3773a31cd3f3a), cập nhật benchmark doc (commit 786118100da6690ba6566387870b634344144bd7).
-- [x] Sửa workflow main để commit thay đổi workflow có thể tự kích hoạt lần benchmark mới; commit 28a9a12d30533eee2b17d32669fcf4c211c8cb0b.
-- [ ] Theo dõi run 46580133291; nếu xanh, tải artifact có MBTiles và kiểm tra checksum/integrity.
-- [ ] Chạy Android national MBTiles test/build APK z14; kiểm tra APK cài đặt và airplane mode trên Android thật.
-
-### Số đo benchmark
-- Nguồn Geofabrik vietnam-261127.osm.pbf, 334.653.206 bytes; SHA-256 7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38.
-- Planetiler OpenMapTiles image pin digest, 4 threads, JVM heap 8 GiB, Docker cap 12 GiB; exit 0; 221 giây.
-- Docker memory sample max 3,889 GiB/12 GiB. Disk used samples là toàn runner, max khoảng 43,4 GB, không phải riêng Planetiler.
-- Artifact diagnostics run 46574069298: ID 15453945951, 19.438 bytes; không chứa MBTiles do ngưỡng cũ. Artifact hết hạn 2026-12-04 UTC.
-- Chưa có APK z14; chưa xác nhận nhãn/glyph/offline trên thiết bị. Không suy rộng sample QA thành coverage toàn quốc hoặc ranh giới biển/đảo pháp lý.
+- Phiên 16: đối soát 15 commit, 3 WIP, PR #1/#2, Actions run 46580133291 và cập nhật trạng thái tài liệu.
+- Phiên 15: benchmark z0–14, sửa ngưỡng upload MBTiles và tạo lượt rebuild artifact.
+- Phiên 14: đối soát main/WIP/Actions và cập nhật tài liệu.
+- Phiên 13: benchmark toàn quốc z0–11; 8.386 tiles, ~29,6 MiB.
+- Phiên 8–9: tích hợp MBTiles vùng thử nghiệm và xác nhận airplane mode trên Android thật.
