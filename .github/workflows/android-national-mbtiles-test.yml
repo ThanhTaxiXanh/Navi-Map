@@ -113,4 +113,4 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-# Rebuild after fixing invalid offline style JSON; boundary line layer remains disabled; label source-layer schema still pending verification.
+Rebuild using previously confirmed Vietnamese place/road label layers; JSON parsed locally; boundary line layer remains omitted.
