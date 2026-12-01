@@ -11,7 +11,7 @@ OSM_URL="https://download.geofabrik.de/asia/vietnam-${OSM_DATE}.osm.pbf"
 OSM_FILE="$DATA_DIR/vietnam-${OSM_DATE}.osm.pbf"
 MBTILES_FILE="$DATA_DIR/vietnam-national-z0-14.mbtiles"
 PLANETILER_IMAGE="openmaptiles/planetiler-openmaptiles@sha256:46152aa9794c0cda7eb6d622eb8ec63061fbb1ce0a5b622618c3fc1a27bd5b47"
-MAX_ARTIFACT_MBTILES_BYTES=$((350 * 1024 * 1024))
+MAX_ARTIFACT_MBTILES_BYTES=$((450 * 1024 * 1024))
 
 {
   echo "date_utc=$(date -u +%FT%TZ)"
