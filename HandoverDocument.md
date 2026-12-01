@@ -6,7 +6,7 @@ Nhánh làm việc tài liệu: main
 Commit main trước phiên: a68b9cd9ac5baf5f77711d6df67496b572f75ac9
 Commit khởi tạo phiên: a68b9cd9ac5baf5f77711d6df67496b572f75ac9
 Commit Handover đối soát: 0d91dd3be466ddde638347b1c1427fa4db8bde2
-Commit Memory đồng bộ: e0fed1385d1a32f762d73b0ac46a8c837dffe8a4
+Commit Memory đồng bộ ban đầu: e0fed1385d1a32f762d73b0ac46a8c837dffe8a4; cập nhật số liệu WIP: c4a646cb6a55a9fade4285ee9e5d144355b12536
 Giai đoạn: GĐ1 — benchmark dữ liệu quốc gia z0–14 đã tạo artifact; GĐ2 quốc gia chưa nghiệm thu trên Android.
 
 ## Mục tiêu phiên 16
@@ -39,7 +39,7 @@ Giai đoạn: GĐ1 — benchmark dữ liệu quốc gia z0–14 đã tạo artif
 Commit mới nhất chỉ sửa comment trong workflow `.github/workflows/android-national-mbtiles-test.yml` để comment cuối file hợp lệ; commit diff đã kiểm tra trực tiếp.
 
 ### 3. Nhánh WIP và PR
-So sánh từng nhánh với main hiện tại `9ce0b22dc9b05d5485857d08fbfb36c8b22b72f4` (sau 3 commit tài liệu của phiên 16):
+So sánh từng nhánh tại snapshot main `9ce0b22dc9b05d5485857d08fbfb36c8b22b72f4` (sau 3 commit tài liệu đầu tiên của phiên 16; các commit tài liệu đối soát tiếp theo không sửa mã/WIP):
 - `wip/2026-11-30-offline-glyphs`: diverged, ahead 20 / behind 29; merge-base `7e932f30271232c0249b6f4992c20a880e2d0e1b`. Khác biệt gồm workflow MBTiles khu vực, MainActivity, font/style và docs.
 - `wip/2026-12-01-national-benchmark`: diverged, ahead 40 / behind 29; cùng merge-base `7e932f30271232c0249b6f4992c20a880e2d0e1b`. Khác biệt gồm workflow/script benchmark quốc gia, QA MVT và docs.
 - `wip/2026-12-01-national-z14-benchmark`: diverged, ahead 21 / behind 20; merge-base `1f9d9926e7238b64179cd97f60a0adcad5c78a53`. Khác biệt gồm workflow/script z14, QA MVT, MainActivity/style và docs.
