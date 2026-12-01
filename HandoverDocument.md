@@ -105,3 +105,9 @@ Sau khi workflow APK quốc gia hoàn tất, chủ dự án cần cài APK và t
 - Phiên 10: thử glyph/font Noto Sans offline.
 - Phiên 8–9: tích hợp MBTiles khu vực và xác nhận airplane mode trên Android thật.
 
+
+## Bổ sung quy trình tự chạy Actions — 2026-12-01
+- AI agent tiếp nhận Navi-Map cần tự theo dõi trạng thái workflow và không yêu cầu chủ dự án bấm Run để retry các lượt chạy đã thất bại.
+- Khi run thất bại do lỗi transient bên ngoài, đọc job logs, sau đó dùng thao tác GitHub Actions rerun failed jobs nếu có quyền. Kiểm tra lại trạng thái sau khi GitHub chấp nhận yêu cầu.
+- Tối đa 2 lần retry tự động cho cùng lỗi hạ tầng; lỗi code/config/data cần sửa nguyên nhân trước, không lặp vô hạn.
+- Chỉ báo `SUCCESS` khi GitHub xác nhận run/job completed với conclusion success. Việc API chấp nhận rerun chỉ là `rerun requested`.
