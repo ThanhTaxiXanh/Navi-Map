@@ -80,3 +80,13 @@ Artifact log: [navi-map-eastern-spratlys-osm-source-audit, ID 15500402099](https
 - [Osmium extract manual](https://docs.osmcode.org/osmium/latest/osmium-extract.html): bbox/polygon extraction, strategy `complete_ways` và `smart`.
 - [Osmium merge manual](https://docs.osmcode.org/osmium/latest/osmium-merge.html): input phải sorted; object trùng được giữ một lần; không merge non-history files từ các thời điểm khác nhau.
 - [OSM Foundation attribution guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines): attribution cho map tương tác và derivative database.
+
+
+## Phiên 23 — inventory đầy đủ tên/tags (đang chạy)
+
+- Trên nhánh riêng `wip/2026-12-01-eastern-spratlys-audit`, bổ sung `data-pipeline/scripts/inventory-osm-candidate-names.py`. Script đọc OPL của toàn bộ candidate PBF, giải mã percent-encoding và liệt kê object ID/type, `name`, `name:vi`, `name:en`, mọi khóa `name:*`, tên phụ và tag phân loại như `place`, `natural`, `geological`, `reef`, `atoll`, Wikidata/Wikipedia; đồng thời đếm mọi tag key. Kết quả dự kiến là TSV + summary, không chỉ grep một danh sách tên cố định.
+- Workflow được chuyển về `workflow_dispatch` manual-only sau khi các push liên tiếp tạo hai run; việc này tránh tự kích hoạt lặp lại cho các lần chỉnh sửa nhỏ tiếp theo. Hai run đã tạo trước khi tắt push trigger vẫn tồn tại:
+  - Run `46715370357`, head `1c70ba6c3dfa07ef3ae704d253902845c0ffa6bf`: đang `in_progress` tại bước audit lúc đối soát; checkout đã hoàn tất trước lần sửa mở rộng `name:*`.
+  - Run `46715392094`, head `be0f445d4107df8f18bcfb990d0003c939a81e3e`: đang `pending`; do checkout tham chiếu tên nhánh WIP, dự kiến lấy phiên bản script mới nhất khi job bắt đầu, nhưng phải xác minh bằng log checkout và artifact.
+- Sau khi run đầu kết thúc, chỉ dùng kết quả của run có inventory mới nhất; không coi run cũ là bằng chứng cho tất cả khóa `name:*`. Chưa có kết quả inventory, chưa merge PBF, chưa chạy `osmium check-refs -r`, chưa chạy Planetiler.
+- Các commit WIP của phiên: `23d0d9018acf129d708d10b8232e20669c773304` (script inventory), `1c70ba6c3dfa07ef3ae704d253902845c0ffa6bf` (gắn inventory vào audit), `be0f445d4107df8f18bcfb990d0003c939a81e3e` (thêm path trigger), `a18bad194cbc6ac68ee6361db37f5ff52427f4f7` (manual-only), `62629dae6d1a3b05f22bc1c2b10a05e961ed1259` (bao phủ mọi khóa `name:*`).
