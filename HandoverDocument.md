@@ -1,7 +1,9 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO — phiên 21 đã audit nguồn ứng viên và chuẩn bị workflow kiểm chứng PBF; chưa có dữ liệu MBTiles mới
-Phiên số: 21 · AI/mode: GPT-6 · Ngày: 2026-12-01
+Trạng thái: ĐANG CHẠY — phiên 22 tiếp tục xác minh kết quả audit nguồn OSM phía đông Trường Sa; chưa merge PBF, chưa tạo MBTiles
+Phiên số: 22 · AI/mode: GPT-6 · Ngày: 2026-12-01
+Main HEAD đầu phiên 22: bac1f9f6fe0d5c6db01f097b53ca6d2d999e4685
+Run audit nguồn: 46650344560, attempt 2 SUCCESS; artifact log 15500402099
 Nhánh làm việc chính: main
 Main HEAD đầu phiên: f44245240f5adc40bdf29b7799edb1871350641f
 Nhánh thử nghiệm app: wip/2026-12-01-sea-island-labels @ 6684baa1a855f96c0b855fb1744dcab04662f65a (giữ nguyên, không merge)
