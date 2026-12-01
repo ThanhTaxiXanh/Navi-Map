@@ -9,6 +9,29 @@ Ngày rà soát: 2026-12-01
 - Nguồn OSM mở rộng đáng kiểm tra là Geofabrik **South-East Asia** PBF. Snapshot `sea-261127.osm.pbf` được liệt kê ở mức khoảng 3.4 GB, cùng ngày snapshot với `vietnam-261127.osm.pbf` dùng trong benchmark z0–14. Clipping polygon `sea.poly` bao gồm điểm `117.333333°E, 9.4°N` và vùng kiểm tra `114.65–117.4°E, 6–12.5°N`.
 - Đây mới là xác minh **phạm vi extract nguồn và tính sẵn có của snapshot**, chưa phải bằng chứng rằng PBF thực sự chứa đủ đảo/địa vật tại mọi điểm. Cần chạy audit PBF trước khi build MBTiles mới.
 
+## Kết quả audit PBF — Actions run 46650344560 (2026-12-01)
+
+Lần chạy đầu thất bại do runner không kết nối được `download.geofabrik.de`; lần chạy lại attempt 2 hoàn tất **SUCCESS**. Các bước cài Osmium, tải, xác minh MD5, đọc header, extract và lọc ứng viên đều thành công.
+
+| Chỉ số | SEA snapshot | Vietnam snapshot |
+|---|---:|---:|
+| File | `sea-261127.osm.pbf` | `vietnam-261127.osm.pbf` |
+| Kích thước | 3.698.183.742 bytes | 334.653.206 bytes |
+| SHA-256 | `e6c3c9c79f7b62fed1378d0baf2c122403aa582998d2f948378ddf4ff704df33` | `7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38` |
+| MD5 sidecar | PASS | PASS |
+| Replication sequence | 398 | 4983 |
+| Replication timestamp | `2026-11-27T21:21:21Z` | `2026-11-27T21:21:21Z` |
+
+Hai PBF có replication timestamp khớp chính xác. Đây là điều kiện cần cho bước merge thử nghiệm; chưa tự nó chứng minh mọi object trùng ID đều tương thích.
+
+Extract SEA với bbox xử lý `114.65,6.0,117.4,12.5`, strategy `complete_ways`, tạo PBF 5.993.687 bytes, gồm 906.346 nodes, 49.226 ways và 1.048 relations. Bounding box thực tế của extract là `110.8313771,4.1036667,127,22.6193592`; phạm vi rộng hơn bbox đầu vào do strategy hoàn thiện ways và tham chiếu, không phải bounds chính xác của vùng mục tiêu.
+
+Bộ lọc `place=island`, `place=islet`, `natural=reef` tạo candidate PBF 531.052 bytes, gồm 87.249 nodes, 1.439 ways và 148 relations; bounding box candidate là `114.5853639,5.9916827,117.5129746,11.9935921`. File `known-name-hits.txt` có 0 dòng khớp danh sách tên tìm kiếm (Song Tử, Nam Yết, An Bang, Đá Tây, Spratly, Trường Sa). Kết quả này chỉ nói rằng bộ grep theo danh sách tên hiện tại không tìm thấy hit; chưa chứng minh không có địa danh phù hợp vì chưa kiểm tra toàn bộ tags/name variants bằng inventory độc lập.
+
+Artifact log: [navi-map-eastern-spratlys-osm-source-audit, ID 15500402099](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46650344560/artifacts/15500402099), ZIP 6.424 bytes, SHA-256 `89f3b0b64ad7d89741de5688e6ff5f023d1652e369c1d908ed0964f059cb8a17`, hết hạn 2026-12-08 14:45 UTC.
+
+**Chưa thực hiện:** merge hai PBF; `osmium check-refs` trên PBF hợp nhất; Planetiler; MBTiles; APK; kiểm thử Android. Không thay đổi MBTiles bounds hiện tại và không thêm polygon/đường biên biển hay khẳng định chủ quyền.
+
 ## Nguồn và giấy phép
 
 | Nguồn | Vai trò | Giấy phép / giới hạn |
