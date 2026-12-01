@@ -42,7 +42,7 @@ jobs:
           set -euo pipefail
           MBTILES="benchmark-artifact/benchmark-data/vietnam-national-z0-11.mbtiles"
           test -s "$MBTILES"
-          printf '%s  %s\\n' "$EXPECTED_SHA256" "$MBTILES" | sha256sum --check -
+          printf '%s  %s\n' "$EXPECTED_SHA256" "$MBTILES" | sha256sum --check -
           mkdir -p android/app/src/main/assets
           cp "$MBTILES" android/app/src/main/assets/benchmark.mbtiles
           sha256sum android/app/src/main/assets/benchmark.mbtiles | awk '{print $1}' > android/app/src/main/assets/benchmark.mbtiles.sha256
@@ -54,11 +54,11 @@ jobs:
           FONT_COMMIT="d48c5fce2fc58b55c98d353558d807cac45e7262"
           FONT_DIR="android/app/src/main/assets/fonts"
           mkdir -p "$FONT_DIR"
-          curl --fail --location --retry 3 --retry-all-errors \\
-            "https://raw.githubusercontent.com/openmaptiles/fonts/$FONT_COMMIT/noto-sans/NotoSans-Regular.ttf" \\
+          curl --fail --location --retry 3 --retry-all-errors \
+            "https://raw.githubusercontent.com/openmaptiles/fonts/$FONT_COMMIT/noto-sans/NotoSans-Regular.ttf" \
             --output "$FONT_DIR/NotoSans-Regular.ttf"
-          curl --fail --location --retry 3 --retry-all-errors \\
-            "https://raw.githubusercontent.com/openmaptiles/fonts/$FONT_COMMIT/noto-sans/LICENSE" \\
+          curl --fail --location --retry 3 --retry-all-errors \
+            "https://raw.githubusercontent.com/openmaptiles/fonts/$FONT_COMMIT/noto-sans/LICENSE" \
             --output "$FONT_DIR/OFL-1.1.txt"
           test "$(git hash-object "$FONT_DIR/NotoSans-Regular.ttf")" = "ebd7703f6906b4810dac8112f9188adfb0427495"
           test "$(git hash-object "$FONT_DIR/OFL-1.1.txt")" = "d952d62c065f3f35fb83a173496e90b21525aef3"
