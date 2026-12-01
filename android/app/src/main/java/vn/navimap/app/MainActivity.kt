@@ -190,13 +190,6 @@ class MainActivity : ComponentActivity() {
                   "source": "local",
                   "source-layer": "transportation",
                   "paint": { "line-color": "#8b8175", "line-width": 1.1 }
-                },
-                {
-                  "id": "boundary",
-                  "type": "line",
-                  "source": "local",
-                  "source-layer": "boundary",
-                  "paint": { "line-color": "#a58d83", "line-width": 0.8 }
                 }
               ]
             }
