@@ -1,7 +1,11 @@
-name: Android national MBTiles + Vietnamese labels test (manual)
+name: Android national MBTiles + Vietnamese labels test
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/android-national-mbtiles-test.yml"
 
 permissions:
   contents: read
@@ -23,30 +27,30 @@ jobs:
       - name: Checkout Vietnamese-label test branch
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: wip/2026-11-30-offline-glyphs
+          ref: wip/2026-12-01-national-z14-benchmark
           persist-credentials: false
 
       - name: Download validated national MBTiles artifact
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
-          artifact-ids: "15435852771"
+          artifact-ids: "15455433626"
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
-          run-id: "46539680700"
+          run-id: "46580133291"
           path: benchmark-artifact
 
       - name: Verify and package national MBTiles
         env:
-          EXPECTED_SHA256: 66d51c4a2873d2e1db52d21bccbb60fc40c6093d6982d1c32fe0acaf1491aa7d
+          EXPECTED_SHA256: 46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506
         run: |
           set -euo pipefail
-          MBTILES="benchmark-artifact/benchmark-data/vietnam-national-z0-11.mbtiles"
+          MBTILES="benchmark-artifact/benchmark-data/vietnam-national-z0-14.mbtiles"
           test -s "$MBTILES"
           printf '%s  %s\n' "$EXPECTED_SHA256" "$MBTILES" | sha256sum --check -
           mkdir -p android/app/src/main/assets
           cp "$MBTILES" android/app/src/main/assets/benchmark.mbtiles
           sha256sum android/app/src/main/assets/benchmark.mbtiles | awk '{print $1}' > android/app/src/main/assets/benchmark.mbtiles.sha256
-          test "$(wc -c < android/app/src/main/assets/benchmark.mbtiles)" -eq 31051776
+          test "$(wc -c < android/app/src/main/assets/benchmark.mbtiles)" -eq 385613824
 
       - name: Package pinned Noto Sans font and OFL license
         run: |
@@ -92,7 +96,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: navi-map-national-mbtiles-vietnamese-label-test-apk
+          name: navi-map-national-z14-vietnamese-label-test-apk
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
