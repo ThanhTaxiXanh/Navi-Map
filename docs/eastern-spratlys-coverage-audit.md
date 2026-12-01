@@ -64,16 +64,16 @@ Artifact log: [navi-map-eastern-spratlys-osm-source-audit, ID 15500402099](https
 
 - Đã tạo nhánh thử nghiệm riêng `wip/2026-12-01-eastern-spratlys-audit` từ main.
 - Script `data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh` tải hai snapshot `261127`, kiểm MD5 + SHA-256, lưu `osmium fileinfo --extended`, trích bbox phụ bằng `complete_ways` và thống kê ứng viên `place=island`, `place=islet`, `natural=reef`.
-- Workflow `.github/workflows/audit-eastern-spratlys-osm-source.yml` là `workflow_dispatch` thủ công, quyền chỉ `contents: read`, timeout 120 phút, upload log nhỏ; không upload PBF và không build/publish MBTiles.
-- Chưa có quyền gọi workflow dispatch qua connector trong phiên này; workflow chưa chạy, nên chưa có kết quả nội dung PBF.
+- Workflow `.github/workflows/audit-eastern-spratlys-osm-source.yml` có `workflow_dispatch` và push trigger giới hạn nhánh WIP chuyên biệt, quyền chỉ `contents: read`, timeout 120 phút, upload log nhỏ; không upload PBF và không build/publish MBTiles.
+- Actions run `46650344560`, attempt 2 SUCCESS; attempt 1 lỗi kết nối tạm thời đến Geofabrik. Nội dung PBF và replication timestamp đã được kiểm tra như phần kết quả bên trên.
 
 ## Rủi ro và cổng quyết định
 
 - Snapshot cùng ngày chưa tự động chứng minh hai file có cùng replication timestamp; phải đọc header trước merge.
 - Bbox có thể lấy thêm địa vật ở vùng lân cận. Không thêm đường biên biển hoặc polygon chủ quyền để giới hạn dữ liệu.
-- PBF SEA lớn hơn khoảng mười lần PBF Vietnam. Khả năng tải/xử lý trên GitHub runner chưa được benchmark.
+- PBF SEA lớn hơn khoảng mười lần PBF Vietnam; tải thành công trên runner Ubuntu 24.04. Thời gian download + audit gần 1 giờ 50 phút trong lần chạy thành công; runner còn khoảng 81 GiB trống sau audit. Đây là số đo của run cụ thể, không bảo đảm lần chạy khác.
 - OSM là dữ liệu cộng đồng; không được diễn giải việc có/không có đối tượng trên OSM thành kết luận pháp lý hay tuyên bố về chủ quyền.
-- Chưa có MBTiles mở rộng, chưa có APK mới và chưa có kiểm thử thiết bị cho coverage phía đông. Trạng thái task: **ĐÃ XÁC ĐỊNH NGUỒN ỨNG VIÊN / CHƯA XÁC MINH NỘI DUNG PBF**.
+- Chưa merge PBF, chưa chạy `osmium check-refs` trên bản hợp nhất, chưa có MBTiles mở rộng, APK mới hoặc kiểm thử thiết bị cho coverage phía đông. Bộ grep tên địa danh đang có 0 hit nên cần kiểm tra inventory tên/tags đầy đủ trước khi quyết định dùng dữ liệu. Trạng thái task: **ĐÃ XÁC MINH SNAPSHOT VÀ EXTRACT ỨNG VIÊN / CHƯA QA MERGE / CHƯA CÓ MBTILES**.
 
 ## Tài liệu tham khảo kỹ thuật
 
