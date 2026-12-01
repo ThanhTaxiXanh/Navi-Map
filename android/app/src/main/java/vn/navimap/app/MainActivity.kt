@@ -227,6 +227,26 @@ class MainActivity : ComponentActivity() {
                     "text-halo-color": "#ffffff",
                     "text-halo-width": 1.5
                   }
+                },
+                {
+                  "id": "administrative-boundary-name",
+                  "type": "symbol",
+                  "source": "local",
+                  "source-layer": "boundary",
+                  "filter": ["has", "name"],
+                  "layout": {
+                    "symbol-placement": "point",
+                    "text-field": ["coalesce", ["get", "name:vi"], ["get", "name"]],
+                    "text-font": ["Noto Sans Regular"],
+                    "text-size": ["interpolate", ["linear"], ["zoom"], 5, 10, 10, 12, 14, 14],
+                    "text-max-width": 10,
+                    "text-allow-overlap": false
+                  },
+                  "paint": {
+                    "text-color": "#51483e",
+                    "text-halo-color": "#ffffff",
+                    "text-halo-width": 1.6
+                  }
                 }
               ]
             }
