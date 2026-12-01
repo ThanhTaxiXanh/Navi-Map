@@ -7,6 +7,7 @@ on:
     paths:
       - .github/workflows/audit-eastern-spratlys-osm-source.yml
       - data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh
+      - data-pipeline/scripts/inventory-osm-candidate-names.py
 
 permissions:
   contents: read
