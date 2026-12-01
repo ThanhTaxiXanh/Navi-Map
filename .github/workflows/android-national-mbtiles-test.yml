@@ -73,6 +73,7 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           import json
+          import subprocess
           from pathlib import Path
           source = Path("android/app/src/main/java/vn/navimap/app/MainActivity.kt").read_text(encoding="utf-8")
           start = source.index('return """', source.index("private fun offlineStyleJson")) + len('return """')
@@ -85,7 +86,9 @@ jobs:
           assert labels == required, (labels, required)
           layer_ids = {layer["id"] for layer in style["layers"]}
           assert {"water-name-labels-vi", "island-labels", "vn-sea-island-overlay-labels"} <= layer_ids
-          print("Offline style JSON valid; all three Vietnamese marine/island labels present.")
+          assert "Nhãn biển đảo: UBND Hoàng Sa" in source, "Missing visible source attribution"
+          print("WIP_SOURCE_COMMIT=" + subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())
+          print("Offline style JSON valid; all three Vietnamese marine/island labels and attribution present.")
           PY
 
       - name: Set up Java
