@@ -1,16 +1,12 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO — phiên 18, đã ghi nhận cài đặt APK quốc gia và nhãn tiếng Việt trên thiết bị
-Phiên số: 18 · AI/mode: GPT-6 · Ngày: 2026-12-01
-Nhánh làm việc tài liệu: main
-Commit main trước phiên 18: 83278db965c1197eda9ffa01862cac17a34d3a63
-Commit khởi tạo phiên 18: bb53c661a78900d8a6164fc24cb7c497fe9fc118
-Commit Handover đối soát: 0d91dd3be466ddde638347b1c1427fa4db8bde2
-Commit Memory phiên 16: 88d2d77946cf4258edcd08bec7131beebb90b65a; Memory phiên 17: 708a00fd81595a8b34044bcb22cf662881f00b98, cập nhật cuối: a7caa8ace8a3b606b405daae9dff0ecd4a3c6ffe
-Commit Handover cập nhật xác minh phiên 17: a0bd304d34dae247df2923075652a6158a7c3448
-Commit Memory phiên 18: f152b9a5ba733dc1db74beaafdace661472ec6d9
-Giai đoạn: GĐ1 — benchmark dữ liệu quốc gia z0–14 và MBTiles checksum đã xác minh; GĐ2 quốc gia chưa nghiệm thu trên Android thật.
-
+Trạng thái: ĐANG CHẠY — phiên 19, xử lý thiếu nhãn Hoàng Sa, Trường Sa và Biển Đông sau xác nhận offline trên Android
+Phiên số: 19 · AI/mode: GPT-6 · Ngày: 2026-12-01
+Nhánh làm việc: main (chỉ tài liệu an toàn; mã/data chưa sửa)
+Commit main trước phiên 19: a6b8b70ba68ff34345bbd3d3cb4ac9adbf478a3e
+Commit khởi tạo phiên 19: đang ghi nhận
+Mục tiêu: xác nhận cổng offline quốc gia theo phản hồi người dùng; truy nguyên nguyên nhân thiếu nhãn biển/đảo trong MBTiles và style; kiểm tra nguồn, license, vị trí và zoom; chỉ tạo lớp phủ khi dữ liệu có căn cứ rõ ràng.
+Rủi ro: không tự ý vẽ/đặt nhãn vùng biển có ý nghĩa địa lý/chủ quyền nếu không xác minh tọa độ, nguồn và attribution. Không merge/rebase/force-push WIP.
 
 ## Mục tiêu phiên 18
 Ghi nhận kết quả chủ dự án đã tải/cài APK national z14 và xác nhận nhãn đường, phường, xã, thành phố, tỉnh đều hiển thị tiếng Việt; đối soát repository/Actions/WIP; phân biệt rõ phần đã kiểm chứng với bài test airplane mode còn cần xác nhận. Không merge WIP hoặc thay đổi mã ứng dụng khi chưa có kết quả offline.
