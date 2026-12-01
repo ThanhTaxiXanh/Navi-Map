@@ -1,0 +1,52 @@
+# Audit nguồn mở rộng coverage MBTiles phía đông Trường Sa
+
+Ngày rà soát: 2026-12-01
+
+## Kết luận hiện tại
+
+- MBTiles quốc gia hiện có bounds `100.60679,6.21835,114.64079,23.50247`; không thể hiện đầy đủ phần phía đông của phạm vi tọa độ Trường Sa được tài liệu Khánh Hòa nêu tới `117°20'E`.
+- Nguyên nhân kỹ thuật có khả năng cao nằm ở **ranh giới cắt của Geofabrik Vietnam extract**, không phải do trường `bounds` của MBTiles bị khai báo thiếu. File `vietnam.poly` hiện hành kết thúc phía đông khoảng `114.6423°E` ở vĩ độ khoảng `11.35°N`; đây là clipping polygon của extract, không phải đường biên quốc gia hay ranh giới chủ quyền.
+- Nguồn OSM mở rộng đáng kiểm tra là Geofabrik **South-East Asia** PBF. Snapshot `sea-261127.osm.pbf` được liệt kê ở mức khoảng 3.4 GB, cùng ngày snapshot với `vietnam-261127.osm.pbf` dùng trong benchmark z0–14. Clipping polygon `sea.poly` bao gồm điểm `117.333333°E, 9.4°N` và vùng kiểm tra `114.65–117.4°E, 6–12.5°N`.
+- Đây mới là xác minh **phạm vi extract nguồn và tính sẵn có của snapshot**, chưa phải bằng chứng rằng PBF thực sự chứa đủ đảo/địa vật tại mọi điểm. Cần chạy audit PBF trước khi build MBTiles mới.
+
+## Nguồn và giấy phép
+
+| Nguồn | Vai trò | Giấy phép / giới hạn |
+|---|---|---|
+| [Geofabrik Vietnam PBF](https://download.geofabrik.de/asia/vietnam/) | Nguồn OSM đang dùng | Dữ liệu OSM theo ODbL 1.0; phải ghi công OpenStreetMap và áp dụng share-alike cho cơ sở dữ liệu phái sinh |
+| [Geofabrik South-East Asia PBF](https://download.geofabrik.de/asia/sea/) | Nguồn OSM ứng viên để lấy phần ngoài clipping Vietnam | Cùng điều kiện ODbL 1.0; trang tải hiện liệt kê PBF cỡ 3.4 GB |
+| [Geofabrik Vietnam clipping polygon](https://download.geofabrik.de/asia/vietnam.poly) | Xác định vùng extract Vietnam hiện tại | Là polygon cắt dữ liệu của Geofabrik, không phải biên giới pháp lý |
+| [Geofabrik SEA clipping polygon](https://download.geofabrik.de/asia/sea.poly) | Xác minh extract SEA bao trùm điểm/phạm vi kiểm tra | Polygon OSM produced work theo ODbL 1.0; không dùng làm đường biên hiển thị |
+| [Geofabrik technical details](https://download.geofabrik.de/technical.html) | Mô tả cách tạo extract và vai trò file .poly | Geofabrik nêu PBF là dữ liệu OSM raw, không lọc; .poly phản ánh clipping boundary |
+| [OpenStreetMap copyright](https://www.openstreetmap.org/copyright) | Điều kiện sử dụng OSM | ODbL 1.0; attribution và share-alike |
+| [Thông tin tọa độ Trường Sa — Khánh Hòa](https://dulichso.khanhhoa.gov.vn/article/bia-chu-quyen-quan-dao-truong-sa-tai-dao-song-tu-tay-va-dao-nam-yet-980) | Chỉ làm căn cứ định vị vùng cần audit | Trang không nêu license tái sử dụng dữ liệu rõ ràng; không sao chép hình học/bản đồ từ nguồn này |
+
+## Phát hiện từ kiểm tra polygon
+
+- Vietnam extract polygon có điểm cực đông đã đọc được khoảng `114.6423°E`; điều này phù hợp với bounds MBTiles hiện tại khoảng `114.64079°E`.
+- SEA polygon được lấy trực tiếp từ kho clipping polygon công khai của Geofabrik. Kiểm tra point-in-polygon cho kết quả **inside** tại `117.333333°E, 9.4°N`, và bốn góc của bbox thử nghiệm `114.65,6.0,117.4,12.5` đều nằm trong polygon.
+- Bbox này chỉ là cửa sổ xử lý dữ liệu để audit, không phải đường biên, vùng biển, hay khẳng định chủ quyền. Cần thu hẹp/cắt chính xác hơn nếu QA cho thấy bbox lấy thừa địa vật ngoài mục tiêu.
+
+## Phương án kỹ thuật đề xuất — chưa chạy
+
+1. Dùng hai snapshot có cùng ngày: `vietnam-261127.osm.pbf` và `sea-261127.osm.pbf`. Tải sidecar MD5, kiểm tra MD5, ghi SHA-256, kích thước và replication timestamp trong header.
+2. Trên PBF SEA, tạo extract phụ cho vùng phía đông bằng Osmium, ví dụ bbox thử nghiệm `114.65,6.0,117.4,12.5`, strategy `complete_ways`. Không dùng strategy `simple`, vì ways có thể thiếu node tham chiếu.
+3. Chỉ thử `osmium merge` extract phụ với Vietnam PBF nếu xác minh được hai input cùng một snapshot/replication timestamp và object trùng ID/version tương thích. Osmium yêu cầu input đã sort và cảnh báo không merge dữ liệu non-history từ các thời điểm khác nhau. Nếu khác timestamp hoặc phát hiện version xung đột, dừng; không ép merge.
+4. Trước Planetiler: kiểm tra `osmium fileinfo --extended`, object ordering, duplicate/version anomalies và `osmium check-refs`; ghi rõ số node/way/relation, bounds thực tế và các đối tượng đảo/đá/rạn có tag trong vùng.
+5. Chỉ khi PBF qua kiểm tra mới benchmark Planetiler z0–14 từ **một PBF đã hợp nhất hợp lệ**, tạo một MBTiles duy nhất. Không vá trực tiếp hàng tile MBTiles cũ và không chỉ sửa metadata bounds.
+6. QA vector tiles tại các điểm đảo/đá có thật trong PBF, nhiều zoom; xác nhận tile có dữ liệu và decode không lỗi. Sau đó mới build APK và thử render/airplane mode trên Android.
+7. Ghi lại dung lượng download 3.4 GB, disk preflight, peak RAM/disk, thời gian, MBTiles size và SHA-256. Nếu runner không đủ tài nguyên hoặc artifact vượt giới hạn, dừng an toàn và thiết kế chia vùng/zoom; không tự giảm zoom.
+
+## Rủi ro và cổng quyết định
+
+- Snapshot cùng ngày chưa tự động chứng minh hai file có cùng replication timestamp; phải đọc header trước merge.
+- Bbox có thể lấy thêm địa vật ở vùng lân cận. Không thêm đường biên biển hoặc polygon chủ quyền để giới hạn dữ liệu.
+- PBF SEA lớn hơn khoảng mười lần PBF Vietnam. Khả năng tải/xử lý trên GitHub runner chưa được benchmark.
+- OSM là dữ liệu cộng đồng; không được diễn giải việc có/không có đối tượng trên OSM thành kết luận pháp lý hay tuyên bố về chủ quyền.
+- Chưa có MBTiles mở rộng, chưa có APK mới và chưa có kiểm thử thiết bị cho coverage phía đông. Trạng thái task: **ĐÃ XÁC ĐỊNH NGUỒN ỨNG VIÊN / CHƯA XÁC MINH NỘI DUNG PBF**.
+
+## Tài liệu tham khảo kỹ thuật
+
+- [Osmium extract manual](https://docs.osmcode.org/osmium/latest/osmium-extract.html): bbox/polygon extraction, strategy `complete_ways` và `smart`.
+- [Osmium merge manual](https://docs.osmcode.org/osmium/latest/osmium-merge.html): input phải sorted; object trùng được giữ một lần; không merge non-history files từ các thời điểm khác nhau.
+- [OSM Foundation attribution guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines): attribution cho map tương tác và derivative database.
