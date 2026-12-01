@@ -1,7 +1,7 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO — phiên 16, đối soát trạng thái repository sau các thay đổi z14 và nhãn tiếng Việt
-Phiên số: 16 · AI/mode: GPT-6 · Ngày: 2026-12-01
+Trạng thái: ĐANG CHẠY — phiên 17, xác minh artifact z14 và kết quả build APK quốc gia
+Phiên số: 17 · AI/mode: GPT-6 · Ngày: 2026-12-01
 Nhánh làm việc tài liệu: main
 Commit main trước phiên: a68b9cd9ac5baf5f77711d6df67496b572f75ac9
 Commit khởi tạo phiên: a68b9cd9ac5baf5f77711d6df67496b572f75ac9
@@ -11,6 +11,9 @@ Giai đoạn: GĐ1 — benchmark dữ liệu quốc gia z0–14 đã tạo artif
 
 ## Mục tiêu phiên 16
 Đọc ba tài liệu nền tảng; đối chiếu 15 commit mới nhất, mọi nhánh WIP, PR và bằng chứng GitHub Actions; sửa thông tin lỗi thời giữa SKILL/Memory/Handover. Không gộp/rebase/ghi đè WIP khi chưa kiểm tra tác động. Sau đối soát mới chọn công việc kỹ thuật tiếp theo.
+
+## Mục tiêu phiên 17
+Đóng các bước xác minh dữ liệu z0–14 và build APK: đọc log benchmark gốc, lấy danh sách Actions runs thực tế, kiểm tra log tải/hash/size/Gradle, xác định chính xác nguồn code APK; đồng bộ Memory/Handover. Không merge WIP và không tự tuyên bố kiểm thử Android thật.
 
 ## Đối soát repository — 2026-12-01
 
