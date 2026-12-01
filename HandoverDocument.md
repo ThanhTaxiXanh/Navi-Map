@@ -13,6 +13,14 @@ Nhánh thử nghiệm app: wip/2026-12-01-sea-island-labels @ 6684baa1a855f96c0b
 Rủi ro còn lại: APK mới chưa được thử trên thiết bị; MBTiles chưa phủ hết phía đông Trường Sa đến 117°20'E. Không merge/rebase/force-push WIP trước khi người dùng xác nhận render và review diff.
 
 
+## Bổ sung phiên 21 — ủy quyền tự chạy Actions
+
+- Chủ dự án yêu cầu AI tự chạy Actions trong các phiên sau, không yêu cầu người dùng vào GitHub bấm thủ công cho workflow phù hợp.
+- Đã ghi quy ước lâu dài trong `Memory.md`: tự chạy build/test/QA/audit/benchmark an toàn; tự theo dõi run, đọc logs/artifacts và cập nhật bàn giao. Giới hạn: không tự phát hành/deploy production, xóa dữ liệu/branch/artifact, thay secrets/permissions/settings, tạo chi phí trả phí hoặc thao tác không đảo ngược; các việc đó cần xác nhận riêng.
+- Để chạy audit ngay, workflow WIP đã thêm trigger push giới hạn nhánh `wip/2026-12-01-eastern-spratlys-audit` và chỉ chạy khi workflow/script thay đổi. Commit kích hoạt: `b374c299a39031c246fcd86f69c96392dbd90171`.
+- Actions run `46650344560`: `in_progress` tại lần kiểm tra cuối; checkout thành công, đang cài Osmium; bước download/extract chưa bắt đầu. Chưa được tuyên bố thành công.
+- Link: https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46650344560
+
 ## Kết quả phiên 21 — audit nguồn coverage phía đông Trường Sa
 
 ### Đối soát
