@@ -1,12 +1,13 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 19, xử lý thiếu nhãn Hoàng Sa, Trường Sa và Biển Đông sau xác nhận offline trên Android
+Trạng thái: ĐANG CHỜ KIỂM THỬ THIẾT BỊ — phiên 19, APK có nhãn biển đảo đã build xanh
 Phiên số: 19 · AI/mode: GPT-6 · Ngày: 2026-12-01
-Nhánh làm việc: main (chỉ tài liệu an toàn; mã/data chưa sửa)
-Commit main trước phiên 19: a6b8b70ba68ff34345bbd3d3cb4ac9adbf478a3e
-Commit khởi tạo phiên 19: đang ghi nhận
-Mục tiêu: xác nhận cổng offline quốc gia theo phản hồi người dùng; truy nguyên nguyên nhân thiếu nhãn biển/đảo trong MBTiles và style; kiểm tra nguồn, license, vị trí và zoom; chỉ tạo lớp phủ khi dữ liệu có căn cứ rõ ràng.
-Rủi ro: không tự ý vẽ/đặt nhãn vùng biển có ý nghĩa địa lý/chủ quyền nếu không xác minh tọa độ, nguồn và attribution. Không merge/rebase/force-push WIP.
+Nhánh làm việc chính: main (chỉ tài liệu, audit script/workflow và workflow test; không tích hợp app code)
+Main HEAD trước cập nhật Handover cuối phiên: 41e68dd1db716352cd77ad87c85a3e0f68f418b1
+Commit khởi tạo phiên 19: 8927a4e21bd18468837edfedb2f2e87f5b630fe6
+Mục tiêu đã đạt: xác nhận offline trên thiết bị theo phản hồi người dùng; xác định nguyên nhân thiếu nhãn; tạo lớp nhãn riêng, có nguồn và attribution; build APK debug xanh.
+Nhánh thử nghiệm app: wip/2026-12-01-sea-island-labels @ 6684baa1a855f96c0b855fb1744dcab04662f65a
+Rủi ro còn lại: APK mới chưa được thử trên thiết bị; MBTiles chưa phủ hết phía đông Trường Sa đến 117°20'E. Không merge/rebase/force-push WIP trước khi người dùng xác nhận render và review diff.
 
 ## Mục tiêu phiên 18
 Ghi nhận kết quả chủ dự án đã tải/cài APK national z14 và xác nhận nhãn đường, phường, xã, thành phố, tỉnh đều hiển thị tiếng Việt; đối soát repository/Actions/WIP; phân biệt rõ phần đã kiểm chứng với bài test airplane mode còn cần xác nhận. Không merge WIP hoặc thay đổi mã ứng dụng khi chưa có kết quả offline.
@@ -135,3 +136,18 @@ So sánh từng nhánh tại snapshot main `9ce0b22dc9b05d5485857d08fbfb36c8b22b
 - Workflow Android run 46639817159 đang chạy; bước tải MBTiles, xác thực SHA-256, đóng gói Noto Sans và kiểm tra JSON style/ba nhãn đều SUCCESS; Gradle build chưa hoàn tất. Run tiếp theo cần chứa commit attribution 6684baa1.
 - Nhánh WIP mới đang diverged so với main (ahead 23 / behind 45 tại snapshot main e2e6b43235916150aca99c461dce41ad770d241a); không merge/rebase. PR #1/#2 vẫn OPEN.
 - Việc còn lại: đợi APK CI xanh, xác nhận SHA/Artifact; cập nhật workflow để log chính xác commit WIP được build nếu cần; người dùng cài APK mới và thử ba nhãn ở chế độ máy bay. Sau đó mới quyết định tích hợp; audit coverage Trường Sa phía đông là task riêng.
+
+
+## Kết quả cuối phiên 19 — chờ kiểm thử APK trên thiết bị
+
+- Người dùng xác nhận APK quốc gia trước đó đã cài được, nhãn đường/phường/xã/thành phố/tỉnh là tiếng Việt và bản đồ vẫn chạy khi bật airplane mode. GĐ2 offline đã có xác nhận thực tế trên thiết bị ở mức này.
+- Audit MBTiles run 46640113615 SUCCESS. Có water_name và place, nhưng không có nhãn Biển Đông/Hoàng Sa/Trường Sa tại các điểm kiểm tra z8–10. Có một số nhãn địa danh đảo nhỏ; không có nhãn tên quần đảo.
+- Bounds MBTiles 100.60679,6.21835,114.64079,23.50247; nguồn Khánh Hòa công bố phạm vi Trường Sa tới 117°20'E. Phần phía đông chưa nằm đầy đủ trong MBTiles.
+- Đã tạo WIP riêng wip/2026-12-01-sea-island-labels, không sửa/merge ba WIP cũ. Source commit 6684baa1a855f96c0b855fb1744dcab04662f65a; thay đổi chính: custom GeoJSON point labels cho “Biển Đông”, “Quần đảo Hoàng Sa (Việt Nam)”, “Quần đảo Trường Sa (Việt Nam)”; water_name chỉ lấy name:vi; place class=island; attribution bổ sung; không có polygon/đường biên.
+- Tài liệu nguồn và cách tính điểm neo ở docs/sea-island-labels.md. Điểm neo chỉ là vị trí đặt chữ, không phải ranh giới. Nguồn chính phủ không nêu license tái sử dụng rõ; không sao chép hình/bản đồ, chỉ dùng thông tin tọa độ dạng sự kiện và ghi nguồn. OSM Wiki CC BY-SA 2.0; OSM base data ODbL.
+- Android run 46640233828 COMPLETED/SUCCESS; checkout source WIP chính xác 6684baa1a855f96c0b855fb1744dcab04662f65a; JSON style, ba nhãn và attribution validate SUCCESS; Gradle assembleDebug SUCCESS. APK artifact 15485851280, 363.024.400 bytes ZIP, SHA-256 f20ef115270d967dbeb4ccad30acaf32f26db545116bd49c1ba8172582b6da62, hết hạn 2026-12-15. Evidence artifact 15484701577 (609 bytes). Link: https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46640233828/artifacts/15485851280
+- Run 46639817159 cũng build xanh nhưng artifact 15486080894 được tạo trước commit attribution, không dùng làm bản gửi thử cuối.
+- WIP mới so với main snapshot 41e68dd1db716352cd77ad87c85a3e0f68f418b1: diverged ahead 24 / behind 49; merge-base 1f9d9926e7238b64179cd97f60a0adcad5c78a53. PR #1/#2 vẫn OPEN. Không merge/rebase.
+- Main chỉ thay đổi tài liệu, audit script/workflow và test workflow; không có app code tích hợp. Memory phiên 19 commit 41e68dd1db716352cd77ad87c85a3e0f68f418b1; SKILL.md không đổi.
+- Bước kế tiếp: người dùng cài APK artifact 15485851280, kiểm tra ba nhãn ở zoom 5–14 và bật airplane mode. Nếu nhãn không xuất hiện hoặc style lỗi, lấy log/ảnh màn hình và sửa tiếp trên WIP. Sau test mới review commit-by-commit để cân nhắc tích hợp. Audit coverage phần phía đông Trường Sa là task độc lập.
+
