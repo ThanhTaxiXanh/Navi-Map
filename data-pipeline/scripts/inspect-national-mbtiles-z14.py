@@ -27,7 +27,7 @@ def tile_xy(lon, lat, zoom):
 
 def decode_tile(blob):
     data = bytes(blob)
-    if data[:2] == b"\\x1f\\x8b":
+    if data[:2] == b"\x1f\x8b":
         data = gzip.decompress(data)
     return decode(data)
 
