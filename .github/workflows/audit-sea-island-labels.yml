@@ -1,0 +1,57 @@
+name: Audit Hoang Sa, Truong Sa and Bien Dong labels
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/audit-sea-island-labels.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: navi-map-sea-island-label-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout audit script
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Download previously validated national MBTiles
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          artifact-ids: "15455433626"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: "46580133291"
+          path: benchmark-artifact
+
+      - name: Verify MBTiles checksum and inspect marine/island labels
+        run: |
+          set -euo pipefail
+          MBTILES="benchmark-artifact/benchmark-data/vietnam-national-z0-14.mbtiles"
+          test -s "$MBTILES"
+          printf '%s  %s\\n' "46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506" "$MBTILES" | sha256sum --check -
+          python3 -m venv .audit-venv
+          .audit-venv/bin/pip install --disable-pip-version-check --only-binary=:all: "mapbox-vector-tile==2.2.0"
+          .audit-venv/bin/python data-pipeline/scripts/audit-sea-island-labels.py "$MBTILES" | tee sea-island-label-audit.txt
+
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: navi-map-sea-island-label-audit
+          path: sea-island-label-audit.txt
+          if-no-files-found: warn
+          retention-days: 14
