@@ -12,6 +12,14 @@
 - Architecture unchanged: Kotlin/Compose + MapLibre Native + self-built MBTiles; no polygons/maritime boundaries/claims added. Attribution and anchor/source/licensing notes are in docs/sea-island-labels.md. SKILL.md unchanged.
 - Next: optional install main-built APK artifact 15488716895 to verify exact main package on device; then continue separate audit/remediation of eastern Trường Sa data coverage and remaining offline architecture tasks.
 
+## Trạng thái hiện tại — phiên 21 (2026-12-01)
+- Đã đối soát 15 commit mới nhất; main trước phiên `f44245240f5adc40bdf29b7799edb1871350641f`; commit mở phiên cập nhật Handover `9dc05e75a55512446c33a9999b43bb55ce6706d3`.
+- Đã xác minh bốn WIP đều diverged so với main và giữ nguyên; PR #1/#2 vẫn OPEN. WIP mới `wip/2026-12-01-eastern-spratlys-audit` được tạo riêng từ main, không sửa WIP cũ.
+- Audit nguồn: Geofabrik Vietnam clipping polygon chỉ vươn tới khoảng 114.6423°E; Geofabrik South-East Asia clipping polygon bao gồm điểm kiểm tra 117.333333°E, 9.4°N và bbox thử nghiệm 114.65–117.4°E, 6–12.5°N. Đây chỉ là phạm vi extract, không phải biên giới/ranh giới chủ quyền.
+- Geofabrik SEA snapshot `sea-261127.osm.pbf` cỡ ~3.4 GB được liệt kê cùng snapshot date với Vietnam `vietnam-261127.osm.pbf`. Dữ liệu OSM theo ODbL 1.0; cần attribution và share-alike.
+- Đã thêm `docs/eastern-spratlys-coverage-audit.md` trên main và WIP script/workflow manual-only để kiểm checksum, fileinfo, extract `complete_ways` và kiểm kê đối tượng đảo/đá/rạn. Workflow chưa chạy; nội dung PBF, replication timestamp và tính tương thích merge vẫn CHƯA XÁC MINH.
+- Không sửa MBTiles/app/style; không merge PBF, không chạy Planetiler, không tạo APK mới. Bounds thực tế vẫn `100.60679,6.21835,114.64079,23.50247`.
+
 ## Việc hôm nay
 ## Đối soát repository — phiên 14 (2026-12-01)
 - [x] Đọc đầy đủ SKILL.md, Memory.md và HandoverDocument.md trên main.
