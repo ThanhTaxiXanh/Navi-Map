@@ -39,10 +39,10 @@ Giai đoạn: GĐ1 — benchmark dữ liệu quốc gia z0–14 đã tạo artif
 Commit mới nhất chỉ sửa comment trong workflow `.github/workflows/android-national-mbtiles-test.yml` để comment cuối file hợp lệ; commit diff đã kiểm tra trực tiếp.
 
 ### 3. Nhánh WIP và PR
-So sánh từng nhánh với main hiện tại `a68b9cd9...`:
-- `wip/2026-11-30-offline-glyphs`: diverged, ahead 20 / behind 26; merge-base `7e932f30271232c0249b6f4992c20a880e2d0e1b`. Khác biệt gồm workflow MBTiles khu vực, MainActivity, font/style và docs.
-- `wip/2026-12-01-national-benchmark`: diverged, ahead 40 / behind 26; cùng merge-base `7e932f30271232c0249b6f4992c20a880e2d0e1b`. Khác biệt gồm workflow/script benchmark quốc gia, QA MVT và docs.
-- `wip/2026-12-01-national-z14-benchmark`: diverged, ahead 21 / behind 17; merge-base `1f9d9926e7238b64179cd97f60a0adcad5c78a53`. Khác biệt gồm workflow/script z14, QA MVT, MainActivity/style và docs.
+So sánh từng nhánh với main hiện tại `9ce0b22dc9b05d5485857d08fbfb36c8b22b72f4` (sau 3 commit tài liệu của phiên 16):
+- `wip/2026-11-30-offline-glyphs`: diverged, ahead 20 / behind 29; merge-base `7e932f30271232c0249b6f4992c20a880e2d0e1b`. Khác biệt gồm workflow MBTiles khu vực, MainActivity, font/style và docs.
+- `wip/2026-12-01-national-benchmark`: diverged, ahead 40 / behind 29; cùng merge-base `7e932f30271232c0249b6f4992c20a880e2d0e1b`. Khác biệt gồm workflow/script benchmark quốc gia, QA MVT và docs.
+- `wip/2026-12-01-national-z14-benchmark`: diverged, ahead 21 / behind 20; merge-base `1f9d9926e7238b64179cd97f60a0adcad5c78a53`. Khác biệt gồm workflow/script z14, QA MVT, MainActivity/style và docs.
 - PR #1 (Noto Sans/offline labels) và PR #2 (national benchmark z0–11) vẫn OPEN theo truy vấn PR mở; không merge. Hai PR không đại diện cho nhánh z14 mới.
 - Không merge, rebase, force-push hoặc xóa WIP trong phiên đối soát.
 
