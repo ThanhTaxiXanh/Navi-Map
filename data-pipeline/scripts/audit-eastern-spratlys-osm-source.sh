@@ -63,7 +63,13 @@ osmium tags-filter "$REGION_PBF" \
   --output="$CANDIDATES_PBF" --verbose 2>&1 | tee "$LOG_DIR/island-candidate-filter.log"
 osmium fileinfo --extended "$CANDIDATES_PBF" | tee "$LOG_DIR/island-candidate-fileinfo.txt"
 
-# Preserve a compact list of candidate objects whose tags contain known local or English names.
+# Inventory every candidate's complete set of name variants and relevant feature tags.
+osmium cat --output-format=opl "$CANDIDATES_PBF" \
+  | python3 data-pipeline/scripts/inventory-osm-candidate-names.py \
+      > "$LOG_DIR/candidate-name-inventory.tsv" \
+      2> "$LOG_DIR/candidate-name-inventory-summary.txt"
+
+# Keep the previous targeted-name check as a secondary, human-readable cross-check.
 osmium cat --output-format=opl "$CANDIDATES_PBF" \
   | grep -Ei 'Song T|Nam Y|An Bang|Da Tay|Spratly|Truong Sa|Trường Sa|Nam Yết|Đá Tây|Song Tử' \
   > "$LOG_DIR/known-name-hits.txt" || true
