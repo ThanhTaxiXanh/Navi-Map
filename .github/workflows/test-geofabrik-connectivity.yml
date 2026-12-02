@@ -1,11 +1,6 @@
 name: Test Geofabrik download endpoint connectivity
 
 on:
-  push:
-    branches:
-      - wip/2026-12-01-eastern-spratlys-audit
-    paths:
-      - .github/workflows/test-geofabrik-connectivity.yml
   workflow_dispatch:
 
 permissions:
