@@ -1,3 +1,9 @@
+## Phiên 31 — retry audit do Geofabrik từ chối kết nối (2026-12-03, đang chạy)
+
+- Run 46987616497 attempt 1 FAILURE trước khi tải dữ liệu: curl tới https://download.geofabrik.de/asia/sea/sea-261127.osm.pbf liên tục trả curl (7) connection refused; cùng kết quả không có dữ liệu nào được tải/kiểm tra. Artifact 15663071901 chỉ 980 bytes, ZIP SHA-256 d054143f5c5ae983ff77b5d61abb3fafabdcf78db4f97e6a3ac559b45041dabe, chứa 3 log preflight; không có PBF/QA outputs. Đây là lỗi mạng runner↔Geofabrik, không phải kết luận dữ liệu OSM lỗi.
+- Đã gọi rerun riêng job thất bại; attempt 2 bắt đầu 2026-12-02T22:46:37Z, job 143848109319. Setup, checkout, Osmium 1.16.0 và preflight/unit tests đều SUCCESS; bước Audit matching Geofabrik snapshots IN_PROGRESS tại lần kiểm tra gần nhất. Source SHA vẫn cd34592fcf7687be33b3cdd2650a618f4d9499f9; không đổi code hay trigger.
+- Tiếp tục poll attempt 2 đến terminal; chỉ khi có artifact/log với checksum, smart extract, candidate check-refs và overlap QA mới kết luận. Workflow audit vẫn manual-only. Không chạy thêm job song song.
+
 ## Phiên 31 — phân loại reference integrity và chạy lại smart extract (2026-12-03, đang chạy)
 
 - Đã đọc SKILL.md, Memory.md, HandoverDocument.md; đối soát 15 commits gần nhất, 6 branches, Actions gần nhất và PR #1/#2. Main đầu phiên 09479a857941b1601112991009197842c98a1706; mở Handover phiên 31 bằng commit 7ad59a5159062feb736e27c5ae317dde9268fc9b. PR #1/#2 vẫn OPEN; không thay đổi các WIP khác.
