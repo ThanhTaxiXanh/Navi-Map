@@ -1,0 +1,54 @@
+name: Audit OSM source coverage east of Spratlys (manual)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - wip/2026-12-01-eastern-spratlys-audit
+    paths:
+      - data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: navi-map-eastern-spratlys-source-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Inspect Geofabrik SEA source extract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: wip/2026-12-01-eastern-spratlys-audit
+          persist-credentials: false
+
+      - name: Install pinned Osmium tool
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes osmium-tool=1.16.0-1build1
+          osmium --version
+
+      - name: Validate audit scripts before downloading data
+        run: |
+          bash -n data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh
+          python3 -m py_compile data-pipeline/scripts/inventory-osm-candidate-names.py
+          python3 -m unittest discover -s data-pipeline/tests -p 'test_inventory_osm_candidate_names.py' -v
+
+      - name: Audit matching Geofabrik snapshots
+        run: bash data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh
+
+      - name: Upload audit logs only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: navi-map-eastern-spratlys-osm-source-audit
+          path: audit-logs/
+          if-no-files-found: warn
+          retention-days: 7
