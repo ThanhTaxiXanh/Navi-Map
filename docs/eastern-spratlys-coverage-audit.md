@@ -176,3 +176,27 @@ Theo [tài liệu chính thức Osmium extract](https://docs.osmcode.org/osmium/
 - Kết luận cổng snapshot overlap: **PASS**. Đây là bằng chứng mạnh rằng SEA snapshot có thể thay thế Vietnam snapshot trong vùng đối chiếu mà không làm mất hoặc thay đổi object Vietnam; chưa phải xác nhận merge an toàn toàn cục, vì vùng trích dùng complete_ways và bounds mở rộng theo tham chiếu.
 - Chưa chạy osmium merge, chưa chạy osmium check-refs -r trên dữ liệu hợp nhất, chưa chạy Planetiler, chưa tạo MBTiles/APK. Không thay đổi app, không merge WIP vào main, không publish/deploy.
 - Bước tiếp theo: kiểm tra referential integrity của input/extract và thiết kế nguồn tile pipeline dùng một snapshot SEA duy nhất hoặc extract phù hợp; chỉ tạo MBTiles mới sau khi review candidate names, check-refs và xác định clipping window chính xác. Không ghép nguyên SEA PBF 3.7 GB với Vietnam PBF một cách mù quáng.
+
+
+## Phiên 31 — phân loại reference integrity và smart extract (2026-12-03)
+
+### Audit nguồn snapshot 261127 — run 46905958866
+
+- Run [46905958866](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46905958866) kết thúc FAILURE tại commit WIP 3302cc310740670bbdfe6f47464e7d9f27420b09; artifact [15630917962](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46905958866/artifacts/15630917962), ZIP 29.064 bytes, SHA-256 `0e1f9b735e1eddc46b745db13c3095844e714eeb918c7a81a705ea2e3a355921`, hết hạn 2026-12-09 16:21 UTC.
+- SEA/Vietnam downloads đều hoàn tất; MD5 sidecar PASS. SHA-256 và size khớp các lần audit trước: SEA 3.698.183.742 bytes, `e6c3c9c79f7b62fed1378d0baf2c122403aa582998d2f948378ddf4ff704df33`; Vietnam 334.653.206 bytes, `7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38`.
+- `osmium check-refs --check-relations` báo:
+  - SEA: thiếu 526 nodes, 74.231 ways, 2.295 relations được tham chiếu từ relations.
+  - Vietnam: thiếu 347 nodes, 39.905 ways, 2.190 relations được tham chiếu từ relations.
+  - Eastern extract strategy `complete_ways`: thiếu 77 nodes, 13.220 ways, 269 relations được tham chiếu từ relations.
+  - **Cả ba file đều có 0 node thiếu trong ways.**
+- Snapshot overlap vẫn PASS: 51.767.453 shared IDs; version/content/metadata mismatch đều 0; right_only=0; left_only=37.259.977. Đây là kiểm tra tương thích theo object, không phải merge.
+- Diễn giải: [Osmium check-refs manual](https://docs.osmcode.org/osmium/latest/osmium-check-refs.html) quy định không có `-r` chỉ kiểm tra node references trong ways; `-r` mới kiểm tra thêm relation members. [Osmium extract manual](https://docs.osmcode.org/osmium/latest/osmium-extract.html) ghi rõ `complete_ways` làm ways reference-complete nhưng relations không được bảo đảm đầy đủ; referential integrity thường bị phá vỡ ở regional extracts. Do đó không dùng mọi missing relation member trên Geofabrik extracts làm bằng chứng PBF hỏng. Vẫn phải kiểm tra riêng các relation candidate sẽ dùng để tạo geometry.
+- Không merge, không chạy Planetiler, không tạo MBTiles/APK.
+
+### Điều chỉnh QA trên WIP và lượt audit tiếp theo
+
+- WIP script commit `2137acd8f47256da61331b508d9e11c025b95fa4`: tách node→way check thành hard gate; relation check trên SEA/Vietnam/eastern extract được giữ như diagnostic; chuyển eastern extract sang `smart` (mặc định hoàn thiện multipolygon relations); thêm `check-refs -r` riêng cho candidate PBF làm hard gate.
+- Test run [46987539665](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46987539665) SUCCESS: Bash syntax, Python compile và 10/10 unit tests PASS.
+- Audit run [46987616497](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46987616497) được kích hoạt một lần từ WIP source commit `cd34592fcf7687be33b3cdd2650a618f4d9499f9`; setup, checkout, Osmium 1.16.0 và preflight PASS; bước audit dữ liệu đang chạy tại thời điểm ghi nhận.
+- Workflow audit đã trở lại manual-only ở WIP commit `dcb27a9063fe033b0667bf0aec6f042bf0742fb2`; không có push trigger thường trực.
+- Chưa có kết quả smart extract/candidate relation QA mới; không dùng run đang chạy làm bằng chứng PASS. Bước tiếp theo: theo dõi run 46987616497 đến terminal, đọc candidate check-refs và overlap QA artifact; chỉ khi candidate relation integrity PASS mới cân nhắc pipeline dữ liệu tiếp.
