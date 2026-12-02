@@ -1,8 +1,8 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO — đã sửa độ bền tải Geofabrik trên WIP; chờ lần chạy xác minh tiếp theo
-Phiên số: 25 · AI/mode: GPT-6 · Ngày: 2026-12-02
-Main HEAD đầu phiên 25: 08ea2f964a09fda173b9d500bc339fc67688d4c2
+Trạng thái: ĐANG CHẠY — kiểm kê parser OPL đã sửa và đang chạy lại audit snapshot thực tế
+Phiên số: 26 · AI/mode: GPT-6 · Ngày: 2026-12-02
+Main HEAD đầu phiên 26: e080e55a6f7afbfdaba0c4e4bc22c8beca8576bc
 Mục tiêu: rà soát commit be0f445, phân loại lỗi workflow và khắc phục độ bền tải snapshot Geofabrik.
 Đối soát: commit be0f445 chỉ thay đổi path trigger. Run 46715392094 attempt 3 tải SEA PBF và MD5 thành công, nhưng snapshot kế tiếp nhận HTTP 502/503 (curl exit 22). WIP đã tăng retry và thêm preflight cú pháp; chưa dispatch lại do đã dùng hết 2 lần retry hạ tầng.
 Rủi ro: rerun audit sẽ tải lại snapshot SEA ~3.7 GB; chưa có thay đổi sản phẩm, không publish/deploy.
@@ -318,4 +318,15 @@ So sánh từng nhánh tại snapshot main `9ce0b22dc9b05d5485857d08fbfb36c8b22b
 - WIP mới so với main snapshot 41e68dd1db716352cd77ad87c85a3e0f68f418b1: diverged ahead 24 / behind 49; merge-base 1f9d9926e7238b64179cd97f60a0adcad5c78a53. PR #1/#2 vẫn OPEN. Không merge/rebase.
 - Main chỉ thay đổi tài liệu, audit script/workflow và test workflow; không có app code tích hợp. Memory phiên 19 commit 41e68dd1db716352cd77ad87c85a3e0f68f418b1; SKILL.md không đổi.
 - Bước kế tiếp: người dùng cài APK artifact 15485851280, kiểm tra ba nhãn ở zoom 5–14 và bật airplane mode. Nếu nhãn không xuất hiện hoặc style lỗi, lấy log/ảnh màn hình và sửa tiếp trên WIP. Sau test mới review commit-by-commit để cân nhắc tích hợp. Audit coverage phần phía đông Trường Sa là task độc lập.
+
+
+## Phiên 26 — sửa parser OPL và chạy lại kiểm kê nguồn (đang chạy)
+
+- Kết quả attempt 5 của run cũ 46715392094 SUCCESS; job 143312964862. SEA/Vietnam snapshot 261127 tải thành công, MD5 PASS; artifact 15589731809 (22.194 bytes, SHA-256 14991b19dc780cee6f2cc89fdadf15b32a0a909307287dd1e65e5f7e40f98f65). Tuy nhiên đọc artifact phát hiện parser cũ dùng URL unquote trong khi OPL dùng %HEX% cho từng Unicode code point và tags nhiều cặp phân tách bằng dấu phẩy. Vì vậy giá trị tên bị giải mã sai và nhiều tag bị gộp vào value. Không dùng inventory artifact cũ làm bằng chứng nội dung.
+- Đã viết lại data-pipeline/scripts/inventory-osm-candidate-names.py để parse trường T duy nhất, split tag bằng comma/equals trước khi decode %HEX%, xuất UTF-8 và TSV đúng; tách số tổng đối tượng PBF khỏi số đối tượng thực sự mang tag candidate. Thêm 3 unit tests trong data-pipeline/tests/test_inventory_osm_candidate_names.py.
+- GitHub Actions test-only run 46856061386 SUCCESS tại commit f141fc83d87ea821368effa9ec1170d1e0830e89: Bash syntax, Python compile và 3 unit tests PASS. Run 46856112489 cũng SUCCESS cho commit comment docs 1737d2142d48f27412d2ebfb26e2fdc4941800c0.
+- Cập nhật audit shell để tự chạy bash -n, py_compile và unittest trước khi tải dữ liệu; tăng retry Geofabrik vẫn giữ nguyên. Nhánh WIP đã được kích hoạt one-shot audit rồi khôi phục workflow về workflow_dispatch manual-only.
+- Audit mới run 46856212456 (event push do trigger one-shot), head 1769368ae93003c3b6ce2caa19ef804d1a1e9222; job 143373329901 đã qua setup, checkout, cài Osmium và bước preflight, hiện đang tải/kiểm kê nguồn. Chưa có kết quả terminal/artifact mới.
+- Main đã có lightweight test workflow .github/workflows/test-osm-inventory.yml; không có thay đổi app code. WIP audit workflow đã trả về manual-only ở commit ea92ae51b5a1277b147d1064f73a322c22a1a698. Không merge/rebase/force-push WIP; không tạo MBTiles/APK, không publish/deploy.
+- Bước tiếp theo: theo dõi run 46856212456 tới terminal; kiểm tra artifact mới và xác nhận TSV có Unicode/field tags tách đúng. Sau đó cập nhật docs/eastern-spratlys-coverage-audit.md, Memory và Handover; chưa merge PBF cho đến khi QA object/version/reference được phê duyệt.
 
