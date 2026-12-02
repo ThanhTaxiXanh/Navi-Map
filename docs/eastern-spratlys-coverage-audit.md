@@ -200,3 +200,23 @@ Theo [tài liệu chính thức Osmium extract](https://docs.osmcode.org/osmium/
 - Audit run [46987616497](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46987616497) được kích hoạt một lần từ WIP source commit `cd34592fcf7687be33b3cdd2650a618f4d9499f9`; setup, checkout, Osmium 1.16.0 và preflight PASS; bước audit dữ liệu đang chạy tại thời điểm ghi nhận.
 - Workflow audit đã trở lại manual-only ở WIP commit `dcb27a9063fe033b0667bf0aec6f042bf0742fb2`; không có push trigger thường trực.
 - Chưa có kết quả smart extract/candidate relation QA mới; không dùng run đang chạy làm bằng chứng PASS. Bước tiếp theo: theo dõi run 46987616497 đến terminal, đọc candidate check-refs và overlap QA artifact; chỉ khi candidate relation integrity PASS mới cân nhắc pipeline dữ liệu tiếp.
+
+
+## Phiên 31 — audit smart extract và candidate relation integrity (2026-12-03)
+
+Run [46987616497](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46987616497), attempt 2, job 143848109319, hoàn tất SUCCESS; checkout đúng source SHA `cd34592fcf7687be33b3cdd2650a618f4d9499f9`. Artifact `15667312998`, 43.984 bytes, SHA-256 ZIP `920a0fd41c3c56f437f5f284901626ca1711fa5a2efe99c5c7c113af1629be7f`, hết hạn 2026-12-09T23:33:42Z. Attempt 1 chỉ là lỗi kết nối trước download; không dùng làm kết quả QA.
+
+### Nguồn và snapshot
+- SEA PBF: 3.698.183.742 bytes, MD5 sidecar PASS, SHA-256 `e6c3c9c79f7b62fed1378d0baf2c122403aa582998d2f948378ddf4ff704df33`; replication sequence 398.
+- Vietnam PBF: 334.653.206 bytes, MD5 sidecar PASS, SHA-256 `7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38`; replication sequence 4983.
+- Cả hai có replication timestamp chính xác `2026-11-27T21:21:21Z`; node→way integrity PASS (missing nodes in ways = 0).
+- `check-refs -r` vẫn báo relation members thiếu ở regional/source extracts: SEA 526 nodes, 74.231 ways, 2.295 relations; Vietnam 347 nodes, 39.905 ways, 2.190 relations. Đây được giữ là PARTIAL_REVIEW/diagnostic, không tự động xem là hỏng nguồn.
+
+### Smart extract và candidate gate
+- Eastern bbox audit `114.65,6.0,117.4,12.5`, Osmium 1.16.0 strategy `smart` (default multipolygon relation completion) hoàn tất trong 1 phút 41 giây, peak memory 4.008 MB; output 7.808.283 bytes, 1.207.305 nodes, 53.113 ways, 1.048 relations. Data bbox rộng hơn cửa sổ do các đối tượng hoàn thiện/tham chiếu; không phải ranh giới pháp lý.
+- Candidate filter `place=island`, `place=islet`, `natural=reef` tạo PBF 2.056.803 bytes, gồm 340.395 nodes, 3.235 ways, 148 relations. `osmium check-refs -r` trên candidate PBF PASS: missing nodes/ways/relations in relations = 0; nodes in ways missing = 0. Đây là cổng relation integrity cụ thể cho tập ứng viên đã lọc.
+- Inventory TSV có 3.045 hàng object được liệt kê; 64 hàng có `name:vi` và thuộc các candidate có tag phù hợp. Summary ghi 1.486 objects mang candidate tags và 495 objects có name tags trong PBF candidate/inventory. Đây là ứng viên OSM cần rà soát từng đối tượng, không phải danh sách địa danh đã xác minh authoritative; không tự động đưa tên vào style/overlay.
+- Snapshot overlap QA PASS: 51.767.453 shared object IDs; version/content/metadata mismatch = 0; right_only = 0; left_only = 37.259.977. Chứng minh tính nhất quán của các object trùng trong vùng overlap, không phải thao tác merge PBF.
+- Audit status: source extract, candidate inventory, candidate relation integrity và overlap QA đã hoàn tất. Source relation completeness vẫn PARTIAL_REVIEW; smart extract mặc định chỉ hoàn thiện multipolygon, không bảo đảm mọi loại relation. Không merge PBF, không chạy Planetiler, không tạo MBTiles/APK, không publish/deploy.
+
+Artifact logs chỉ chứa log/TSV/JSON, không chứa PBF. Workflow audit đã khôi phục manual-only ở WIP HEAD `dcb27a9063fe033b0667bf0aec6f042bf0742fb2`. Test workflow `46987539665` SUCCESS, 10/10 unit tests PASS; Bash/Python preflight PASS.
