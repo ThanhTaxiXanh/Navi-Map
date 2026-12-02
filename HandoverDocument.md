@@ -1,11 +1,11 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — kiểm kê parser OPL đã sửa và đang chạy lại audit snapshot thực tế
+Trạng thái: ĐÃ XONG PHIÊN 26 — parser OPL đã sửa, audit snapshot và inventory đã SUCCESS; chờ QA đối chiếu object/version/reference
 Phiên số: 26 · AI/mode: GPT-6 · Ngày: 2026-12-02
 Main HEAD đầu phiên 26: e080e55a6f7afbfdaba0c4e4bc22c8beca8576bc
-Mục tiêu: rà soát commit be0f445, phân loại lỗi workflow và khắc phục độ bền tải snapshot Geofabrik.
-Đối soát: commit be0f445 chỉ thay đổi path trigger. Run 46715392094 attempt 3 tải SEA PBF và MD5 thành công, nhưng snapshot kế tiếp nhận HTTP 502/503 (curl exit 22). WIP đã tăng retry và thêm preflight cú pháp; chưa dispatch lại do đã dùng hết 2 lần retry hạ tầng.
-Rủi ro: rerun audit sẽ tải lại snapshot SEA ~3.7 GB; chưa có thay đổi sản phẩm, không publish/deploy.
+Mục tiêu phiên 26: sửa parser OPL, xác minh lại inventory từ snapshot Geofabrik 261127, cập nhật báo cáo và bàn giao bước QA merge.
+Kết quả: run 46856212456 SUCCESS, job 143373329901, checkout WIP HEAD 1769368ae93003c3b6ce2caa19ef804d1a1e9222; preflight Bash/Python và 3 unit tests PASS; tải cả hai PBF, MD5 PASS, timestamp replication khớp; parser OPL sửa đúng Unicode và tag splitting. Artifact 15600892004, ZIP SHA-256 9fc5c91457b99374eda0fdf943c3eab35256ce8c604094ec0eee41e1a984e7da.
+Kết quả inventory: 88.836 đối tượng PBF tổng (bao gồm đối tượng tham chiếu); 1.028 đối tượng mang thẻ island/islet/reef; 295 đối tượng candidate có tên; 28 đối tượng candidate có name:vi. Chưa merge PBF, chưa check-refs trên bản hợp nhất, chưa chạy Planetiler, chưa tạo MBTiles/APK. Không publish/deploy.
 Main HEAD đầu phiên 23: dfdae0bd7ba790f6fc1a5016a0f95261b5015237
 Mục tiêu phiên: hoàn tất inventory tên và tags trên PBF ứng viên đã trích xuất; đánh giá dữ liệu có đủ căn cứ cho merge QA hay không.
 Rủi ro: hai Actions run đã được tạo trước khi workflow chuyển manual-only; run đầu chưa chứa parser name:* mới, run thứ hai cần xác minh checkout HEAD mới nhất. Chưa merge PBF, chưa tạo MBTiles/APK, không thêm ranh giới/claim.
@@ -330,3 +330,12 @@ So sánh từng nhánh tại snapshot main `9ce0b22dc9b05d5485857d08fbfb36c8b22b
 - Main đã có lightweight test workflow .github/workflows/test-osm-inventory.yml; không có thay đổi app code. WIP audit workflow đã trả về manual-only ở commit ea92ae51b5a1277b147d1064f73a322c22a1a698. Không merge/rebase/force-push WIP; không tạo MBTiles/APK, không publish/deploy.
 - Bước tiếp theo: theo dõi run 46856212456 tới terminal; kiểm tra artifact mới và xác nhận TSV có Unicode/field tags tách đúng. Sau đó cập nhật docs/eastern-spratlys-coverage-audit.md, Memory và Handover; chưa merge PBF cho đến khi QA object/version/reference được phê duyệt.
 
+
+
+## Phiên 26 — kết quả cuối cùng (2026-12-02)
+
+- Parser OPL đã sửa: tách các cặp tag trong trường T theo dấu phẩy và dấu bằng trước khi giải mã %HEX% thành Unicode code point; TSV dùng tab/newline thật. 3 unit tests PASS.
+- Audit run 46856212456 SUCCESS; job 143373329901; WIP source HEAD 1769368ae93003c3b6ce2caa19ef804d1a1e9222. Artifact 15600892004, 26.375 bytes, SHA-256 9fc5c91457b99374eda0fdf943c3eab35256ce8c604094ec0eee41e1a984e7da, expires 2026-12-09. Link: https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46856212456/artifacts/15600892004
+- TSV SHA-256: 4cf4a5aa3757a978d0d05b6ad52165a3058b3f2517e6df7cc54b924a298f4fcb. SEA PBF SHA-256 e6c3c9c79f7b62fed1378d0baf2c122403aa582998d2f948378ddf4ff704df33 (3,698,183,742 bytes), Vietnam PBF SHA-256 7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38 (334,653,206 bytes); cả hai MD5 sidecar PASS và replication timestamp cùng 2026-11-27T21:21:21Z.
+- Candidate PBF: 88.836 objects tổng (bao gồm references); 1.028 đối tượng có tags candidate = 53 place=island, 211 place=islet, 764 natural=reef; 295 trong 1.028 có tên; 28 candidate có name:vi. Không diễn giải name tags thành xác nhận pháp lý/chủ quyền.
+- Nhánh WIP audit giữ manual-only; test workflow nhẹ ở main. Không merge/rebase/force-push WIP, không merge PBF, không check-refs merged dataset, không Planetiler/MBTiles/APK. Next: rà soát 295 candidate đã đặt tên theo loại/ID/nguồn; xác minh duplicate object IDs và version/reference consistency giữa SEA/Vietnam snapshots; chỉ sau QA mới lập kế hoạch merge.
