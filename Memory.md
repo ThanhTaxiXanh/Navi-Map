@@ -1,3 +1,15 @@
+## Phiên 30 — khôi phục kết nối Geofabrik, audit đang chạy (2026-12-02)
+
+- Đã đọc SKILL.md, Memory.md, HandoverDocument.md theo thứ tự; đối soát 15 commits, 5 WIP branches, 15 Actions runs và PR #1/#2. PR #1/#2 vẫn OPEN; không sửa các WIP khác.
+- Main đầu phiên d6ee13114b3b891bc403d4c805860c96a2edeac5; commit mở Handover phiên 30 d6c6e6bc9c67d3d0017a1d10509fa50260a681ef.
+- Geofabrik đã tái cấu trúc download directories trong tháng 11/2026, nhưng không suy luận path mới từ ví dụ khác. Workflow probe 46905831208, job 143547610543 SUCCESS: HEAD HTTP 200 cho SEA https://download.geofabrik.de/asia/sea/sea-261127.osm.pbf và Vietnam https://download.geofabrik.de/asia/vietnam/vietnam-261127.osm.pbf; hai URL giả định thêm cấp thư mục trả HTTP 404. Không tải PBF trong probe; giữ nguyên URL trong script.
+- Tạo workflow probe .github/workflows/test-geofabrik-connectivity.yml ở WIP commit 468dbead66133788a1281aa923d75f8d72928e06; sau khi chạy thành công chuyển về manual-only ở commit 999ec0c923ec01fb0d699807f29921e5390d20d3.
+- Sau probe, kích hoạt audit một lần bằng push path trigger ở commit 3302cc310740670bbdfe6f47464e7d9f27420b09. Run 46905958866, job 143548064171, checkout pin commit 3302cc310740670bbdfe6f47464e7d9f27420b09. Setup, checkout, Osmium 1.16.0, Bash/Python preflight và 10 unit tests PASS; bước audit dữ liệu còn IN_PROGRESS tại lần kiểm tra cuối. Chưa có kết luận tải/check-refs/overlap, chưa có artifact.
+- Đã khôi phục audit workflow về manual-only ở WIP commit d6db73adcd4a0bc9cf0941826af86d7429056585. Không có trigger push thường trực.
+- Main docs audit cập nhật commit 8e41aaa196a93ba83b3edf41d6ac784b1ff16f9c ghi kết quả probe và run đang chạy.
+- Geofabrik blog thông báo thay đổi cấu trúc thư mục; thực tế HEAD probe chứng minh URL snapshot cũ hiện trả 200, đường dẫn lồng thêm thư mục trả 404. Osmium check-refs cần ~1 bit/node, full planet ~860 MB (ước tính tài liệu 2020), thêm chút cho relations; input phải theo thứ tự nodes/ways/relations.
+- Việc tiếp theo ngay: poll run 46905958866 tới terminal; lấy logs/artifact, kiểm tra từng file check-refs, audit-info.txt, snapshot-overlap-qa.json, xác minh checksum và QA. Nếu eastern extract thiếu relation do complete_ways, phân biệt extract incompleteness với lỗi source; không merge/Planetiler/MBTiles.
+- Không merge WIP/PBF, không tạo MBTiles/APK, không publish/deploy, không thao tác điện thoại.
 ## Kết quả phiên 29 — rà soát tên và audit tham chiếu OSM (2026-12-02)
 
 - Đã đọc SKILL.md, Memory.md, HandoverDocument.md theo thứ tự; đối soát 15 commit gần nhất, 6 nhánh, 15 Actions runs và PR #1/#2. PR #1/#2 vẫn OPEN; không thay đổi các WIP khác.
