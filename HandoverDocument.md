@@ -14,6 +14,12 @@ Run trước: 46905958866 FAILURE sau khi hoàn tất dữ liệu; artifact 1563
 - Tiếp theo: rà soát workflow/script trên WIP, thiết kế QA metrics có thể tái lập; thêm tests cho parser trạng thái check-refs; cân nhắc smart extract cho multipolygon/boundary nếu tài liệu và benchmark hỗ trợ; chạy test workflow rồi audit lại khi an toàn. WIP workflow phải manual-only sau lượt chạy.
 - Thao tác chủ dự án: chưa cần thao tác điện thoại.
 
+## Tiến độ phiên 31 — retry audit do lỗi kết nối (2026-12-03)
+
+- Run 46987616497 attempt 1 FAILURE trước khi download: curl (7) connection refused tới download.geofabrik.de; artifact 15663071901 (980 bytes, SHA-256 d054143f5c5ae983ff77b5d61abb3fafabdcf78db4f97e6a3ac559b45041dabe) chỉ có 3 preflight logs, không có PBF hoặc QA. Không phải lỗi dữ liệu.
+- Đã rerun riêng job thất bại. Attempt 2 job 143848109319: setup/checkout/Osmium/preflight 10/10 tests PASS; audit data step IN_PROGRESS. Source commit cd34592fcf7687be33b3cdd2650a618f4d9499f9; không thay đổi code.
+- Không khởi chạy thêm job song song. Tiếp tục theo dõi attempt 2; chờ artifact để kiểm tra checksum, smart extract, candidate relations, overlap. Chưa merge, Planetiler, MBTiles hoặc APK.
+
 ## Tiến độ phiên 31 — cập nhật sau preflight
 
 - Đã tải artifact run 46905958866 và đọc toàn bộ summary/JSON. Xác nhận checksum cả hai PBF PASS; node-in-way missing=0; relation missing là diagnostic regional-extract, không tự động chứng minh dữ liệu hỏng. Overlap QA PASS.
