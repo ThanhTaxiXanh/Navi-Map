@@ -1,3 +1,15 @@
+## Kết quả phiên 31 — audit attempt 2 SUCCESS (2026-12-03)
+
+- Run 46987616497 attempt 2, job 143848109319, source SHA cd34592fcf7687be33b3cdd2650a618f4d9499f9: SUCCESS lúc 2026-12-02T23:33:44Z. Artifact 15667312998, 43.984 bytes, ZIP SHA-256 920a0fd41c3c56f437f5f284901626ca1711fa5a2efe99c5c7c113af1629be7f, expires 2026-12-09T23:33:42Z. Artifact đã tải và đọc đủ log/TSV/JSON; không chứa PBF.
+- SEA/Vietnam MD5 sidecar + SHA-256 PASS; sizes 3.698.183.742 / 334.653.206 bytes; replication timestamps trùng 2026-11-27T21:21:21Z. Node-in-way missing=0 ở cả hai.
+- check-refs -r relation diagnostics vẫn partial: SEA missing 526 nodes, 74.231 ways, 2.295 relations; Vietnam 347 nodes, 39.905 ways, 2.190 relations. Không xem đây là source corruption; giữ PARTIAL_REVIEW.
+- Eastern smart extract bbox 114.65,6.0,117.4,12.5: 7.808.283 bytes, 1.207.305 nodes, 53.113 ways, 1.048 relations; 1m41s, peak RAM 4.008 MB. Missing relation members còn 76 nodes, 9.333 ways, 269 relations; smart mặc định chỉ hoàn thiện multipolygon, không phải mọi loại relation.
+- Candidate filter place=island/islet, natural=reef: 2.056.803 bytes, 340.395 nodes, 3.235 ways, 148 relations. Candidate check-refs -r PASS, tất cả missing refs=0. Inventory 3.045 object rows; 64 candidate có name:vi. Cần review từng object/geometry/tags/Wikidata/history và nguồn độc lập; không tự động thêm vào app.
+- Snapshot overlap PASS: 51.767.453 shared IDs; version/content/metadata mismatch=0; right_only=0; left_only=37.259.977. Đây không phải merge PBF.
+- Test run 46987539665 SUCCESS, 10/10 tests; Bash/Python preflight PASS. WIP workflow manual-only tại dcb27a9063fe033b0667bf0aec6f042bf0742fb2. Main docs audit commit 55bc4af036297f80f468f733ff1971a22bf1b8fc; Handover commit 54acb204eeaec983f18d5825cafc7991dabd7d21.
+- Main HEAD hiện tại sau các commit tài liệu: 54acb204eeaec983f18d5825cafc7991dabd7d21. 15 commit gần nhất đã đối soát; PR #1/#2 vẫn OPEN; không thay đổi WIP khác.
+- Chưa merge PBF/WIP, chưa chạy Planetiler, chưa tạo MBTiles/APK, không publish/deploy, không cần thao tác điện thoại. Bước tiếp theo: review 64 candidate names và xác định có cần relation types ngoài multipolygon trước khi thử merge QA trên bản sao.
+
 ## Phiên 31 — retry audit do Geofabrik từ chối kết nối (2026-12-03, đang chạy)
 
 - Run 46987616497 attempt 1 FAILURE trước khi tải dữ liệu: curl tới https://download.geofabrik.de/asia/sea/sea-261127.osm.pbf liên tục trả curl (7) connection refused; cùng kết quả không có dữ liệu nào được tải/kiểm tra. Artifact 15663071901 chỉ 980 bytes, ZIP SHA-256 d054143f5c5ae983ff77b5d61abb3fafabdcf78db4f97e6a3ac559b45041dabe, chứa 3 log preflight; không có PBF/QA outputs. Đây là lỗi mạng runner↔Geofabrik, không phải kết luận dữ liệu OSM lỗi.
