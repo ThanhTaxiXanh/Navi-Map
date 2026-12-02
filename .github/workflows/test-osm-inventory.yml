@@ -7,9 +7,11 @@ on:
     paths:
       - data-pipeline/scripts/inventory-osm-candidate-names.py
       - data-pipeline/scripts/compare-osm-snapshot-overlap.py
+      - data-pipeline/scripts/export-osm-candidate-geometry.py
       - data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh
       - data-pipeline/tests/test_inventory_osm_candidate_names.py
       - data-pipeline/tests/test_compare_osm_snapshot_overlap.py
+      - data-pipeline/tests/test_export_osm_candidate_geometry.py
       - .github/workflows/test-osm-inventory.yml
 
 permissions:
@@ -31,8 +33,9 @@ jobs:
       - name: Validate shell and Python syntax
         run: |
           bash -n data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh
-          python -m py_compile data-pipeline/scripts/inventory-osm-candidate-names.py data-pipeline/scripts/compare-osm-snapshot-overlap.py
+          python -m py_compile data-pipeline/scripts/inventory-osm-candidate-names.py data-pipeline/scripts/compare-osm-snapshot-overlap.py data-pipeline/scripts/export-osm-candidate-geometry.py
       - name: Run unit test suites
         run: |
           python -m unittest discover -s data-pipeline/tests -p 'test_inventory_osm_candidate_names.py' -v
           python -m unittest discover -s data-pipeline/tests -p 'test_compare_osm_snapshot_overlap.py' -v
+          python -m unittest discover -s data-pipeline/tests -p 'test_export_osm_candidate_geometry.py' -v
