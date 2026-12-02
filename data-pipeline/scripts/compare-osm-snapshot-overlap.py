@@ -128,6 +128,7 @@ def compare_sorted(
                 counts["version_mismatch"] == 0
                 and counts["content_mismatch"] == 0
                 and counts["metadata_mismatch"] == 0
+                and counts["right_only"] == 0
             )
             else "REVIEW_REQUIRED"
         ),
