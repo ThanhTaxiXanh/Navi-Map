@@ -8,7 +8,7 @@ import sys
 from collections import Counter
 from typing import Iterable, TextIO
 
-# OPL escapes Unicode code points as %HEX%, not URL/UTF-8 byte escapes.
+# OPL tags are comma-separated in one T field; %HEX% escapes Unicode code points, not URL bytes.
 OPL_ESCAPE_RE = re.compile(r"%([0-9A-Fa-f]{1,6})%")
 NAME_KEYS = {
     "name", "name:vi", "name:en", "official_name", "short_name",
