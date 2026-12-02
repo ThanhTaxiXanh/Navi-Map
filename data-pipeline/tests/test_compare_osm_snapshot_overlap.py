@@ -54,6 +54,7 @@ class SnapshotOverlapTests(unittest.TestCase):
         result = compare_sorted(left, right)
         self.assertEqual(result["left_only"], 1)
         self.assertEqual(result["right_only"], 1)
+        self.assertEqual(result["qa_status"], "REVIEW_REQUIRED")
 
     def test_rejects_unsorted_stream(self):
         with self.assertRaises(ValueError):
