@@ -27,7 +27,7 @@ CANDIDATES_PBF="$DATA_DIR/spratlys-east-candidates-${SNAPSHOT}.osm.pbf"
   echo "sea_source=$SEA_URL"
   echo "vietnam_source=$VN_URL"
   echo "audit_bbox=114.65,6.0,117.4,12.5"
-  echo "extract_strategy=complete_ways"
+  echo "extract_strategy=smart (default multipolygon relation completion)"
   echo "purpose=source coverage audit only; no MBTiles generated"
 } | tee "$LOG_DIR/audit-info.txt"
 
@@ -65,7 +65,7 @@ osmium fileinfo --extended "$SEA_PBF" | tee "$LOG_DIR/sea-source-fileinfo.txt"
 osmium fileinfo --extended "$VN_PBF" | tee "$LOG_DIR/vietnam-source-fileinfo.txt"
 
 # This rectangle is a processing window only, not a maritime boundary or claim.
-osmium extract --bbox=114.65,6.0,117.4,12.5 --strategy=complete_ways "$SEA_PBF" \
+osmium extract --bbox=114.65,6.0,117.4,12.5 --strategy=smart "$SEA_PBF" \
   --output="$REGION_PBF" --verbose 2>&1 | tee "$LOG_DIR/eastern-extract.log"
 osmium fileinfo --extended "$REGION_PBF" | tee "$LOG_DIR/eastern-extract-fileinfo.txt"
 
@@ -74,6 +74,21 @@ osmium tags-filter "$REGION_PBF" \
   nwr/place=island nwr/place=islet nwr/natural=reef \
   --output="$CANDIDATES_PBF" --verbose 2>&1 | tee "$LOG_DIR/island-candidate-filter.log"
 osmium fileinfo --extended "$CANDIDATES_PBF" | tee "$LOG_DIR/island-candidate-fileinfo.txt"
+
+# Candidate features are the downstream objects of interest. Unlike unrelated
+# regional relations, every referenced member of a candidate relation must exist.
+CANDIDATE_RELATION_FAILURES=0
+set +e
+osmium check-refs --check-relations "$CANDIDATES_PBF" > "$LOG_DIR/island-candidate-check-refs.txt" 2>&1
+CANDIDATE_RELATION_RC=$?
+set -e
+echo "island_candidate_relation_check_refs_exit=$CANDIDATE_RELATION_RC" | tee -a "$LOG_DIR/audit-info.txt"
+if [ "$CANDIDATE_RELATION_RC" -ne 0 ]; then
+  CANDIDATE_RELATION_FAILURES=1
+  echo "island_candidate_relation_integrity=REVIEW_REQUIRED" | tee -a "$LOG_DIR/audit-info.txt"
+else
+  echo "island_candidate_relation_integrity=PASS" | tee -a "$LOG_DIR/audit-info.txt"
+fi
 
 # Inventory every candidate's complete set of name variants and relevant feature tags.
 osmium cat --output-format=opl "$CANDIDATES_PBF" \
@@ -86,29 +101,38 @@ osmium cat --output-format=opl "$CANDIDATES_PBF" \
   | grep -Ei 'Song T|Nam Y|An Bang|Da Tay|Spratly|Truong Sa|Trường Sa|Nam Yết|Đá Tây|Song Tử' \
   > "$LOG_DIR/known-name-hits.txt" || true
 
-# Check node/way/relation references on both source snapshots and the target-region extract.
-# --check-relations/-r validates relation members as well as way->node references.
-# Keep each result even if one file has missing references, so the artifact explains the failure.
-REF_FAILURES=0
+# Separate the hard geometry invariant (nodes referenced by ways) from relation
+# completeness. Geofabrik regional extracts can legitimately omit relation members;
+# record that diagnostic, but do not misclassify the source PBF as corrupt.
+WAY_REF_FAILURES=0
 check_references() {
   local label="$1"
   local file="$2"
-  local rc=0
+  local way_rc=0
+  local relation_rc=0
   set +e
-  osmium check-refs --check-relations "$file" > "$LOG_DIR/${label}-check-refs.txt" 2>&1
-  rc=$?
+  osmium check-refs "$file" > "$LOG_DIR/${label}-way-node-check-refs.txt" 2>&1
+  way_rc=$?
+  osmium check-refs --check-relations "$file" > "$LOG_DIR/${label}-relation-check-refs.txt" 2>&1
+  relation_rc=$?
   set -e
-  echo "${label}_check_refs_exit=$rc" | tee -a "$LOG_DIR/audit-info.txt"
-  if [ "$rc" -ne 0 ]; then
-    REF_FAILURES=1
-    echo "${label}_check_refs_status=REVIEW_REQUIRED" | tee -a "$LOG_DIR/audit-info.txt"
+  echo "${label}_way_node_check_refs_exit=$way_rc" | tee -a "$LOG_DIR/audit-info.txt"
+  if [ "$way_rc" -ne 0 ]; then
+    WAY_REF_FAILURES=1
+    echo "${label}_way_node_status=FAIL" | tee -a "$LOG_DIR/audit-info.txt"
   else
-    echo "${label}_check_refs_status=PASS" | tee -a "$LOG_DIR/audit-info.txt"
+    echo "${label}_way_node_status=PASS" | tee -a "$LOG_DIR/audit-info.txt"
+  fi
+  echo "${label}_relation_check_refs_exit=$relation_rc" | tee -a "$LOG_DIR/audit-info.txt"
+  if [ "$relation_rc" -ne 0 ]; then
+    echo "${label}_relation_completeness=PARTIAL_REVIEW" | tee -a "$LOG_DIR/audit-info.txt"
+  else
+    echo "${label}_relation_completeness=COMPLETE" | tee -a "$LOG_DIR/audit-info.txt"
   fi
 }
 check_references "sea-source" "$SEA_PBF"
 check_references "vietnam-source" "$VN_PBF"
-check_references "eastern-region-extract" "$REGION_PBF"
+check_references "eastern-region-smart-extract" "$REGION_PBF"
 
 # Compare the Vietnam extract with the corresponding bbox cut from the SEA snapshot.
 # This is a streaming ID/version/content QA only; no merged PBF is created.
@@ -132,8 +156,14 @@ if [ "$COMPARE_EXIT" -ne 0 ]; then
   exit "$COMPARE_EXIT"
 fi
 echo "snapshot_overlap_status=PASS" | tee -a "$LOG_DIR/audit-info.txt"
-if [ "$REF_FAILURES" -ne 0 ]; then
-  echo "reference_integrity_status=REVIEW_REQUIRED" | tee -a "$LOG_DIR/audit-info.txt"
-  exit 3
+if [ "$WAY_REF_FAILURES" -ne 0 ]; then
+  echo "way_node_reference_integrity=FAIL" | tee -a "$LOG_DIR/audit-info.txt"
+  exit 4
 fi
-echo "reference_integrity_status=PASS" | tee -a "$LOG_DIR/audit-info.txt"
+echo "way_node_reference_integrity=PASS" | tee -a "$LOG_DIR/audit-info.txt"
+if [ "$CANDIDATE_RELATION_FAILURES" -ne 0 ]; then
+  echo "candidate_relation_integrity=REVIEW_REQUIRED" | tee -a "$LOG_DIR/audit-info.txt"
+  exit 5
+fi
+echo "candidate_relation_integrity=PASS" | tee -a "$LOG_DIR/audit-info.txt"
+echo "source_relation_completeness=DIAGNOSTIC_ONLY" | tee -a "$LOG_DIR/audit-info.txt"
