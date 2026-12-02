@@ -6,6 +6,9 @@ Main HEAD đầu phiên: fcd4889040f8223e2f7dd4f8b98cefefc6f69686.
 WIP candidate-review HEAD đầu phiên: 6a768986a37c7c6c9a5ba917060d64807d3117a5.
 WIP audit workflow manual-only; latest audit run 46987616497 attempt 2 SUCCESS, artifact 15667312998. PR #1/#2 vẫn OPEN; không thay đổi các WIP khác.
 Mục tiêu cụ thể: lấy object geometry và OSM metadata cho 64 IDs, xây bảng review có bằng chứng/độ tin cậy; chỉ nguồn công khai và không phát sinh chi phí.
+Cập nhật tiến độ: geometry exporter + 3 unit tests đã thêm trên WIP; test run 46996736660 SUCCESS 13/13 tests. Full audit run 46996807989/job 143878314859 checkout 5ad86555fd7caa518a28ae3bcca0a655046f5d01 đang chạy ở bước Audit matching Geofabrik snapshots, chưa có artifact. Workflow audit đã khôi phục manual-only ở WIP commit 746b911a6e6110e18caa6a465466a27ebaca99d6.
+WIP candidate report commit dfe4507b55dcfed3f37a37914c4553d930f503ec đã thêm crosswalk QDND/AMTI và các mismatch cần ưu tiên: Subi Reef/Đá Chử Bích, Johnson Patch/Bãi Vũng Mây, Alicia Annie Reef/Đảo Sơn Ca, Mischief Reef/Đảo Mĩ Tế Bắc, Huayang Islet/Đảo Hoa Dương, Gaven Reefs South/Đá Tiểu Nam Huân.
+
 Rủi ro: API rate limits/khả năng truy cập OSM; OSM tags/history không tự thân là xác minh authoritative; Wikidata cần kiểm tra references chứ không chỉ ID. Không merge PBF/WIP, không chạy Planetiler/MBTiles/APK, không publish/deploy. Không cần thao tác điện thoại.
 
 ## Kết quả cuối phiên 31 — smart extract và candidate relation integrity
