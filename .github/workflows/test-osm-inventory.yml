@@ -7,6 +7,8 @@ on:
     paths:
       - data-pipeline/scripts/inventory-osm-candidate-names.py
       - data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh
+      - data-pipeline/scripts/compare-osm-snapshot-overlap.py
+      - data-pipeline/tests/test_compare_osm_snapshot_overlap.py
       - data-pipeline/tests/test_inventory_osm_candidate_names.py
 
 permissions:
@@ -28,6 +30,7 @@ jobs:
       - name: Validate shell and Python syntax
         run: |
           bash -n data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh
-          python -m py_compile data-pipeline/scripts/inventory-osm-candidate-names.py
+          python -m py_compile data-pipeline/scripts/inventory-osm-candidate-names.py data-pipeline/scripts/compare-osm-snapshot-overlap.py
       - name: Run OPL parser unit tests
         run: python -m unittest discover -s data-pipeline/tests -p 'test_inventory_osm_candidate_names.py' -v
+          python -m unittest discover -s data-pipeline/tests -p 'test_compare_osm_snapshot_overlap.py' -v
