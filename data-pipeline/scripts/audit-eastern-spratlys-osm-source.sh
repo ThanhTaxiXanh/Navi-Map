@@ -64,15 +64,6 @@ download_and_verify "$VN_URL" "$VN_PBF" | tee "$LOG_DIR/vietnam-source-checksums
 osmium fileinfo --extended "$SEA_PBF" | tee "$LOG_DIR/sea-source-fileinfo.txt"
 osmium fileinfo --extended "$VN_PBF" | tee "$LOG_DIR/vietnam-source-fileinfo.txt"
 
-# Compare the Vietnam extract with the corresponding bbox cut from the SEA snapshot.
-# This is a streaming ID/version/content QA only; no merged PBF is created.
-SEA_VN_REGION_PBF="$DATA_DIR/sea-vietnam-overlap-${SNAPSHOT}.osm.pbf"
-osmium extract --bbox=100.60,6.20,114.65,23.51 --strategy=complete_ways "$SEA_PBF" \
-  --output="$SEA_VN_REGION_PBF" --verbose 2>&1 | tee "$LOG_DIR/sea-vietnam-overlap-extract.log"
-osmium fileinfo --extended "$SEA_VN_REGION_PBF" | tee "$LOG_DIR/sea-vietnam-overlap-fileinfo.txt"
-python3 data-pipeline/scripts/compare-osm-snapshot-overlap.py "$SEA_VN_REGION_PBF" "$VN_PBF" \
-  > "$LOG_DIR/snapshot-overlap-qa.json"
-
 # This rectangle is a processing window only, not a maritime boundary or claim.
 osmium extract --bbox=114.65,6.0,117.4,12.5 --strategy=complete_ways "$SEA_PBF" \
   --output="$REGION_PBF" --verbose 2>&1 | tee "$LOG_DIR/eastern-extract.log"
@@ -95,8 +86,27 @@ osmium cat --output-format=opl "$CANDIDATES_PBF" \
   | grep -Ei 'Song T|Nam Y|An Bang|Da Tay|Spratly|Truong Sa|Trường Sa|Nam Yết|Đá Tây|Song Tử' \
   > "$LOG_DIR/known-name-hits.txt" || true
 
+# Compare the Vietnam extract with the corresponding bbox cut from the SEA snapshot.
+# This is a streaming ID/version/content QA only; no merged PBF is created.
+SEA_VN_REGION_PBF="$DATA_DIR/sea-vietnam-overlap-${SNAPSHOT}.osm.pbf"
+osmium extract --bbox=100.60,6.20,114.65,23.51 --strategy=complete_ways "$SEA_PBF" \
+  --output="$SEA_VN_REGION_PBF" --verbose 2>&1 | tee "$LOG_DIR/sea-vietnam-overlap-extract.log"
+osmium fileinfo --extended "$SEA_VN_REGION_PBF" | tee "$LOG_DIR/sea-vietnam-overlap-fileinfo.txt"
+python3 data-pipeline/scripts/compare-osm-snapshot-overlap.py "$SEA_VN_REGION_PBF" "$VN_PBF" \
+  > "$LOG_DIR/snapshot-overlap-qa.json"
+set +e
+python3 data-pipeline/scripts/compare-osm-snapshot-overlap.py "$SEA_VN_REGION_PBF" "$VN_PBF" \\
+  > "$LOG_DIR/snapshot-overlap-qa.json"
+COMPARE_EXIT=$?
+set -e
+echo "snapshot_overlap_compare_exit=$COMPARE_EXIT" | tee -a "$LOG_DIR/audit-info.txt"
 df -h "$ROOT" | tee "$LOG_DIR/disk-after-audit.txt"
-echo "audit_status=source_extract_and_candidate_inventory_completed" | tee -a "$LOG_DIR/audit-info.txt"
+echo "audit_status=source_extract_inventory_and_overlap_qa_completed" | tee -a "$LOG_DIR/audit-info.txt"
 echo "merge_status=not_attempted"
 echo "planetiler_status=not_attempted"
 echo "mbtiles_status=not_generated"
+if [ "$COMPARE_EXIT" -ne 0 ]; then
+  echo "snapshot_overlap_status=REVIEW_REQUIRED" | tee -a "$LOG_DIR/audit-info.txt"
+  exit "$COMPARE_EXIT"
+fi
+echo "snapshot_overlap_status=PASS" | tee -a "$LOG_DIR/audit-info.txt"
