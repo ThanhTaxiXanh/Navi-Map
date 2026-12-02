@@ -31,6 +31,16 @@ class SnapshotOverlapTests(unittest.TestCase):
         self.assertEqual(result["same_content"], 1)
         self.assertEqual(result["qa_status"], "REVIEW_REQUIRED")
 
+    def test_metadata_mismatch_requires_review(self):
+        left = ["n5 v2 dV c8 t2020-01-01T00:00:00Z Tname=Island x1 y2"]
+        right = ["n5 v2 dV c9 t2020-01-02T00:00:00Z Tname=Island x1 y2"]
+        result = compare_sorted(left, right)
+        self.assertEqual(result["same_version"], 1)
+        self.assertEqual(result["same_content"], 1)
+        self.assertEqual(result["metadata_mismatch"], 1)
+        self.assertEqual(result["exact_data_match"], 0)
+        self.assertEqual(result["qa_status"], "REVIEW_REQUIRED")
+
     def test_same_version_with_different_tags_is_reported(self):
         left = ["r20 v1 dV c8 t2020-01-01T00:00:00Z Tname=Reef"]
         right = ["r20 v1 dV c8 t2020-01-01T00:00:00Z Tname=Shoal"]
