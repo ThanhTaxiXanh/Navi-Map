@@ -298,11 +298,12 @@
 - [ ] Chưa có xác nhận bật airplane mode rồi force-stop/reopen app và pan/zoom bản đồ z10–14; chưa kết luận offline quốc gia đạt.
 - [ ] Tiếp tục audit attribution/license và dữ liệu Hoàng Sa, Trường Sa, Biển Đông; không merge WIP trước khi rà soát diff từng commit.
 
-## Trạng thái hiện tại — phiên 26 (2026-12-02)
 
-- Run audit nguồn cũ 46715392094, attempt 5, job 143312964862 SUCCESS; hai snapshot Geofabrik 261127 tải và MD5 PASS. Artifact 15589731809 chỉ log/TSV/summary (22.194 bytes), SHA-256 ZIP 14991b19dc780cee6f2cc89fdadf15b32a0a909307287dd1e65e5f7e40f98f65, hết hạn 2026-12-09. Không dùng bảng inventory cũ làm bằng chứng nội dung: parser đã bị lỗi vì dùng URL unquote trong khi OPL dùng escape Unicode %HEX% và tags comma-separated trong một trường T.
-- Parser được viết lại để split tag field trước rồi giải mã từng %HEX% thành Unicode code point; TSV delimiter/newline đúng; summary phân biệt tổng đối tượng PBF với đối tượng có candidate tags và có name tags. Unit tests: decode Unicode/special chars, parse nhiều tags/name variants, phân biệt đối tượng tag với reference.
-- GitHub Actions test-only run 46856061386 SUCCESS, commit f141fc83d87ea821368effa9ec1170d1e0830e89: Bash -n, Python py_compile, 3 unit tests PASS. Run 46856112489 SUCCESS trên commit 1737d2142d48f27412d2ebfb26e2fdc4941800c0.
-- WIP audit shell có preflight Bash/Python/unit test trước download. One-shot trigger tạo run 46856212456, job 143373329901, head 1769368ae93003c3b6ce2caa19ef804d1a1e9222; checkout/Osmium/preflight SUCCESS, audit đang chạy. Sau khi trigger, workflow audit trên main và WIP đã được trả về workflow_dispatch manual-only.
-- WIP branch cuối cùng đã xác minh workflow manual-only; script parser mới, tests và retry 8 lần/900s. Không merge PBF, không chạy check-refs/Planetiler, không build MBTiles/APK, không thay app code, không publish/deploy.
-- Chờ run 46856212456 terminal và artifact mới; kiểm tra lại tên Unicode và phân loại tags. Chỉ sau đó quyết định QA merge có kiểm soát; không diễn giải dữ liệu OSM thành kết luận pháp lý/chủ quyền.
+
+## Trạng thái hiện tại — sau phiên 26 (2026-12-02)
+
+- Parser OPL sửa lỗi encoding: tags trong một trường T, tách comma/equal trước khi giải mã %HEX% Unicode; TSV delimiter/newlines đúng. 3 unit tests PASS.
+- Audit run 46856212456 SUCCESS; job 143373329901; WIP HEAD 1769368ae93003c3b6ce2caa19ef804d1a1e9222. Artifact 15600892004, SHA-256 ZIP 9fc5c91457b99374eda0fdf943c3eab35256ce8c604094ec0eee41e1a984e7da, hết hạn 2026-12-09. TSV SHA-256 4cf4a5aa3757a978d0d05b6ad52165a3058b3f2517e6df7cc54b924a298f4fcb.
+- SEA snapshot 261127: 3,698,183,742 bytes; MD5 PASS; SHA-256 e6c3c9c79f7b62fed1378d0baf2c122403aa582998d2f948378ddf4ff704df33. Vietnam snapshot: 334,653,206 bytes; MD5 PASS; SHA-256 7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38. Replication timestamp khớp 2026-11-27T21:21:21Z.
+- Candidate PBF gồm 88.836 đối tượng tổng (có referenced members); 1.028 candidate features: 53 island, 211 islet, 764 reef; 295 candidate features có tên; 28 có name:vi. Con số 88.836 không phải số island/reef.
+- Không merge PBF, chưa check-refs merged data, không Planetiler/MBTiles/APK. Workflow audit manual-only; WIP không merge/rebase/force-push. Bước kế: QA 295 candidate names, kiểm tra duplicate IDs/version/reference compatibility giữa snapshot SEA và Vietnam; dữ liệu OSM không phải kết luận pháp lý/chủ quyền.
