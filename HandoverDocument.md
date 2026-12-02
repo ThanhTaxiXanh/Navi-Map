@@ -1,6 +1,6 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 24 rà soát và rerun Actions lỗi
+Trạng thái: ĐÃ BÀN GIAO — đã xác định lỗi mạng Geofabrik và rerun job; attempt 2 còn chạy
 Phiên số: 24 · AI/mode: GPT-6 · Ngày: 2026-12-02
 Main HEAD đầu phiên 24: 0189887f53fd332b5ed2cc260da160d0ca0bebe4
 Mục tiêu: kiểm tra run Actions mới nhất bị lỗi, phân loại lỗi code hay hạ tầng, rerun đúng job an toàn theo ủy quyền của chủ dự án.
@@ -22,6 +22,17 @@ Mục tiêu đã đạt: xác nhận offline trên thiết bị theo phản hồ
 Nhánh thử nghiệm app: wip/2026-12-01-sea-island-labels @ 6684baa1a855f96c0b855fb1744dcab04662f65a
 Rủi ro còn lại: APK mới chưa được thử trên thiết bị; MBTiles chưa phủ hết phía đông Trường Sa đến 117°20'E. Không merge/rebase/force-push WIP trước khi người dùng xác nhận render và review diff.
 
+
+## Kết quả phiên 24 — rà soát và rerun Actions lỗi
+
+- Đã đọc SKILL.md, Memory.md, HandoverDocument.md; kiểm tra 15 commit, 6 nhánh, 20 Actions runs. PR #1/#2 vẫn OPEN.
+- Main HEAD đầu phiên `0189887f53fd332b5ed2cc260da160d0ca0bebe4`; commit mở phiên `ffc02d4e082898fadabaf9e2673c7e55427d1633`.
+- Làm rõ run đỏ mới nhất `46715392094` là workflow audit OSM, không phải Android APK build. Android national MBTiles build gần nhất `46648177401` và Android CI `46648124812` đều SUCCESS.
+- Log job `142938820243` xác nhận checkout đúng WIP HEAD `62629dae6d1a3b05f22bc1c2b10a05e961ed1259`, cài Osmium 1.16.0 thành công; bước audit thất bại do `curl: (7) Failed to connect to download.geofabrik.de port 443` sau retry. Đây là lỗi kết nối nguồn tải, không có bằng chứng lỗi code/parser.
+- Đã rerun riêng job lỗi; attempt 2 workflow `46715392094`, job `143114557837`. Lần kiểm tra cuối: `in_progress`; setup/checkout SUCCESS, cài Osmium còn chạy; audit chưa bắt đầu. Chưa kết luận xanh.
+- Artifact attempt 1: `15532847395`, 959 bytes, log-only; không có PBF/inventory.
+- Memory cập nhật commit `44bf6dbd04eb90a44c6f0d94414a83219fc638f7`. Không sửa app code, không publish/deploy, không cần thao tác điện thoại.
+- Việc tiếp theo: theo dõi attempt 2 đến terminal; nếu SUCCESS, kiểm tra artifact inventory và commit checkout; nếu lặp lỗi mạng Geofabrik, dừng retry liên tục và đánh giá giải pháp nguồn tải khác/đợi dịch vụ ổn định. Nếu yêu cầu thực tế là build APK mới, hỏi run URL/ID vì Actions hiện có không ghi nhận Android build đỏ mới nhất.
 
 ## Kết quả phiên 23 — chuẩn bị inventory OSM
 
