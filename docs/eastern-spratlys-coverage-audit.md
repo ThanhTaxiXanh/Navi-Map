@@ -32,6 +32,30 @@ Artifact log: [navi-map-eastern-spratlys-osm-source-audit, ID 15500402099](https
 
 **Chưa thực hiện:** merge hai PBF; `osmium check-refs` trên PBF hợp nhất; Planetiler; MBTiles; APK; kiểm thử Android. Không thay đổi MBTiles bounds hiện tại và không thêm polygon/đường biên biển hay khẳng định chủ quyền.
 
+
+## Phiên 29 — inventory tên và kiểm tra tham chiếu (2026-12-02)
+
+### Rà soát candidate có tên tiếng Việt
+
+- Tạo báo cáo triage riêng trên WIP: `docs/eastern-spratlys-name-candidate-review.md`. Trong 28 candidate có `name:vi`: 2 node, 15 way, 11 relation; 22 mang `natural=reef`, 5 `natural=coastline`, 1 không có `natural`; 3 có `place=island`, 4 `place=islet`, 1 `place=locality`.
+- Có các bất nhất cần xác minh: `r4681493` và `r7160348` có `natural=reef` nhưng name:vi bắt đầu bằng “Đảo”; `r3299675` vừa `place=island` vừa `natural=reef`; `w428691721` vừa `place=locality` vừa `natural=reef`. Không tự động phân loại lại, không đưa 28 tên vào overlay/style.
+- Các tên OSM chỉ là dữ liệu do cộng đồng đóng góp; chưa được đối chiếu với nguồn địa danh có thẩm quyền. Báo cáo ghi đầy đủ ID, name/name:en/name:vi, tags và cờ cần kiểm tra.
+
+### Thử nghiệm referential integrity — chưa có kết quả dữ liệu
+
+- Bổ sung lệnh `osmium check-refs --check-relations` cho SEA snapshot, Vietnam snapshot và eastern regional extract; script WIP commit `c5f4199cd6a4acf5365e0cb19fd1a37fabe42e78`. Test run `46904484849` SUCCESS: Bash syntax, Python compile và 10/10 unit tests PASS.
+- Audit run `46904591766`, job `143543177892`, checkout chính xác source commit `e2b9feac4a596f323f9b611716a6fe0140f7a2f9`. Setup, checkout, cài Osmium 1.16.0, preflight và 10 unit tests đều SUCCESS. Bước tải SEA PBF thất bại ngay ở URL `download.geofabrik.de`: curl kết thúc exit 7 sau 9 lần thử, mỗi lần báo connection refused. Không tải được PBF trong run này, vì vậy **không có lệnh check-refs nào được thực thi**.
+- Artifact log-only ID `15617241742`, 958 bytes, SHA-256 `e4aa90cb1e8e5630c47723b2a60a59851a339b6e18c974a637b8035d495d2bea`, hết hạn 2026-12-09 14:39 UTC. Không chứa PBF.
+- Workflow đã được khôi phục về manual-only; WIP head sau các cập nhật tài liệu là `969cd43b38ea0c014666151cc53f9c0ee889f7f9`. Không lặp lại tải ngay khi host từ chối kết nối; chờ nguồn ổn định trước khi chạy lại.
+
+### Lưu ý chiến lược extract
+
+Theo [tài liệu chính thức Osmium extract](https://docs.osmcode.org/osmium/latest/osmium-extract.html), `complete_ways` bảo đảm ways có đủ node tham chiếu nhưng **relations không được bảo đảm đầy đủ**. Strategy `smart` hoàn thiện multipolygon relations mặc định; có thể yêu cầu thêm loại relation bằng `-S types=...`, hoặc `-S types=any` để yêu cầu hoàn thiện mọi loại relation (có thể làm extract lớn hơn đáng kể). Vì thế, khi tải nguồn hoạt động trở lại:
+1. Kiểm tra referential integrity nguồn SEA đầy đủ và Vietnam PBF riêng.
+2. Chạy `check-refs -r` trên extract `complete_ways` như phép đo chẩn đoán; không coi lỗi relation trên extract này là bằng chứng nguồn SEA hỏng.
+3. Nếu pipeline downstream cần relation hoàn chỉnh, benchmark extract `smart` với tập type phù hợp; chỉ chọn `types=any` nếu thật sự cần mọi loại relation và runner đủ tài nguyên.
+4. Chỉ sau khi kiểm tra PBF/extract và overlap QA đạt mới lập kế hoạch Planetiler. Không merge PBF hoặc tạo MBTiles trong giai đoạn này.
+
 ## Nguồn và giấy phép
 
 | Nguồn | Vai trò | Giấy phép / giới hạn |
