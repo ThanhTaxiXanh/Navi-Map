@@ -36,8 +36,14 @@ df -h "$ROOT" | tee "$LOG_DIR/disk-before-download.txt"
 download_and_verify() {
   local url="$1"
   local file="$2"
-  curl --fail --location --retry 3 --retry-all-errors "$url" --output "$file"
-  curl --fail --location --retry 3 --retry-all-errors "${url}.md5" --output "$file.md5"
+  # Geofabrik may return transient 502/503 responses. Retry for up to 15 minutes
+  # without retrying permanent 4xx errors such as 404.
+  curl --fail --location --show-error --retry 8 --retry-delay 10 \
+    --retry-max-time 900 --retry-connrefused --connect-timeout 30 \
+    "$url" --output "$file"
+  curl --fail --location --show-error --retry 8 --retry-delay 10 \
+    --retry-max-time 900 --retry-connrefused --connect-timeout 30 \
+    "${url}.md5" --output "$file.md5"
   local expected
   expected="$(awk 'NR==1 {print $1}' "$file.md5")"
   test "${#expected}" -eq 32
