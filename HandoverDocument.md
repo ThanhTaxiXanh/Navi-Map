@@ -1,5 +1,9 @@
 # HandoverDocument.md — Bản bàn giao
 
+Trạng thái: ĐANG CHẠY — phiên 29 (2026-12-02); tiếp tục kiểm tra referential integrity và rà soát candidate names trên WIP eastern-spratlys-audit. Main HEAD trước phiên: 74e91a63ab7498621753c00e99535f8f15ed46cf; WIP HEAD: 5abc26e63f382a06e63a2c266828e78c77b896d5. Không merge PBF/WIP, không tạo MBTiles/APK trong bước này.
+Mục tiêu: đọc và đối soát đầy đủ tài liệu dự án, kiểm tra 15 commits/nhánh/Actions; sau đó thiết kế kiểm tra `osmium check-refs -r` có giới hạn tài nguyên và phân loại 28 candidate `name:vi` trước khi quyết định chạy workflow.
+
+
 Trạng thái: HOÀN TẤT PHIÊN 28 — overlap SEA/Vietnam PASS; comparator đã gia cố, 10/10 tests PASS; chưa merge/MBTiles
 Phiên số: 28 · AI/mode: GPT-6 · Ngày: 2026-12-02
 Main HEAD đầu phiên 28: 7286fda183dd914e9b84478d561406a9ce09fbc3
