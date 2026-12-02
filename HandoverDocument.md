@@ -1,6 +1,6 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 27 kiểm tra tính tương thích object ID/version giữa SEA và Vietnam PBF
+Trạng thái: ĐANG CHẠY — đã viết và test streaming comparator; audit đối chiếu hai PBF đang queued
 Phiên số: 27 · AI/mode: GPT-6 · Ngày: 2026-12-02
 Main HEAD đầu phiên 27: 1314604c1c3cee3bdf2e355673d981751e24ef68
 Mục tiêu phiên 27: xây dựng QA streaming đối chiếu object ID/version/content giữa vùng Việt Nam trích từ SEA snapshot và Vietnam PBF cùng replication timestamp. Chỉ kiểm tra tương thích, không tạo PBF hợp nhất hay MBTiles.
@@ -347,3 +347,12 @@ So sánh từng nhánh tại snapshot main `9ce0b22dc9b05d5485857d08fbfb36c8b22b
 - Mục tiêu phiên này: trích một vùng bao phủ Vietnam PBF từ SEA PBF bằng osmium extract `complete_ways`, rồi streaming merge-join hai OPL stream theo object type/ID; đếm ID chung, version mismatch và khác biệt payload (tags/geometry/refs). Không thực hiện `osmium merge`, không ghi PBF hợp nhất.
 - Rủi ro: SEA PBF khoảng 3.7 GB và extract/OPL có thể tiêu tốn runner/time. Giữ concurrency 1, giới hạn timeout; nếu mismatch xuất hiện thì dừng merge, xuất mẫu ID để điều tra. Cùng replication timestamp là điều kiện tốt nhưng không tự chứng minh content compatibility.
 - Workflow audit hiện manual-only; dùng rerun của run đã kích hoạt trước đó nếu phù hợp để tránh để lại push trigger tự động. Không sửa main app code, không tạo MBTiles/APK, không publish/deploy.
+
+
+### Tiến độ phiên 27 — comparator và lượt audit
+
+- Thêm data-pipeline/scripts/compare-osm-snapshot-overlap.py: streaming merge-join hai OPL stream theo type/ID, kiểm tra sortedness, so sánh version, metadata, tags, coordinates và member refs; không lưu OPL khổng lồ và không tạo PBF hợp nhất.
+- Thêm 6 unit tests: exact content match dù user/uid khác; version mismatch; tag/content mismatch; ID chỉ có ở một phía; stream không sorted; parse ID/version. Test workflow WIP run 46877459952 SUCCESS, job 143447302529; 3 parser tests + 6 comparator tests PASS.
+- Sửa một lỗi test importlib/dataclass và sửa workflow test WIP để thực thi cả hai bộ test; các lần test đỏ trước là do module dynamic chưa đăng ký sys.modules và workflow cũ chỉ chạy bộ parser; đã được khắc phục và xác minh ở run xanh mới nhất.
+- WIP branch HEAD hiện tại: 6e8b224d71b7be4b466e9bbbab4288080215b075. Audit shell đã thêm bước trích SEA bbox 100.60,6.20,114.65,23.51 bằng complete_ways rồi so sánh với Vietnam PBF. Kết quả JSON ghi snapshot-overlap-qa.json; nếu có version/content mismatch, workflow sẽ báo REVIEW_REQUIRED và không qua QA.
+- Đã rerun job audit cũ 143373329901; run 46856212456 attempt 2 đang QUEUED, job mới 143447503325. Job checkout sẽ phải xác minh WIP HEAD trước khi tin kết quả. Workflow audit vẫn manual-only; không merge PBF/MBTiles/APK.
