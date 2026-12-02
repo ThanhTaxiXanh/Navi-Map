@@ -52,9 +52,9 @@ download_and_verify() {
   local expected
   expected="$(awk 'NR==1 {print $1}' "$file.md5")"
   test "${#expected}" -eq 32
-  (cd "$(dirname "$file")" && printf '%s  %s\\n' "$expected" "$(basename "$file")" | md5sum --check -)
+  (cd "$(dirname "$file")" && printf '%s  %s\n' "$expected" "$(basename "$file")" | md5sum --check -)
   sha256sum "$file"
-  stat --printf='%n bytes=%s\\n' "$file"
+  stat --printf='%n bytes=%s\n' "$file"
 }
 
 download_and_verify "$SEA_URL" "$SEA_PBF" | tee "$LOG_DIR/sea-source-checksums.txt"
