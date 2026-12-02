@@ -1,10 +1,10 @@
 # HandoverDocument.md — Bản bàn giao
 
 Trạng thái: ĐÃ BÀN GIAO — đã sửa độ bền tải Geofabrik trên WIP; chờ lần chạy xác minh tiếp theo
-Phiên số: 24 · AI/mode: GPT-6 · Ngày: 2026-12-02
-Main HEAD đầu phiên 24: 0189887f53fd332b5ed2cc260da160d0ca0bebe4
-Mục tiêu: kiểm tra run Actions mới nhất bị lỗi, phân loại lỗi code hay hạ tầng, rerun đúng job an toàn theo ủy quyền của chủ dự án.
-Đối soát: run mới nhất 46715392094 là audit nguồn OSM, không phải Android build; job thất bại ở curl kết nối download.geofabrik.de:443 (exit 7) sau retry; checkout log xác nhận branch đã lấy commit 62629dae. Setup, checkout, cài Osmium và upload logs đều SUCCESS. Android national MBTiles build gần nhất 46648177401 vẫn SUCCESS.
+Phiên số: 25 · AI/mode: GPT-6 · Ngày: 2026-12-02
+Main HEAD đầu phiên 25: 08ea2f964a09fda173b9d500bc339fc67688d4c2
+Mục tiêu: rà soát commit be0f445, phân loại lỗi workflow và khắc phục độ bền tải snapshot Geofabrik.
+Đối soát: commit be0f445 chỉ thay đổi path trigger. Run 46715392094 attempt 3 tải SEA PBF và MD5 thành công, nhưng snapshot kế tiếp nhận HTTP 502/503 (curl exit 22). WIP đã tăng retry và thêm preflight cú pháp; chưa dispatch lại do đã dùng hết 2 lần retry hạ tầng.
 Rủi ro: rerun audit sẽ tải lại snapshot SEA ~3.7 GB; chưa có thay đổi sản phẩm, không publish/deploy.
 Main HEAD đầu phiên 23: dfdae0bd7ba790f6fc1a5016a0f95261b5015237
 Mục tiêu phiên: hoàn tất inventory tên và tags trên PBF ứng viên đã trích xuất; đánh giá dữ liệu có đủ căn cứ cho merge QA hay không.
