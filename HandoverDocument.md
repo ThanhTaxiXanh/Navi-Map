@@ -1,6 +1,6 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO — đã xác định lỗi mạng Geofabrik và rerun job; attempt 2 còn chạy
+Trạng thái: ĐÃ BÀN GIAO — đã sửa độ bền tải Geofabrik trên WIP; chờ lần chạy xác minh tiếp theo
 Phiên số: 24 · AI/mode: GPT-6 · Ngày: 2026-12-02
 Main HEAD đầu phiên 24: 0189887f53fd332b5ed2cc260da160d0ca0bebe4
 Mục tiêu: kiểm tra run Actions mới nhất bị lỗi, phân loại lỗi code hay hạ tầng, rerun đúng job an toàn theo ủy quyền của chủ dự án.
@@ -29,6 +29,17 @@ Trạng thái: ĐANG CHẠY — xác định lỗi HTTP 502/503 khi tải snapsh
 Ngày: 2026-12-02 · Nhánh sửa: wip/2026-12-01-eastern-spratlys-audit
 Mục tiêu: kiểm tra diff commit be0f445, xác định nguyên nhân run thất bại và sửa đúng điểm lỗi, không thay đổi main/app hoặc dữ liệu sản phẩm.
 Bằng chứng ban đầu: commit be0f445 chỉ thêm path trigger cho inventory script; run 46715392094 attempt 3 checkout WIP HEAD 62629dae thành công, cài Osmium thành công, SEA PBF tải đủ 3.698.183.742 bytes và MD5 PASS; download kế tiếp trả HTTP 503/502 nhiều lần, curl exit 22. Artifact logs 15562597543. Không có lỗi parser được chứng minh.
+
+## Kết quả phiên 25 — rà soát be0f445 và sửa lỗi tải nguồn
+
+- Commit `be0f445d4107df8f18bcfb990d0003c939a81e3e` chỉ thêm path trigger cho script inventory; lỗi workflow không phải do dòng YAML này hay parser.
+- Run `46715392094` attempt 3, job `143117560493`: checkout đúng WIP HEAD `62629dae6d1a3b05f22bc1c2b10a05e961ed1259`; setup, checkout, cài Osmium, upload artifact SUCCESS. SEA PBF tải đủ và MD5 PASS; snapshot tải tiếp theo trả HTTP 503/502, curl exit 22. Artifact log `15562597543`. Đây là lỗi upstream Geofabrik/HTTP, không phải lỗi logic được chứng minh.
+- Đã sửa `data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh`: retry 8 lần, delay 10 giây, retry window 900 giây, connect timeout 30 giây, không retry lỗi HTTP vĩnh viễn 4xx. Commit WIP `3dc86c02c85cb4c90933733efcd9435d1fd4f732`.
+- Đã thêm bước preflight `bash -n` và `python3 -m py_compile` trước khi download 3.7 GB. Commit WIP `9dd64323dffce3db3d7524404a2c205d05dfc18d`; WIP HEAD hiện tại cùng SHA này. Workflow vẫn manual-only.
+- Chưa chạy lại workflow vì đã hết giới hạn 2 lần retry cho cùng lỗi hạ tầng; không tiếp tục tiêu tốn runner/tải dữ liệu khi Geofabrik đang trả 502/503. Container không phân giải được github.com nên chưa thể xác minh cú pháp local; bước preflight sẽ chạy trong Actions ở lượt dispatch kế tiếp. Audit, inventory, merge, Planetiler và MBTiles vẫn CHƯA XÁC MINH.
+- Memory cập nhật commit `08ea2f964a09fda173b9d500bc339fc67688d4c2`. Main không thay đổi mã ứng dụng; không merge WIP, không publish/deploy, không cần thao tác điện thoại.
+- Bước tiếp theo: khi Geofabrik hồi phục, dispatch workflow manual trên branch `wip/2026-12-01-eastern-spratlys-audit`; kiểm tra preflight xanh, tải + checksum cả hai PBF, rồi xem inventory artifact. Không retry nếu vẫn 502/503 liên tục.
+
 
 ## Kết quả phiên 24 — rà soát và rerun Actions lỗi
 
