@@ -1,8 +1,8 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — đã viết và test streaming comparator; audit đối chiếu hai PBF đang queued
-Phiên số: 27 · AI/mode: GPT-6 · Ngày: 2026-12-02
-Main HEAD đầu phiên 27: 1314604c1c3cee3bdf2e355673d981751e24ef68
+Trạng thái: HOÀN TẤT PHIÊN 28 — overlap SEA/Vietnam PASS; comparator đã gia cố, 10/10 tests PASS; chưa merge/MBTiles
+Phiên số: 28 · AI/mode: GPT-6 · Ngày: 2026-12-02
+Main HEAD đầu phiên 28: 7286fda183dd914e9b84478d561406a9ce09fbc3
 Mục tiêu phiên 27: xây dựng QA streaming đối chiếu object ID/version/content giữa vùng Việt Nam trích từ SEA snapshot và Vietnam PBF cùng replication timestamp. Chỉ kiểm tra tương thích, không tạo PBF hợp nhất hay MBTiles.
 Kết quả: run 46856212456 SUCCESS, job 143373329901, checkout WIP HEAD 1769368ae93003c3b6ce2caa19ef804d1a1e9222; preflight Bash/Python và 3 unit tests PASS; tải cả hai PBF, MD5 PASS, timestamp replication khớp; parser OPL sửa đúng Unicode và tag splitting. Artifact 15600892004, ZIP SHA-256 9fc5c91457b99374eda0fdf943c3eab35256ce8c604094ec0eee41e1a984e7da.
 Kết quả inventory: 88.836 đối tượng PBF tổng (bao gồm đối tượng tham chiếu); 1.028 đối tượng mang thẻ island/islet/reef; 295 đối tượng candidate có tên; 28 đối tượng candidate có name:vi. Chưa merge PBF, chưa check-refs trên bản hợp nhất, chưa chạy Planetiler, chưa tạo MBTiles/APK. Không publish/deploy.
@@ -356,3 +356,16 @@ So sánh từng nhánh tại snapshot main `9ce0b22dc9b05d5485857d08fbfb36c8b22b
 - Sửa một lỗi test importlib/dataclass và sửa workflow test WIP để thực thi cả hai bộ test; các lần test đỏ trước là do module dynamic chưa đăng ký sys.modules và workflow cũ chỉ chạy bộ parser; đã được khắc phục và xác minh ở run xanh mới nhất.
 - WIP branch HEAD hiện tại: 6e8b224d71b7be4b466e9bbbab4288080215b075. Audit shell đã thêm bước trích SEA bbox 100.60,6.20,114.65,23.51 bằng complete_ways rồi so sánh với Vietnam PBF. Kết quả JSON ghi snapshot-overlap-qa.json; nếu có version/content mismatch, workflow sẽ báo REVIEW_REQUIRED và không qua QA.
 - Đã rerun job audit cũ 143373329901; run 46856212456 attempt 2 đang QUEUED, job mới 143447503325. Job checkout sẽ phải xác minh WIP HEAD trước khi tin kết quả. Workflow audit vẫn manual-only; không merge PBF/MBTiles/APK.
+
+
+## Kết quả phiên 28 — overlap SEA/Vietnam snapshot và gia cố QA (2026-12-02)
+
+- Main HEAD đầu phiên: 7286fda183dd914e9b84478d561406a9ce09fbc3. Tài liệu audit được cập nhật trên main bằng commit 6fb3800a9f5203bb996fb34c714d869a43205431. Không thay đổi mã app/MBTiles.
+- Audit run 46856212456 attempt 2 COMPLETED/SUCCESS, job 143447503325. Checkout log xác nhận WIP HEAD 6e8b224d71b7be4b466e9bbbab4288080215b075; event head SHA của run 1769368ae... khác do checkout ref là tên branch WIP. Artifact 15608019801, 28.156 bytes, SHA-256 ZIP 4e110e3388b20593d2452f32ce419e9cacb1d96aca133eb304778c912f536fe0; logs + JSON + inventory, không có PBF.
+- Hai PBF snapshot 261127 MD5 PASS, SHA-256: SEA e6c3c9c79f7b62fed1378d0baf2c122403aa582998d2f948378ddf4ff704df33; Vietnam 7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38. Replication timestamp hai nguồn trùng chính xác 2026-11-27T21:21:21Z.
+- Streaming comparator: 51.767.453 shared IDs; same version/content/metadata = 51.767.453; version mismatch 0; content mismatch 0; metadata mismatch 0; right_only 0; left_only 37.259.977; qa_status PASS. Toàn bộ Vietnam objects có trong vùng trích SEA; extra SEA objects phản ánh phạm vi dữ liệu rộng hơn. Đây là overlap QA, không phải merge.
+- Inventory candidate: 1.028 features (53 island, 211 islet, 764 reef); 295 có tên; 28 có name:vi. OSM names cần review, không phải căn cứ pháp lý/chủ quyền.
+- Phát hiện và sửa cổng QA chưa chặn metadata mismatch; hiện PASS đòi version_mismatch=0, content_mismatch=0, metadata_mismatch=0, right_only=0; exact_data_match yêu cầu cả metadata khớp. WIP commits cf9a5549e729e74228449ebeb138d449db4c938e, bdcf6a0e3e49d972618ff314475056cbc88a9988, a391ecd199aaf625de9774fffcecc9e8ab8a3dec, 5abc26e63f382a06e63a2c266828e78c77b896d5. WIP HEAD cuối: 5abc26e63f382a06e63a2c266828e78c77b896d5.
+- Test run 46903501892 SUCCESS trên WIP HEAD cuối: 3 parser + 7 comparator = 10/10 PASS. Audit workflow vẫn manual-only.
+- Chưa osmium merge, chưa check-refs -r trên dữ liệu hợp nhất, chưa Planetiler/MBTiles/APK. Không merge WIP vào main, không publish/deploy. Không thêm polygon/đường biên/claim.
+- Next: review candidate name inventory, kiểm tra referential integrity input/extract và chọn cách dùng SEA snapshot duy nhất hoặc extract phù hợp trước khi build MBTiles. Không ghép nguyên SEA 3.7 GB với Vietnam PBF một cách mù quáng.
