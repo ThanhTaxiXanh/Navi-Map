@@ -1,8 +1,8 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO — phiên 29 (2026-12-02). Đã rà soát 28 candidate name:vi, test 10/10 PASS; audit check-refs chưa chạy được do Geofabrik từ chối kết nối. Không merge PBF/WIP, không tạo MBTiles/APK.
+Trạng thái: ĐANG CHẠY — phiên 30 (2026-12-02). Mục tiêu: kiểm tra kết nối Geofabrik bằng workflow HEAD/range nhẹ, xác minh URL mới sau đợt tổ chức lại download server tháng 11/2026; nếu endpoint ổn định mới cân nhắc dispatch audit PBF. Không tải PBF lớn trong bước chẩn đoán, không merge PBF/WIP, không tạo MBTiles/APK.
 Phiên số: 29 · AI/mode: GPT-6 · Ngày: 2026-12-02
-Main HEAD sau Memory phiên 29: 093d5de0bd259b994fd3aebdad8b37433ea59643.
+Main HEAD đầu phiên 30: d6ee13114b3b891bc403d4c805860c96a2edeac5.
 WIP audit HEAD cuối: 969cd43b38ea0c014666151cc53f9c0ee889f7f9 (nhánh wip/2026-12-01-eastern-spratlys-audit). Workflow audit đã manual-only.
 
 ## Kết quả phiên 29
