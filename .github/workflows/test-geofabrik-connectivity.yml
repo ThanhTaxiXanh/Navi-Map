@@ -1,0 +1,52 @@
+name: Test Geofabrik download endpoint connectivity
+
+on:
+  push:
+    branches:
+      - wip/2026-12-01-eastern-spratlys-audit
+    paths:
+      - .github/workflows/test-geofabrik-connectivity.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: navi-map-geofabrik-connectivity
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Probe old and reorganized Geofabrik URLs without downloading PBFs
+        shell: bash
+        run: |
+          set -u
+          urls=(
+            "https://download.geofabrik.de/asia/sea/sea-261127.osm.pbf"
+            "https://download.geofabrik.de/asia/sea/sea/sea-261127.osm.pbf"
+            "https://download.geofabrik.de/asia/vietnam/vietnam-261127.osm.pbf"
+            "https://download.geofabrik.de/asia/vietnam/vietnam/vietnam-261127.osm.pbf"
+          )
+          failed=0
+          for url in "${urls[@]}"; do
+            echo "::group::HEAD $url"
+            if ! curl --head --location --silent --show-error \
+                --connect-timeout 15 --max-time 45 \
+                --output /dev/null \
+                --write-out 'http_code=%{http_code}\nurl_effective=%{url_effective}\nremote_ip=%{remote_ip}\ntime_total=%{time_total}\n' \
+                "$url"; then
+              echo "probe_status=FAILED"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          if [ "$failed" -ne 0 ]; then
+            echo "At least one endpoint probe failed; no PBF data was downloaded."
+            exit 1
+          fi
+          echo "All HEAD probes completed; no PBF data was downloaded."
