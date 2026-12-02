@@ -6,57 +6,116 @@ import csv
 import re
 import sys
 from collections import Counter
-from urllib.parse import unquote
+from typing import Iterable, TextIO
 
-TAG_RE = re.compile(r"(?:^| )T([^= ]+)=([^ ]*)")
-NAME_KEYS = {"name", "name:vi", "name:en", "official_name", "short_name", "alt_name", "loc_name", "old_name", "int_name"}
-INTEREST_KEYS = NAME_KEYS | {"place", "natural", "geological", "reef", "atoll", "island", "wikidata", "wikipedia", "ref"}
+# OPL escapes Unicode code points as %HEX%, not URL/UTF-8 byte escapes.
+OPL_ESCAPE_RE = re.compile(r"%([0-9A-Fa-f]{1,6})%")
+NAME_KEYS = {
+    "name", "name:vi", "name:en", "official_name", "short_name",
+    "alt_name", "loc_name", "old_name", "int_name",
+}
+INTEREST_KEYS = NAME_KEYS | {
+    "place", "natural", "geological", "reef", "atoll", "island",
+    "wikidata", "wikipedia", "ref",
+}
+CANDIDATE_TAGS = {("place", "island"), ("place", "islet"), ("natural", "reef")}
+CSV_HEADER = [
+    "object", "name", "name:vi", "name:en", "other_names", "place",
+    "natural", "geological", "reef", "atoll", "wikidata", "wikipedia",
+    "all_relevant_tags",
+]
 
-writer = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
-writer.writerow(["object", "name", "name:vi", "name:en", "other_names", "place", "natural", "geological", "reef", "atoll", "wikidata", "wikipedia", "all_relevant_tags"])
 
-objects = 0
-named = 0
-key_counts: Counter[str] = Counter()
-name_counts: Counter[str] = Counter()
+def decode_opl_text(value: str) -> str:
+    """Decode OPL %HEX% Unicode code-point escapes without URL-decoding."""
+    return OPL_ESCAPE_RE.sub(lambda match: chr(int(match.group(1), 16)), value)
 
-for line in sys.stdin:
-    line = line.rstrip("\n")
-    if not line:
-        continue
-    objects += 1
-    head = line.split(" ", 1)[0]
-    tags = {unquote(k): unquote(v) for k, v in TAG_RE.findall(line)}
-    key_counts.update(tags.keys())
-    names = {k: v for k, v in tags.items() if (k in NAME_KEYS or k.startswith("name:")) and v}
-    if names:
-        named += 1
-        name_counts.update(names.keys())
-    relevant = {k: v for k, v in tags.items() if (k in INTEREST_KEYS or k.startswith("name:"))}
-    if not names and not relevant:
-        continue
-    other_names = {k: v for k, v in names.items() if k not in {"name", "name:vi", "name:en"}}
-    writer.writerow([
-        head,
-        tags.get("name", ""),
-        tags.get("name:vi", ""),
-        tags.get("name:en", ""),
-        "; ".join(f"{k}={v}" for k, v in sorted(other_names.items())),
-        tags.get("place", ""),
-        tags.get("natural", ""),
-        tags.get("geological", ""),
-        tags.get("reef", ""),
-        tags.get("atoll", ""),
-        tags.get("wikidata", ""),
-        tags.get("wikipedia", ""),
-        "; ".join(f"{k}={v}" for k, v in sorted(relevant.items())),
-    ])
 
-print(f"candidate_objects={objects}", file=sys.stderr)
-print(f"objects_with_name_tags={named}", file=sys.stderr)
-print("name_key_counts:", file=sys.stderr)
-for key, count in sorted(name_counts.items()):
-    print(f"  {key}={count}", file=sys.stderr)
-print("all_tag_key_counts:", file=sys.stderr)
-for key, count in sorted(key_counts.items()):
-    print(f"  {key}={count}", file=sys.stderr)
+def parse_opl_tags(line: str) -> dict[str, str]:
+    """Parse the single OPL T field; commas and equals inside values are escaped."""
+    tag_field = next((token[1:] for token in line.split() if token.startswith("T")), "")
+    if not tag_field:
+        return {}
+    tags: dict[str, str] = {}
+    for item in tag_field.split(","):
+        key, separator, value = item.partition("=")
+        if not separator:
+            raise ValueError(f"Malformed OPL tag item: {item!r}")
+        tags[decode_opl_text(key)] = decode_opl_text(value)
+    return tags
+
+
+def write_inventory(lines: Iterable[str], output: TextIO, summary: TextIO) -> None:
+    writer = csv.writer(output, delimiter="\\t", lineterminator="\\n")
+    writer.writerow(CSV_HEADER)
+
+    pbf_objects = 0
+    candidate_tagged = 0
+    named = 0
+    key_counts: Counter[str] = Counter()
+    name_counts: Counter[str] = Counter()
+
+    for raw_line in lines:
+        line = raw_line.rstrip("\\n")
+        if not line:
+            continue
+        pbf_objects += 1
+        object_id = line.split(" ", 1)[0]
+        tags = parse_opl_tags(line)
+        key_counts.update(tags.keys())
+
+        if any((key, value) in CANDIDATE_TAGS for key, value in tags.items()):
+            candidate_tagged += 1
+
+        names = {
+            key: value for key, value in tags.items()
+            if (key in NAME_KEYS or key.startswith("name:")) and value
+        }
+        if names:
+            named += 1
+            name_counts.update(names.keys())
+
+        relevant = {
+            key: value for key, value in tags.items()
+            if key in INTEREST_KEYS or key.startswith("name:")
+        }
+        if not names and not relevant:
+            continue
+
+        other_names = {
+            key: value for key, value in names.items()
+            if key not in {"name", "name:vi", "name:en"}
+        }
+        writer.writerow([
+            object_id,
+            tags.get("name", ""),
+            tags.get("name:vi", ""),
+            tags.get("name:en", ""),
+            "; ".join(f"{key}={value}" for key, value in sorted(other_names.items())),
+            tags.get("place", ""),
+            tags.get("natural", ""),
+            tags.get("geological", ""),
+            tags.get("reef", ""),
+            tags.get("atoll", ""),
+            tags.get("wikidata", ""),
+            tags.get("wikipedia", ""),
+            "; ".join(f"{key}={value}" for key, value in sorted(relevant.items())),
+        ])
+
+    print(f"pbf_objects={pbf_objects}", file=summary)
+    print(f"objects_with_candidate_tags={candidate_tagged}", file=summary)
+    print(f"objects_with_name_tags={named}", file=summary)
+    print("name_key_counts:", file=summary)
+    for key, count in sorted(name_counts.items()):
+        print(f"  {key}={count}", file=summary)
+    print("all_tag_key_counts:", file=summary)
+    for key, count in sorted(key_counts.items()):
+        print(f"  {key}={count}", file=summary)
+
+
+def main() -> None:
+    write_inventory(sys.stdin, sys.stdout, sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
