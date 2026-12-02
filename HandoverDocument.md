@@ -1,9 +1,18 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 30 (2026-12-02). Mục tiêu: kiểm tra kết nối Geofabrik bằng workflow HEAD/range nhẹ, xác minh URL mới sau đợt tổ chức lại download server tháng 11/2026; nếu endpoint ổn định mới cân nhắc dispatch audit PBF. Không tải PBF lớn trong bước chẩn đoán, không merge PBF/WIP, không tạo MBTiles/APK.
-Phiên số: 29 · AI/mode: GPT-6 · Ngày: 2026-12-02
-Main HEAD đầu phiên 30: d6ee13114b3b891bc403d4c805860c96a2edeac5.
-WIP audit HEAD cuối: 969cd43b38ea0c014666151cc53f9c0ee889f7f9 (nhánh wip/2026-12-01-eastern-spratlys-audit). Workflow audit đã manual-only.
+Trạng thái: ĐANG CHẠY — phiên 31 (2026-12-03). Mục tiêu: phân tích kết quả run 46905958866; tách kiểm tra node→way bắt buộc khỏi relation-member completeness vốn có thể không đầy đủ ở Geofabrik regional extracts/complete_ways; điều chỉnh QA có phân loại, rồi chạy lại test/audit có kiểm soát. Không merge PBF/WIP, không chạy Planetiler, không tạo MBTiles/APK trước khi cổng QA phù hợp đạt.
+Phiên số: 31 · AI/mode: GPT-6 · Ngày: 2026-12-03
+Main HEAD đầu phiên 31: 09479a857941b1601112991009197842c98a1706.
+WIP audit run source: 3302cc310740670bbdfe6f47464e7d9f27420b09; WIP workflow đã khôi phục manual-only ở commit d6db73adcd4a0bc9cf0941826af86d7429056585.
+Run trước: 46905958866 FAILURE sau khi hoàn tất dữ liệu; artifact 15630917962, SHA-256 ZIP 0e1f9b735e1eddc46b745db13c3095844e714eeb918c7a81a705ea2e3a355921, expires 2026-12-09T16:21:14Z.
+
+## Phiên 31 — mục tiêu và rủi ro
+- Đọc ba tài liệu chuẩn; xác minh run, job, checkout SHA, artifact, checksums và QA JSON.
+- Run 46905958866: checksum MD5/SHA-256 SEA/Vietnam PASS; check-refs -r báo node-in-way missing = 0 ở cả hai nguồn, nhưng relation members missing ở SEA (526 nodes, 74,231 ways, 2,295 relations) và Vietnam (347 nodes, 39,905 ways, 2,190 relations). Eastern extract complete_ways: node-in-way missing = 0; relation members missing (77 nodes, 13,220 ways, 269 relations). Snapshot overlap PASS: 51,767,453 shared IDs, zero version/content/metadata mismatch, right_only=0.
+- Phân tích cổng QA: không được đánh dấu source corrupt chỉ vì relation incompleteness của regional extracts; vẫn phải ghi rõ counts và kiểm tra quan hệ thiết yếu cho các candidate/features cần render. Không bỏ qua relation integrity; phân tách trạng thái ways/nodes và relation members.
+- Artifact chứa logs/inventory/QA JSON, không chứa PBF. Không merge, Planetiler, MBTiles/APK.
+- Tiếp theo: rà soát workflow/script trên WIP, thiết kế QA metrics có thể tái lập; thêm tests cho parser trạng thái check-refs; cân nhắc smart extract cho multipolygon/boundary nếu tài liệu và benchmark hỗ trợ; chạy test workflow rồi audit lại khi an toàn. WIP workflow phải manual-only sau lượt chạy.
+- Thao tác chủ dự án: chưa cần thao tác điện thoại.
 
 ## Kết quả phiên 29
 
