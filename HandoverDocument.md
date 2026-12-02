@@ -17,6 +17,7 @@ Run: 46987616497 attempt 2, job 143848109319, source SHA cd34592fcf7687be33b3cdd
 - Overlap QA PASS: 51.767.453 shared IDs; version/content/metadata mismatches=0; right_only=0; left_only=37.259.977. Đây không phải kết quả merge.
 - Test workflow 46987539665 SUCCESS: 10/10 tests; Bash/Python preflight PASS. Workflow audit vẫn manual-only ở WIP HEAD dcb27a9063fe033b0667bf0aec6f042bf0742fb2.
 - Đã cập nhật docs/eastern-spratlys-coverage-audit.md trên main ở commit 55bc4af036297f80f468f733ff1971a22bf1b8fc.
+- Đã mở rộng báo cáo candidate trên WIP, ghi nhận inventory mới 64 name:vi (28 cũ + 36 mới), các cờ trùng tên/geometry và yêu cầu xác minh từng nguồn; commit WIP 6a768986a37c7c6c9a5ba917060d64807d3117a5.
 - Chưa merge PBF/WIP, chưa chạy Planetiler, chưa tạo MBTiles/APK, không publish/deploy. Không cần thao tác điện thoại.
 
 ## Bước tiếp theo đề xuất
