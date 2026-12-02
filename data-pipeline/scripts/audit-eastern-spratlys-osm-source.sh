@@ -96,6 +96,18 @@ osmium cat --output-format=opl "$CANDIDATES_PBF" \
       > "$LOG_DIR/candidate-name-inventory.tsv" \
       2> "$LOG_DIR/candidate-name-inventory-summary.txt"
 
+# Export geometry and stable OSM metadata for every named candidate. The bbox
+# center is only a review locator; it is not a centroid or navigational position.
+osmium export --output-format=geojsonseq \
+  --attributes=type,id,version,timestamp,changeset \
+  --add-unique-id=type_id "$CANDIDATES_PBF" \
+  | python3 data-pipeline/scripts/export-osm-candidate-geometry.py \
+      --inventory "$LOG_DIR/candidate-name-inventory.tsv" \
+      --tsv "$LOG_DIR/candidate-name-geometry.tsv" \
+      --geojson "$LOG_DIR/candidate-name-geometry.geojson" \
+      --summary "$LOG_DIR/candidate-name-geometry-summary.json" \
+      > "$LOG_DIR/candidate-name-geometry-run-summary.json"
+
 # Keep the previous targeted-name check as a secondary, human-readable cross-check.
 osmium cat --output-format=opl "$CANDIDATES_PBF" \
   | grep -Ei 'Song T|Nam Y|An Bang|Da Tay|Spratly|Truong Sa|Trường Sa|Nam Yết|Đá Tây|Song Tử' \
