@@ -1,7 +1,11 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO — phiên 23 đã bổ sung inventory đầy đủ; Actions còn chạy/chờ, chưa có kết quả
-Phiên số: 23 · AI/mode: GPT-6 · Ngày: 2026-12-02
+Trạng thái: ĐANG CHẠY — phiên 24 rà soát và rerun Actions lỗi
+Phiên số: 24 · AI/mode: GPT-6 · Ngày: 2026-12-02
+Main HEAD đầu phiên 24: 0189887f53fd332b5ed2cc260da160d0ca0bebe4
+Mục tiêu: kiểm tra run Actions mới nhất bị lỗi, phân loại lỗi code hay hạ tầng, rerun đúng job an toàn theo ủy quyền của chủ dự án.
+Đối soát: run mới nhất 46715392094 là audit nguồn OSM, không phải Android build; job thất bại ở curl kết nối download.geofabrik.de:443 (exit 7) sau retry; checkout log xác nhận branch đã lấy commit 62629dae. Setup, checkout, cài Osmium và upload logs đều SUCCESS. Android national MBTiles build gần nhất 46648177401 vẫn SUCCESS.
+Rủi ro: rerun audit sẽ tải lại snapshot SEA ~3.7 GB; chưa có thay đổi sản phẩm, không publish/deploy.
 Main HEAD đầu phiên 23: dfdae0bd7ba790f6fc1a5016a0f95261b5015237
 Mục tiêu phiên: hoàn tất inventory tên và tags trên PBF ứng viên đã trích xuất; đánh giá dữ liệu có đủ căn cứ cho merge QA hay không.
 Rủi ro: hai Actions run đã được tạo trước khi workflow chuyển manual-only; run đầu chưa chứa parser name:* mới, run thứ hai cần xác minh checkout HEAD mới nhất. Chưa merge PBF, chưa tạo MBTiles/APK, không thêm ranh giới/claim.
