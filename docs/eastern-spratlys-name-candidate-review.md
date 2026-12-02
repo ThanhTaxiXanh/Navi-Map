@@ -9,6 +9,7 @@ Phạm vi: rà soát tính nhất quán nội bộ của tags và tên; **không
 - Có 1.028 candidate objects mang tag `place=island`, `place=islet` hoặc `natural=reef`.
 - 295 candidate có ít nhất một name tag; 28 candidate có `name:vi`.
 - Inventory TSV có nhiều dòng hơn số candidate vì parser cũng ghi các object tham chiếu có tag tên/liên quan; khi phân tích candidate phải lọc đúng ba tag candidate, không dùng tổng dòng TSV làm số candidate.
+- Trong 28 object có `name:vi`: 2 node, 15 way, 11 relation; 22 có `natural=reef`, 5 có `natural=coastline`, 1 không có `natural`; 3 có `place=island`, 4 `place=islet`, 1 `place=locality`, 20 không có `place`.
 - TSV chưa chứa tọa độ/geometry; trước khi dùng cần trích geometry và kiểm tra object ID/phiên bản trong snapshot gốc.
 
 ## Danh sách 28 đối tượng có name:vi
