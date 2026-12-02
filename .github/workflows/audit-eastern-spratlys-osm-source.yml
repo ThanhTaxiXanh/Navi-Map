@@ -30,6 +30,11 @@ jobs:
           sudo apt-get install --yes osmium-tool=1.16.0-1build1
           osmium --version
 
+      - name: Validate audit scripts before downloading data
+        run: |
+          bash -n data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh
+          python3 -m py_compile data-pipeline/scripts/inventory-osm-candidate-names.py
+
       - name: Audit matching Geofabrik snapshots
         run: bash data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh
 
