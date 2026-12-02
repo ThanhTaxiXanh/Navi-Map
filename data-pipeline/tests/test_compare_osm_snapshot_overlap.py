@@ -12,6 +12,7 @@ parse_opl_object = MODULE.parse_opl_object
 
 
 class SnapshotOverlapTests(unittest.TestCase):
+    """Regression coverage for streaming comparison and merge-safety gating."""
     def test_same_object_content_with_different_user_metadata(self):
         left = ["n1 v3 dV c8 t2020-01-01T00:00:00Z i7 uAlice Tname=Island x1 y2"]
         right = ["n1 v3 dV c8 t2020-01-01T00:00:00Z i9 uBob Tname=Island x1 y2"]
