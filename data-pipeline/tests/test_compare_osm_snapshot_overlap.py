@@ -1,11 +1,13 @@
 import importlib.util
 import pathlib
+import sys
 import unittest
 
 SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "compare-osm-snapshot-overlap.py"
 SPEC = importlib.util.spec_from_file_location("compare_osm_snapshot_overlap", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
 assert SPEC and SPEC.loader
+sys.modules[SPEC.name] = MODULE
 SPEC.loader.exec_module(MODULE)
 compare_sorted = MODULE.compare_sorted
 parse_opl_object = MODULE.parse_opl_object
