@@ -297,3 +297,12 @@
 - [x] Chủ dự án xác nhận nhãn tên đường, phường, xã, thành phố, tỉnh đều hiển thị bằng tiếng Việt trên thiết bị thật.
 - [ ] Chưa có xác nhận bật airplane mode rồi force-stop/reopen app và pan/zoom bản đồ z10–14; chưa kết luận offline quốc gia đạt.
 - [ ] Tiếp tục audit attribution/license và dữ liệu Hoàng Sa, Trường Sa, Biển Đông; không merge WIP trước khi rà soát diff từng commit.
+
+## Trạng thái hiện tại — phiên 26 (2026-12-02)
+
+- Run audit nguồn cũ 46715392094, attempt 5, job 143312964862 SUCCESS; hai snapshot Geofabrik 261127 tải và MD5 PASS. Artifact 15589731809 chỉ log/TSV/summary (22.194 bytes), SHA-256 ZIP 14991b19dc780cee6f2cc89fdadf15b32a0a909307287dd1e65e5f7e40f98f65, hết hạn 2026-12-09. Không dùng bảng inventory cũ làm bằng chứng nội dung: parser đã bị lỗi vì dùng URL unquote trong khi OPL dùng escape Unicode %HEX% và tags comma-separated trong một trường T.
+- Parser được viết lại để split tag field trước rồi giải mã từng %HEX% thành Unicode code point; TSV delimiter/newline đúng; summary phân biệt tổng đối tượng PBF với đối tượng có candidate tags và có name tags. Unit tests: decode Unicode/special chars, parse nhiều tags/name variants, phân biệt đối tượng tag với reference.
+- GitHub Actions test-only run 46856061386 SUCCESS, commit f141fc83d87ea821368effa9ec1170d1e0830e89: Bash -n, Python py_compile, 3 unit tests PASS. Run 46856112489 SUCCESS trên commit 1737d2142d48f27412d2ebfb26e2fdc4941800c0.
+- WIP audit shell có preflight Bash/Python/unit test trước download. One-shot trigger tạo run 46856212456, job 143373329901, head 1769368ae93003c3b6ce2caa19ef804d1a1e9222; checkout/Osmium/preflight SUCCESS, audit đang chạy. Sau khi trigger, workflow audit trên main và WIP đã được trả về workflow_dispatch manual-only.
+- WIP branch cuối cùng đã xác minh workflow manual-only; script parser mới, tests và retry 8 lần/900s. Không merge PBF, không chạy check-refs/Planetiler, không build MBTiles/APK, không thay app code, không publish/deploy.
+- Chờ run 46856212456 terminal và artifact mới; kiểm tra lại tên Unicode và phân loại tags. Chỉ sau đó quyết định QA merge có kiểm soát; không diễn giải dữ liệu OSM thành kết luận pháp lý/chủ quyền.
