@@ -1,3 +1,14 @@
+## Trạng thái hiện tại — phiên 28 (2026-12-02)
+
+- Audit run 46856212456 attempt 2 SUCCESS, job 143447503325; checkout thực tế WIP HEAD 6e8b224d71b7be4b466e9bbbab4288080215b075. Artifact 15608019801, ZIP SHA-256 4e110e3388b20593d2452f32ce419e9cacb1d96aca133eb304778c912f536fe0, hết hạn 2026-12-09 13:26 UTC.
+- SEA snapshot 261127 MD5 PASS, SHA-256 e6c3c9c79f7b62fed1378d0baf2c122403aa582998d2f948378ddf4ff704df33; Vietnam snapshot MD5 PASS, SHA-256 7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38. Cùng replication timestamp 2026-11-27T21:21:21Z.
+- Overlap QA JSON: shared IDs 51,767,453; same version/content/metadata 51,767,453; version/content/metadata mismatch đều 0; right_only 0; left_only 37,259,977; qa_status PASS. Tất cả Vietnam objects có trong SEA bbox extract; SEA có thêm dữ liệu. Đây không phải thao tác merge.
+- Candidate inventory: 1,028 features (53 island, 211 islet, 764 reef), 295 có tên, 28 có name:vi. Cần review tên/tag trước khi hiển thị.
+- Comparator đã được gia cố để PASS chỉ khi version/content/metadata mismatch đều bằng 0 và right_only=0; exact_data_match yêu cầu metadata trùng. Regression test metadata mismatch + missing Vietnam objects. WIP commits cf9a5549e729e74228449ebeb138d449db4c938e, bdcf6a0e3e49d972618ff314475056cbc88a9988, a391ecd199aaf625de9774fffcecc9e8ab8a3dec, 5abc26e63f382a06e63a2c266828e78c77b896d5. WIP HEAD cuối 5abc26e63f382a06e63a2c266828e78c77b896d5.
+- Test workflow 46903501892 SUCCESS: 3 parser + 7 comparator = 10/10 PASS.
+- Main docs commit 6fb3800a9f5203bb996fb34c714d869a43205431; Handover commit 6e3db75dd037b28927f9ab02cb8ce3eb9316340c.
+- Chưa merge PBF, chưa check-refs trên dữ liệu hợp nhất, chưa Planetiler/MBTiles/APK; không thay đổi app, không merge WIP vào main, không publish/deploy. Tiếp theo: review 295 named candidates, kiểm tra referential integrity và chọn nguồn/extract phù hợp. Không diễn giải OSM tags thành kết luận pháp lý/chủ quyền.
+
 ## Trạng thái hiện tại — phiên 25 (2026-12-02)
 
 - Commit được yêu cầu rà soát: `be0f445d4107df8f18bcfb990d0003c939a81e3e`; diff duy nhất thêm `data-pipeline/scripts/inventory-osm-candidate-names.py` vào `on.push.paths` của workflow audit. Không phát hiện lỗi cú pháp YAML trong diff; thay đổi này chỉ kích hoạt workflow khi script inventory đổi.
