@@ -33,9 +33,10 @@ jobs:
       - name: Validate audit scripts before downloading data
         run: |
           bash -n data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh
-          python3 -m py_compile data-pipeline/scripts/inventory-osm-candidate-names.py data-pipeline/scripts/compare-osm-snapshot-overlap.py
+          python3 -m py_compile data-pipeline/scripts/inventory-osm-candidate-names.py data-pipeline/scripts/compare-osm-snapshot-overlap.py data-pipeline/scripts/export-osm-candidate-geometry.py
           python3 -m unittest discover -s data-pipeline/tests -p 'test_inventory_osm_candidate_names.py' -v
           python3 -m unittest discover -s data-pipeline/tests -p 'test_compare_osm_snapshot_overlap.py' -v
+          python3 -m unittest discover -s data-pipeline/tests -p 'test_export_osm_candidate_geometry.py' -v
 
       - name: Audit matching Geofabrik snapshots
         run: bash data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh
@@ -44,7 +45,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: navi-map-eastern-spratlys-osm-source-audit
+          name: navi-map-eastern-spratlys-osm-source-audit-geometry
           path: audit-logs/
           if-no-files-found: warn
           retention-days: 7
