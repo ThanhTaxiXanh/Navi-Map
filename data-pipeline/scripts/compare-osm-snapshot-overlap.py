@@ -96,7 +96,7 @@ def compare_sorted(
             counts["same_metadata"] += 1
         else:
             counts["metadata_mismatch"] += 1
-        if same_version and same_content:
+        if same_version and same_content and same_metadata:
             counts["exact_data_match"] += 1
 
         if (not same_version or not same_content or not same_metadata) and len(samples) < sample_limit:
@@ -124,7 +124,11 @@ def compare_sorted(
         "mismatch_samples": samples,
         "qa_status": (
             "PASS"
-            if counts["version_mismatch"] == 0 and counts["content_mismatch"] == 0
+            if (
+                counts["version_mismatch"] == 0
+                and counts["content_mismatch"] == 0
+                and counts["metadata_mismatch"] == 0
+            )
             else "REVIEW_REQUIRED"
         ),
     }
