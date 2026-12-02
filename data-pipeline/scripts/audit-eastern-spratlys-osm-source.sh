@@ -6,6 +6,11 @@ DATA_DIR="$ROOT/audit-data"
 LOG_DIR="$ROOT/audit-logs"
 mkdir -p "$DATA_DIR" "$LOG_DIR"
 
+# Fail fast on shell/Python syntax and OPL parser regressions before large downloads.
+bash -n "$ROOT/data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh"
+python3 -m py_compile "$ROOT/data-pipeline/scripts/inventory-osm-candidate-names.py"
+python3 -m unittest discover -s "$ROOT/data-pipeline/tests" -p 'test_inventory_osm_candidate_names.py'
+
 SNAPSHOT="261127"
 SEA_URL="https://download.geofabrik.de/asia/sea/sea-${SNAPSHOT}.osm.pbf"
 VN_URL="https://download.geofabrik.de/asia/vietnam/vietnam-${SNAPSHOT}.osm.pbf"
@@ -47,9 +52,9 @@ download_and_verify() {
   local expected
   expected="$(awk 'NR==1 {print $1}' "$file.md5")"
   test "${#expected}" -eq 32
-  (cd "$(dirname "$file")" && printf '%s  %s\n' "$expected" "$(basename "$file")" | md5sum --check -)
+  (cd "$(dirname "$file")" && printf '%s  %s\\n' "$expected" "$(basename "$file")" | md5sum --check -)
   sha256sum "$file"
-  stat --printf='%n bytes=%s\n' "$file"
+  stat --printf='%n bytes=%s\\n' "$file"
 }
 
 download_and_verify "$SEA_URL" "$SEA_PBF" | tee "$LOG_DIR/sea-source-checksums.txt"
