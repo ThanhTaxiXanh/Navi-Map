@@ -1,10 +1,30 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 31 (2026-12-03). Mục tiêu: phân tích kết quả run 46905958866; tách kiểm tra node→way bắt buộc khỏi relation-member completeness vốn có thể không đầy đủ ở Geofabrik regional extracts/complete_ways; điều chỉnh QA có phân loại, rồi chạy lại test/audit có kiểm soát. Không merge PBF/WIP, không chạy Planetiler, không tạo MBTiles/APK trước khi cổng QA phù hợp đạt.
+Trạng thái: ĐÃ BÀN GIAO — phiên 31 (2026-12-03). Audit attempt 2 SUCCESS; candidate relation integrity và snapshot overlap PASS. Còn PARTIAL_REVIEW đối với relation members ở hai nguồn PBF và eastern smart regional extract; không được hiểu là nguồn corrupt hoặc mọi loại relation đã đầy đủ.
 Phiên số: 31 · AI/mode: GPT-6 · Ngày: 2026-12-03
-Main HEAD đầu phiên 31: 09479a857941b1601112991009197842c98a1706.
-WIP audit run source: 3302cc310740670bbdfe6f47464e7d9f27420b09; WIP workflow đã khôi phục manual-only ở commit d6db73adcd4a0bc9cf0941826af86d7429056585.
-Run trước: 46905958866 FAILURE sau khi hoàn tất dữ liệu; artifact 15630917962, SHA-256 ZIP 0e1f9b735e1eddc46b745db13c3095844e714eeb918c7a81a705ea2e3a355921, expires 2026-12-09T16:21:14Z.
+Main HEAD trước cập nhật kết quả: 6a73f131474051a1d35429f43093fe8cd24dc815.
+WIP audit HEAD: dcb27a9063fe033b0667bf0aec6f042bf0742fb2 (workflow manual-only).
+Run: 46987616497 attempt 2, job 143848109319, source SHA cd34592fcf7687be33b3cdd2650a618f4d9499f9; artifact 15667312998, ZIP SHA-256 920a0fd41c3c56f437f5f284901626ca1711fa5a2efe99c5c7c113af1629be7f, 43.984 bytes, expires 2026-12-09T23:33:42Z.
+
+## Kết quả cuối phiên 31 — smart extract và candidate relation integrity
+
+- Attempt 2 SUCCESS lúc 2026-12-02T23:33:44Z. Setup, checkout, Osmium 1.16.0, preflight, audit và upload logs đều SUCCESS. Attempt 1 lỗi curl connection refused trước khi tải; artifact 15663071901 chỉ log preflight, không phải kết quả dữ liệu.
+- SEA/Vietnam MD5 sidecar và SHA-256 PASS; replication timestamp cùng chính xác 2026-11-27T21:21:21Z. Node→way missing=0 ở cả hai nguồn.
+- Relation members diagnostic: SEA thiếu 526 nodes, 74.231 ways, 2.295 relations; Vietnam thiếu 347 nodes, 39.905 ways, 2.190 relations. Không gắn nhãn source corrupt; giữ PARTIAL_REVIEW vì regional extracts không đảm bảo mọi relation.
+- Eastern extract strategy smart mặc định multipolygon: 7.808.283 bytes; 1.207.305 nodes, 53.113 ways, 1.048 relations; peak RAM 4.008 MB; chạy 1m41s. Relation diagnostic vẫn thiếu 76 nodes, 9.333 ways, 269 relations, nên smart mặc định không có nghĩa là hoàn thiện mọi relation.
+- Candidate PBF sau filter island/islet/reef: 2.056.803 bytes; 340.395 nodes, 3.235 ways, 148 relations. Check-refs -r PASS, toàn bộ missing refs = 0. Đây là cổng integrity đạt cho candidate dataset đang xét.
+- Inventory: 3.045 object rows; 64 candidate objects có name:vi. Tất cả vẫn cần review từng object/nguồn authoritative; chưa tự động đưa nhãn vào app.
+- Overlap QA PASS: 51.767.453 shared IDs; version/content/metadata mismatches=0; right_only=0; left_only=37.259.977. Đây không phải kết quả merge.
+- Test workflow 46987539665 SUCCESS: 10/10 tests; Bash/Python preflight PASS. Workflow audit vẫn manual-only ở WIP HEAD dcb27a9063fe033b0667bf0aec6f042bf0742fb2.
+- Đã cập nhật docs/eastern-spratlys-coverage-audit.md trên main ở commit 55bc4af036297f80f468f733ff1971a22bf1b8fc.
+- Chưa merge PBF/WIP, chưa chạy Planetiler, chưa tạo MBTiles/APK, không publish/deploy. Không cần thao tác điện thoại.
+
+## Bước tiếp theo đề xuất
+
+1. Rà soát 64 candidate name:vi theo object ID, geometry, tags, Wikidata/history và nguồn địa danh độc lập; không tự động áp dụng.
+2. Nếu pipeline cần relation ngoài multipolygon, thiết kế/benchmark extract với types=any hoặc loại relation cụ thể; cân nhắc RAM/disk trước khi chạy lại.
+3. Sau khi candidate names được xác minh và relation needs rõ, thực hiện merge QA trên bản sao thử nghiệm (không sửa PBF gốc), rồi mới đánh giá Planetiler. Giữ main/app ổn định.
+
 
 ## Phiên 31 — mục tiêu và rủi ro
 - Đọc ba tài liệu chuẩn; xác minh run, job, checkout SHA, artifact, checksums và QA JSON.
