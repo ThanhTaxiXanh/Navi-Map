@@ -1,12 +1,6 @@
 name: Audit OSM source coverage east of Spratlys (manual)
 
 on:
-  push:
-    branches:
-      - wip/2026-12-01-eastern-spratlys-audit
-    paths:
-      - .github/workflows/audit-eastern-spratlys-osm-source.yml
-      - data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh
   workflow_dispatch:
 
 permissions:
