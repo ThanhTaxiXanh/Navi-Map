@@ -1,3 +1,13 @@
+## Phiên 29 — kiểm tra tham chiếu OSM và rà soát tên ứng viên (đang chạy, 2026-12-02)
+
+- Đã đọc SKILL.md, Memory.md, HandoverDocument.md theo thứ tự; đối soát 15 commit gần nhất, 6 nhánh, 15 Actions runs gần nhất và PR #1/#2. PR #1/#2 vẫn OPEN; các WIP khác giữ nguyên.
+- Main đầu phiên: 74e91a63ab7498621753c00e99535f8f15ed46cf; commit mở Handover phiên 29: 327a9d462efd68a8c6c477adfa40786e91f09a97.
+- WIP audit trước phiên: 5abc26e63f382a06e63a2c266828e78c77b896d5. Thêm check `osmium check-refs --check-relations` cho SEA snapshot, Vietnam snapshot và eastern regional extract; script commit c5f4199cd6a4acf5365e0cb19fd1a37fabe42e78. Test workflow run 46904484849 SUCCESS, job 143542786020; bash syntax, Python compile và 10 unit tests đều PASS.
+- Đã rà soát 28 candidate có `name:vi`: 2 node, 15 way, 11 relation; 22 natural=reef, 5 natural=coastline, 1 không có natural; place tags gồm 3 island, 4 islet, 1 locality. Báo cáo triage `docs/eastern-spratlys-name-candidate-review.md` được tạo trên WIP, commit c39af459b5106540cf956584ea2555c6ba4e95e6 và bổ sung thống kê tag ở commit 969cd43b38ea0c014666151cc53f9c0ee889f7f9. Các tên/tags là dữ liệu OSM, chưa xác minh authoritative; không đưa vào overlay/style.
+- Kích hoạt one-shot audit qua push; workflow checkout pin `github.sha` để chạy đúng source commit e2b9feac4a596f323f9b611716a6fe0140f7a2f9; sau đó khôi phục workflow manual-only ở commit bf787e19098b284ab1003758c619509b46280192. Run 46904591766 (job 143543177892) đang IN_PROGRESS; checkout xong, cài Osmium đang chạy, bước preflight/audit chưa bắt đầu ở lần kiểm tra cuối. Phải theo dõi tới terminal, xác minh checkout SHA và đọc artifact.
+- Check-refs dùng `-r/--check-relations` kiểm tra node refs trong ways và members của relations; theo tài liệu Osmium cần đủ RAM (xấp xỉ 860 MB với full planet, có thể cao hơn khi check relations) và file phải sắp theo thứ tự OSM chuẩn. Chưa có kết quả check-refs.
+- Không merge PBF/WIP, không Planetiler/MBTiles/APK, không publish/deploy. Tiếp tục chỉ khi run kết thúc; nếu refs fail, phân loại source vs regional extract, không bỏ qua để build.
+
 ## Trạng thái hiện tại — phiên 28 (2026-12-02)
 
 - Audit run 46856212456 attempt 2 SUCCESS, job 143447503325; checkout thực tế WIP HEAD 6e8b224d71b7be4b466e9bbbab4288080215b075. Artifact 15608019801, ZIP SHA-256 4e110e3388b20593d2452f32ce419e9cacb1d96aca133eb304778c912f536fe0, hết hạn 2026-12-09 13:26 UTC.
