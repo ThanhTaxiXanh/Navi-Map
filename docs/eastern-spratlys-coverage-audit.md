@@ -56,6 +56,17 @@ Theo [tài liệu chính thức Osmium extract](https://docs.osmcode.org/osmium/
 3. Nếu pipeline downstream cần relation hoàn chỉnh, benchmark extract `smart` với tập type phù hợp; chỉ chọn `types=any` nếu thật sự cần mọi loại relation và runner đủ tài nguyên.
 4. Chỉ sau khi kiểm tra PBF/extract và overlap QA đạt mới lập kế hoạch Planetiler. Không merge PBF hoặc tạo MBTiles trong giai đoạn này.
 
+## Phiên 30 — khôi phục kiểm tra Geofabrik (2026-12-02)
+
+- Geofabrik có thông báo sắp xếp lại thư mục download vào tháng 11/2026; tuy nhiên không thể suy luận rằng mọi URL snapshot cũ đều chuyển sang đường dẫn lồng thêm thư mục.
+- Workflow probe nhẹ [46905831208](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46905831208), job 143547610543, SUCCESS. HEAD từ GitHub Actions runner:
+  - SEA URL hiện tại `https://download.geofabrik.de/asia/sea/sea-261127.osm.pbf`: HTTP 200.
+  - Vietnam URL hiện tại `https://download.geofabrik.de/asia/vietnam/vietnam-261127.osm.pbf`: HTTP 200.
+  - Hai đường dẫn giả định có thêm một cấp thư mục `/sea/` hoặc `/vietnam/` đều HTTP 404.
+  - Không tải byte PBF nào trong probe. Kết luận: giữ nguyên URL snapshot hiện tại; không đổi script theo suy đoán từ ví dụ cấu trúc thư mục mới.
+- Sau khi probe xác nhận kết nối, audit đầy đủ được kích hoạt một lần: [run 46905958866](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46905958866), job 143548064171, checkout commit `3302cc310740670bbdfe6f47464e7d9f27420b09`. Setup, checkout, cài Osmium 1.16.0, Bash/Python preflight và 10 unit tests PASS; bước tải/kiểm tra dữ liệu đang chạy tại lần cập nhật này, chưa có kết luận check-refs. Workflow audit và probe đã được khôi phục manual-only sau khi kích hoạt; không có push trigger thường trực.
+- Run 46904591766 trước đó thất bại do connection refused; run 46905831208 chứng minh endpoint đã truy cập lại được tại thời điểm probe. Đây không chứng minh mọi lượt tải lớn sẽ thành công; phải chờ audit terminal và kiểm tra artifact.
+
 ## Nguồn và giấy phép
 
 | Nguồn | Vai trò | Giấy phép / giới hạn |
