@@ -46,7 +46,7 @@ def parse_opl_tags(line: str) -> dict[str, str]:
 
 
 def write_inventory(lines: Iterable[str], output: TextIO, summary: TextIO) -> None:
-    writer = csv.writer(output, delimiter="\\t", lineterminator="\\n")
+    writer = csv.writer(output, delimiter="\t", lineterminator="\n")
     writer.writerow(CSV_HEADER)
 
     pbf_objects = 0
@@ -56,7 +56,7 @@ def write_inventory(lines: Iterable[str], output: TextIO, summary: TextIO) -> No
     name_counts: Counter[str] = Counter()
 
     for raw_line in lines:
-        line = raw_line.rstrip("\\n")
+        line = raw_line.rstrip("\n")
         if not line:
             continue
         pbf_objects += 1
