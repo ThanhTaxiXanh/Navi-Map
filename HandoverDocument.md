@@ -14,6 +14,15 @@ Run trước: 46905958866 FAILURE sau khi hoàn tất dữ liệu; artifact 1563
 - Tiếp theo: rà soát workflow/script trên WIP, thiết kế QA metrics có thể tái lập; thêm tests cho parser trạng thái check-refs; cân nhắc smart extract cho multipolygon/boundary nếu tài liệu và benchmark hỗ trợ; chạy test workflow rồi audit lại khi an toàn. WIP workflow phải manual-only sau lượt chạy.
 - Thao tác chủ dự án: chưa cần thao tác điện thoại.
 
+## Tiến độ phiên 31 — cập nhật sau preflight
+
+- Đã tải artifact run 46905958866 và đọc toàn bộ summary/JSON. Xác nhận checksum cả hai PBF PASS; node-in-way missing=0; relation missing là diagnostic regional-extract, không tự động chứng minh dữ liệu hỏng. Overlap QA PASS.
+- WIP script mới commit 2137acd8f47256da61331b508d9e11c025b95fa4; test run 46987539665 COMPLETED/SUCCESS, 10/10 unit tests PASS và shell/Python preflight PASS.
+- One-shot audit run 46987616497, job 143845553189, source commit cd34592fcf7687be33b3cdd2650a618f4d9499f9. Setup, checkout, Osmium và preflight SUCCESS; bước audit dữ liệu IN_PROGRESS. Artifact chưa xuất hiện.
+- Audit workflow được khôi phục manual-only ở WIP commit dcb27a9063fe033b0667bf0aec6f042bf0742fb2. WIP HEAD hiện tại dcb27a9063fe033b0667bf0aec6f042bf0742fb2. Không có push trigger thường trực.
+- Memory phiên 31 đang chạy được ghi ở commit ced2ffb702d136386afadd2583db01245ce58fff; docs audit ghi kết quả run 469059 và phương pháp QA mới ở commit 0fcf0be7aa606f2923e4f7e4681b3cf7ecd62c78.
+- Việc tiếp theo ngay: poll run 46987616497 tới terminal; đọc log/artifact, kiểm tra smart extract và candidate relation integrity. Nếu candidate QA PASS, cập nhật kết quả cuối; nếu FAIL, xác định object/rel types thiếu trước khi chọn cách xử lý. Chưa merge PBF/WIP, chưa Planetiler/MBTiles/APK.
+
 ## Kết quả phiên 29
 
 - Đã đọc SKILL.md, Memory.md, HandoverDocument.md; đối soát 15 commit, 6 nhánh, 15 Actions runs và PR #1/#2. PR #1/#2 vẫn OPEN; các WIP khác giữ nguyên.
