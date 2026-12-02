@@ -92,9 +92,9 @@ SEA_VN_REGION_PBF="$DATA_DIR/sea-vietnam-overlap-${SNAPSHOT}.osm.pbf"
 osmium extract --bbox=100.60,6.20,114.65,23.51 --strategy=complete_ways "$SEA_PBF" \
   --output="$SEA_VN_REGION_PBF" --verbose 2>&1 | tee "$LOG_DIR/sea-vietnam-overlap-extract.log"
 osmium fileinfo --extended "$SEA_VN_REGION_PBF" | tee "$LOG_DIR/sea-vietnam-overlap-fileinfo.txt"
+set +e
 python3 data-pipeline/scripts/compare-osm-snapshot-overlap.py "$SEA_VN_REGION_PBF" "$VN_PBF" \
   > "$LOG_DIR/snapshot-overlap-qa.json"
-set +e
 COMPARE_EXIT=$?
 set -e
 echo "snapshot_overlap_compare_exit=$COMPARE_EXIT" | tee -a "$LOG_DIR/audit-info.txt"
