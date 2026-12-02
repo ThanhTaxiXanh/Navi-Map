@@ -95,8 +95,6 @@ osmium fileinfo --extended "$SEA_VN_REGION_PBF" | tee "$LOG_DIR/sea-vietnam-over
 python3 data-pipeline/scripts/compare-osm-snapshot-overlap.py "$SEA_VN_REGION_PBF" "$VN_PBF" \
   > "$LOG_DIR/snapshot-overlap-qa.json"
 set +e
-python3 data-pipeline/scripts/compare-osm-snapshot-overlap.py "$SEA_VN_REGION_PBF" "$VN_PBF" \\
-  > "$LOG_DIR/snapshot-overlap-qa.json"
 COMPARE_EXIT=$?
 set -e
 echo "snapshot_overlap_compare_exit=$COMPARE_EXIT" | tee -a "$LOG_DIR/audit-info.txt"
