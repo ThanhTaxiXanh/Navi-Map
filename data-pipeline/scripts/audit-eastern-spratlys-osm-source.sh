@@ -86,6 +86,30 @@ osmium cat --output-format=opl "$CANDIDATES_PBF" \
   | grep -Ei 'Song T|Nam Y|An Bang|Da Tay|Spratly|Truong Sa|Trường Sa|Nam Yết|Đá Tây|Song Tử' \
   > "$LOG_DIR/known-name-hits.txt" || true
 
+# Check node/way/relation references on both source snapshots and the target-region extract.
+# --check-relations/-r validates relation members as well as way->node references.
+# Keep each result even if one file has missing references, so the artifact explains the failure.
+REF_FAILURES=0
+check_references() {
+  local label="$1"
+  local file="$2"
+  local rc=0
+  set +e
+  osmium check-refs --check-relations "$file" > "$LOG_DIR/${label}-check-refs.txt" 2>&1
+  rc=$?
+  set -e
+  echo "${label}_check_refs_exit=$rc" | tee -a "$LOG_DIR/audit-info.txt"
+  if [ "$rc" -ne 0 ]; then
+    REF_FAILURES=1
+    echo "${label}_check_refs_status=REVIEW_REQUIRED" | tee -a "$LOG_DIR/audit-info.txt"
+  else
+    echo "${label}_check_refs_status=PASS" | tee -a "$LOG_DIR/audit-info.txt"
+  fi
+}
+check_references "sea-source" "$SEA_PBF"
+check_references "vietnam-source" "$VN_PBF"
+check_references "eastern-region-extract" "$REGION_PBF"
+
 # Compare the Vietnam extract with the corresponding bbox cut from the SEA snapshot.
 # This is a streaming ID/version/content QA only; no merged PBF is created.
 SEA_VN_REGION_PBF="$DATA_DIR/sea-vietnam-overlap-${SNAPSHOT}.osm.pbf"
@@ -108,3 +132,8 @@ if [ "$COMPARE_EXIT" -ne 0 ]; then
   exit "$COMPARE_EXIT"
 fi
 echo "snapshot_overlap_status=PASS" | tee -a "$LOG_DIR/audit-info.txt"
+if [ "$REF_FAILURES" -ne 0 ]; then
+  echo "reference_integrity_status=REVIEW_REQUIRED" | tee -a "$LOG_DIR/audit-info.txt"
+  exit 3
+fi
+echo "reference_integrity_status=PASS" | tee -a "$LOG_DIR/audit-info.txt"
