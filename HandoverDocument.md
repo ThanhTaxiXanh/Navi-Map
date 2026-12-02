@@ -1,8 +1,29 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 29 (2026-12-02); tiếp tục kiểm tra referential integrity và rà soát candidate names trên WIP eastern-spratlys-audit. Main HEAD trước phiên: 74e91a63ab7498621753c00e99535f8f15ed46cf; WIP HEAD: 5abc26e63f382a06e63a2c266828e78c77b896d5. Không merge PBF/WIP, không tạo MBTiles/APK trong bước này.
-Mục tiêu: đọc và đối soát đầy đủ tài liệu dự án, kiểm tra 15 commits/nhánh/Actions; sau đó thiết kế kiểm tra `osmium check-refs -r` có giới hạn tài nguyên và phân loại 28 candidate `name:vi` trước khi quyết định chạy workflow.
+Trạng thái: ĐÃ BÀN GIAO — phiên 29 (2026-12-02). Đã rà soát 28 candidate name:vi, test 10/10 PASS; audit check-refs chưa chạy được do Geofabrik từ chối kết nối. Không merge PBF/WIP, không tạo MBTiles/APK.
+Phiên số: 29 · AI/mode: GPT-6 · Ngày: 2026-12-02
+Main HEAD sau Memory phiên 29: 093d5de0bd259b994fd3aebdad8b37433ea59643.
+WIP audit HEAD cuối: 969cd43b38ea0c014666151cc53f9c0ee889f7f9 (nhánh wip/2026-12-01-eastern-spratlys-audit). Workflow audit đã manual-only.
 
+## Kết quả phiên 29
+
+- Đã đọc SKILL.md, Memory.md, HandoverDocument.md; đối soát 15 commit, 6 nhánh, 15 Actions runs và PR #1/#2. PR #1/#2 vẫn OPEN; các WIP khác giữ nguyên.
+- Báo cáo candidate triage: `docs/eastern-spratlys-name-candidate-review.md` trên WIP. 28 đối tượng có name:vi gồm 2 node, 15 way, 11 relation; 22 natural=reef, 5 natural=coastline, 1 không có natural; place tags gồm 3 island, 4 islet, 1 locality. Có bất nhất cần review; không đưa các tên vào style/overlay.
+- Script WIP bổ sung `osmium check-refs --check-relations` cho SEA, Vietnam và eastern extract, commit c5f4199cd6a4acf5365e0cb19fd1a37fabe42e78. Test run 46904484849 SUCCESS: Bash/Python preflight và 10/10 unit tests PASS.
+- Audit run 46904591766, job 143543177892, checkout SHA e2b9feac4a596f323f9b611716a6fe0140f7a2f9. Setup, checkout, Osmium 1.16.0 và preflight PASS. Download SEA PBF thất bại do connection refused tới download.geofabrik.de sau 9 lần curl, exit 7. Không PBF nào được tải trong run; không có check-refs nào thực thi. Artifact log-only 15617241742, 958 bytes, SHA-256 e4aa90cb1e8e5630c47723b2a60a59851a339b6e18c974a637b8035d495d2bea, expires 2026-12-09 14:39 UTC.
+- Workflow đã khôi phục manual-only ở commit bf787e19098b284ab1003758c619509b46280192; WIP head cuối 969cd43b38ea0c014666151cc53f9c0ee889f7f9. Không retry ngay khi upstream từ chối kết nối.
+- Main docs audit commit a805f81624cd56bb23c30f5b2eff5829ba6850bc; Memory commit 093d5de0bd259b994fd3aebdad8b37433ea59643; Handover phiên 29 sẽ là commit cuối.
+- Lưu ý thiết kế: theo tài liệu Osmium, complete_ways giữ ways đủ node refs nhưng không đảm bảo relation completeness; smart hoàn thiện multipolygon mặc định và cho phép chọn types=any. Chưa có kết quả check-refs thực tế.
+
+## Việc tiếp theo (ưu tiên)
+
+1. Chờ Geofabrik download endpoint hoạt động ổn định; không lặp tải PBF lớn khi vẫn connection refused.
+2. Khi có thể tải, chạy check-refs -r riêng trên SEA snapshot đầy đủ và Vietnam snapshot; kiểm tra log/artifact.
+3. Chạy check-refs -r trên extract complete_ways như chẩn đoán; nếu relation thiếu, đánh giá extract smart với loại relation cần thiết (multipolygon/boundary hoặc types=any nếu thực sự cần và runner đủ RAM/disk).
+4. Chỉ khi PBF/extract qua kiểm tra integrity và overlap QA mới benchmark Planetiler/MBTiles. Không merge PBF mù quáng; không merge WIP vào main nếu chưa được yêu cầu.
+5. Tiếp tục xác minh authoritative cho 28 candidate name:vi, lấy geometry/tọa độ và kiểm tra Wikidata/history trước khi cân nhắc hiển thị.
+
+Thao tác chủ dự án: chưa cần thao tác điện thoại.
 
 Trạng thái: HOÀN TẤT PHIÊN 28 — overlap SEA/Vietnam PASS; comparator đã gia cố, 10/10 tests PASS; chưa merge/MBTiles
 Phiên số: 28 · AI/mode: GPT-6 · Ngày: 2026-12-02
