@@ -100,3 +100,44 @@ Artifact log: [navi-map-eastern-spratlys-osm-source-audit, ID 15500402099](https
 - SEA PBF: 3,698,183,742 bytes, MD5 sidecar PASS, SHA-256 e6c3c9c79f7b62fed1378d0baf2c122403aa582998d2f948378ddf4ff704df33. Vietnam PBF: 334,653,206 bytes, MD5 sidecar PASS, SHA-256 7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38. Both replication timestamps exactly 2026-11-27T21:21:21Z.
 - Inventory: 88,836 PBF objects total including referenced members; 1,028 objects actually tagged candidate (53 place=island, 211 place=islet, 764 natural=reef); 295 candidate objects carry a name; 28 candidate objects carry name:vi. Distinguish total PBF object count from actual candidate-feature count.
 - OSM name tags are community data, not proof of legal status/sovereignty. The bbox is a processing window only. No PBF merge, merged-dataset check-refs, Planetiler, MBTiles or APK in this session. Next QA: review 295 named candidates, object IDs/versions and reference compatibility across the matching SEA/Vietnam snapshots before any merge decision.
+
+
+## Phiên 28 — đối chiếu overlap SEA/Vietnam snapshot hoàn tất (2026-12-02)
+
+### Kết quả kiểm tra hai PBF
+
+- Workflow audit [run 46856212456, attempt 2](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46856212456) hoàn tất **SUCCESS**, job 143447503325. Log checkout chứng minh job dùng WIP HEAD 6e8b224d71b7be4b466e9bbbab4288080215b075 (dù event head SHA của run là 1769368ae93003c3b6ce2caa19ef804d1a1e9222, do workflow checkout theo tên branch WIP). Cả hai unit suites chạy trước download: 3 parser tests + 6 comparator tests PASS.
+- Artifact mới nhất: [15608019801](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46856212456/artifacts/15608019801), 28.156 bytes, SHA-256 ZIP 4e110e3388b20593d2452f32ce419e9cacb1d96aca133eb304778c912f536fe0, hết hạn 2026-12-09 13:26 UTC. Artifact chứa logs, JSON QA và TSV inventory; không chứa PBF.
+- Hai nguồn Geofabrik snapshot 261127 có MD5 sidecar PASS và SHA-256 không đổi:
+  - SEA: 3.698.183.742 bytes; e6c3c9c79f7b62fed1378d0baf2c122403aa582998d2f948378ddf4ff704df33.
+  - Vietnam: 334.653.206 bytes; 7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38.
+  - Replication timestamp của hai snapshot khớp chính xác 2026-11-27T21:21:21Z.
+- Vùng trích từ SEA để đối chiếu Vietnam dùng bbox xử lý 100.60,6.20,114.65,23.51, strategy complete_ways; PBF 573.019.100 bytes, 80.286.793 nodes, 8.699.886 ways, 40.751 relations. Bounds dữ liệu thực tế rộng hơn bbox do hoàn thiện ways/references.
+- Kết quả snapshot-overlap-qa.json:
+
+| Chỉ số | Kết quả |
+|---|---:|
+| Shared object IDs | 51.767.453 |
+| Version mismatch | 0 |
+| Content mismatch | 0 |
+| Metadata mismatch | 0 |
+| Exact data match | 51.767.453 |
+| Right-only (có trong Vietnam nhưng không có trong SEA extract) | 0 |
+| Left-only (chỉ có trong SEA extract) | 37.259.977 |
+| QA status | PASS |
+
+- Diễn giải: mọi object trong Vietnam PBF đều có mặt trong vùng trích từ SEA và 51,7 triệu object chung khớp version, tags/coordinates/references và metadata. 37,3 triệu object chỉ ở phía SEA phản ánh dữ liệu bổ sung/phạm vi extract rộng hơn; không phải xung đột ID. Đây là kiểm tra bao phủ/tương thích theo object, không phải thao tác merge.
+- Candidate inventory giữ nguyên: 1.028 candidate features (53 island, 211 islet, 764 reef), 295 có tên, 28 có name:vi. Cần review nguồn/tính hợp lý từng tên trước khi thêm vào map; OSM tags không phải căn cứ kết luận pháp lý/chủ quyền.
+
+### Gia cố cổng QA sau khi đọc artifact
+
+- Phát hiện comparator cũ ghi nhận metadata_mismatch nhưng không đưa nó vào điều kiện PASS. Đã sửa trên WIP để PASS chỉ khi version_mismatch=0, content_mismatch=0, metadata_mismatch=0 và right_only=0; exact_data_match cũng yêu cầu metadata khớp.
+- Thêm regression test chứng minh metadata mismatch và object thiếu từ SEA đều phải REVIEW_REQUIRED.
+- WIP commits: cf9a5549e729e74228449ebeb138d449db4c938e, bdcf6a0e3e49d972618ff314475056cbc88a9988, a391ecd199aaf625de9774fffcecc9e8ab8a3dec, 5abc26e63f382a06e63a2c266828e78c77b896d5. WIP HEAD cuối phiên: 5abc26e63f382a06e63a2c266828e78c77b896d5.
+- Test workflow [46903501892](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46903501892) SUCCESS trên WIP HEAD cuối: 3 parser tests + 7 comparator tests = **10/10 PASS**.
+
+### Trạng thái và giới hạn
+
+- Kết luận cổng snapshot overlap: **PASS**. Đây là bằng chứng mạnh rằng SEA snapshot có thể thay thế Vietnam snapshot trong vùng đối chiếu mà không làm mất hoặc thay đổi object Vietnam; chưa phải xác nhận merge an toàn toàn cục, vì vùng trích dùng complete_ways và bounds mở rộng theo tham chiếu.
+- Chưa chạy osmium merge, chưa chạy osmium check-refs -r trên dữ liệu hợp nhất, chưa chạy Planetiler, chưa tạo MBTiles/APK. Không thay đổi app, không merge WIP vào main, không publish/deploy.
+- Bước tiếp theo: kiểm tra referential integrity của input/extract và thiết kế nguồn tile pipeline dùng một snapshot SEA duy nhất hoặc extract phù hợp; chỉ tạo MBTiles mới sau khi review candidate names, check-refs và xác định clipping window chính xác. Không ghép nguyên SEA PBF 3.7 GB với Vietnam PBF một cách mù quáng.
