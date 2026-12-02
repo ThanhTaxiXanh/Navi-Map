@@ -119,3 +119,54 @@ Phạm vi: rà soát tính nhất quán nội bộ của tags và tên; **không
 - Tập candidate đã qua referential integrity nhưng điều đó không chứng minh tên đúng, địa vật hiện hữu, hoặc phù hợp làm nhãn mặc định.
 
 Run evidence: Actions 46987616497 attempt 2 SUCCESS; artifact 15667312998, ZIP SHA-256 920a0fd41c3c56f437f5f284901626ca1711fa5a2efe99c5c7c113af1629be7f. Snapshot overlap QA PASS; chưa merge PBF, chưa chạy Planetiler, chưa tạo MBTiles/APK.
+
+## Đối chiếu nguồn địa danh độc lập — phiên 32 (2026-12-03)
+
+Phạm vi: kiểm tra chéo tên tiếng Việt của candidate với tài liệu báo chí quốc phòng Việt Nam và Asia Maritime Transparency Initiative (AMTI, CSIS). AMTI là nguồn nghiên cứu độc lập về các thực thể và tên gọi theo bên sử dụng; không phải cơ quan chuẩn hóa địa danh của Việt Nam. QDND là nguồn báo chí chính thức của Quân đội nhân dân, có giá trị xác nhận cách gọi trong ngữ cảnh hoạt động thực tế nhưng không phải gazetteer tọa độ/địa danh đầy đủ. Wikidata/Mapcarta chỉ dùng để truy vết mã/alias, không coi là bằng chứng authoritative nếu thiếu references.
+
+### Candidate được nguồn độc lập hỗ trợ ở cấp thực thể rộng
+
+| OSM object | Tên OSM name:vi | Đối chiếu độc lập | Mức hỗ trợ và giới hạn |
+|---|---|---|---|
+| w238275873 | Đảo Song Tử Tây | AMTI: Southwest Cay — Đảo Song Tử Tây; QDND ghi Song Tử Tây trong danh sách điểm đảo | Mạnh ở cấp thực thể; kiểm tra polygon/đảo cụ thể sau geometry export |
+| w244139917 | Đảo Trường Sa Đông | AMTI: Central Reef — Đảo Trường Sa Đông; QDND ghi đảo Trường Sa Đông | Mạnh ở cấp thực thể |
+| w1489841497 | Đảo Sinh Tồn Đông | AMTI: Grierson Reef — Đảo Sinh Tồn Đông; QDND ghi đảo Sinh Tồn Đông | Mạnh ở cấp thực thể |
+| w159002379 | Đá Lớn | AMTI: Discovery Great Reef — Đá Lớn; QDND nhắc Đá Lớn | Mạnh ở cấp thực thể |
+| r16228430 | Đá Tiên Nữ | AMTI: Tennent Reef — Đá Tiên Nữ; QDND nhắc điểm Tiên Nữ | Mạnh ở cấp tên thực thể; OSM phân loại reef |
+| w126171950 | Đảo Bến Lạc | AMTI: West York Island — Đảo Bến Lạc | Mạnh về tên Việt ngữ; AMTI ghi Philippines chiếm đóng, không phải bằng chứng về quản lý của Việt Nam |
+| w332529925 | Đảo Bình Nguyên | AMTI: Flat Island — Đảo Bình Nguyên | Mạnh về tên Việt ngữ; AMTI ghi Philippines chiếm đóng |
+| w332529933 | Đảo Vĩnh Viễn | AMTI: Nanshan Island — Đảo Vĩnh Viễn | Mạnh về tên Việt ngữ; AMTI ghi Philippines chiếm đóng |
+| w332539799 | Đảo Song Tử Đông | AMTI bản tiếng Việt: Northeast Cay — Đảo Song Tử Đông | Mạnh về tên Việt ngữ; không đồng nhất với Song Tử Tây |
+| w525384185 | Đảo Loại Ta | AMTI: Loaita Island — Đảo Loại Ta | Mạnh về tên Việt ngữ; phân biệt với Loaita Cay/Đảo Loại Ta Tây |
+| r8007974 | Đá Công Đo | AMTI: Commodore Reef — Đá Công Đo; OSM name=Rizal Reef là một tên gọi theo Philippines | Mạnh ở cấp thực thể; giữ phân biệt tên theo ngôn ngữ/bên sử dụng |
+| w1396133765 | Đảo Phan Vinh B | AMTI: Pearson Reef — Đảo Phan Vinh; QDND nhắc đảo Phan Vinh | Chỉ xác nhận tên thực thể rộng, chưa xác nhận hậu tố B |
+| w1190948446 | Đảo Núi Le C | AMTI: Cornwallis South Reef — Đá Núi Le; QDND nhắc Núi Le và Núi Le B | Chỉ xác nhận tên thực thể rộng, chưa xác nhận hậu tố C |
+| w1190948447 | Đảo Tốc Tan A | AMTI: Alison Reef — Bãi Tốc Tan; QDND nhắc Tốc Tan B | Chỉ xác nhận tên thực thể rộng; hậu tố A/B và loại địa vật còn phải kiểm tra |
+| w428695500 | Đá Tốc Tan | AMTI: Alison Reef — Bãi Tốc Tan | Tên gốc gần khớp nhưng khác tiền tố Đá/Bãi; giữ trạng thái cần chuẩn hóa theo nguồn |
+| w1191582349 | Đảo Thuyền Chài | AMTI: Barque Canada Reef — Bãi Thuyền Chài; QDND nhắc Thuyền Chài và Thuyền Chài D | Chỉ xác nhận tên cụm rộng; geometry đảo D phải xem riêng |
+
+### Mâu thuẫn/nhầm ánh xạ cần ưu tiên
+
+1. **w537200587 — Đảo Chử Bích / Subi Reef.** OSM gắn Wikidata Q1150068 (Subi Reef). AMTI gọi thực thể Subi Reef là **Đá Su Bi**; Mapcarta cũng ghi alias tiếng Việt “Đá Su Bi/Đá Xu Bi”. name:vi “Đảo Chử Bích” không khớp cách gọi được nguồn độc lập hỗ trợ. Ưu tiên kiểm tra lịch sử OSM, vị trí polygon và Wikidata trước khi hiển thị.
+2. **w914181775 — Bãi Vũng Mây / Johnson Patch.** AMTI ghép **Bãi Vũng Mây** với Rifleman Bank, trong khi OSM object có name tiếng Anh Johnson Patch. Có thể gắn nhầm tên giữa hai thực thể; không hiển thị mặc định cho tới khi geometry/tọa độ được đối chiếu.
+3. **r7160348 — Đảo Sơn Ca / Alicia Annie Reef.** AMTI ghép **Đảo Sơn Ca** với Sand Cay; OSM object có name tiếng Anh Alicia Annie Reef. Cần kiểm tra hai thực thể có đồng nhất không hay tên bị gắn nhầm.
+4. **r11887493 — Đảo Mĩ Tế Bắc / Mischief Is.** AMTI ghép Mischief Reef với **Đá Vành Khăn**. name:vi “Đảo Mĩ Tế Bắc” khác cách gọi được AMTI hỗ trợ; cần xem geometry, relation membership và lịch sử tags, không tự sửa.
+5. **w435371531 — Đảo Hoa Dương / Huayang Islet.** AMTI ghép Cuarteron Reef với **Bãi Châu Viên**. Có thể đây là đảo nhỏ bên trong rạn lớn, không nhất thiết cùng một đối tượng; cần geometry và quan hệ không gian trước khi kết luận.
+6. **w159002347 — Đá Tiểu Nam Huân / Gaven Reefs South.** AMTI ghi Gaven Reefs là **Đá Ga Ven**. Có thể OSM đặt tên một phần phía nam của cụm rạn; chưa đủ căn cứ coi là sai, cần xác minh cấu trúc cụm và tên phân khu.
+7. **w159002390 và w159002397 — đá Ninh Hoà.** Hai OSM way khác ID cùng mang name:vi và tên Trung Quốc giống nhau; kiểm tra geometry/bbox để phân biệt hai thực thể hay đối tượng trùng lặp.
+
+### Candidate chưa có đối chiếu độc lập đủ mạnh
+
+Các object còn lại giữ trạng thái UNVERIFIED_NAME cho tới khi có nguồn hỗ trợ trực tiếp: n302106004, n302106094, w106606362, w106606797, w159002342, w159002344, w159002345, w159002349, w159002354, w159002390, w159002392, w159002393, w159002395, w159002397, w238275658, w244138471, w244139480, w244148094, w324366342, w428691721, w704074545, w704074547, w704074549, w704074552, w704402948, w845732613, w914181780, w914181787, w925479369, w1154328325, w1274549629, w1352284997, w1396126463, r3299675, r4681493, r6375983, r7160349, r12530642, r13805091, r18244054. Danh sách tạm thời; sau geometry export cần rà lại từng hàng và loại bỏ ID đã có hỗ trợ trực tiếp.
+
+### Nguồn đã đối chiếu
+
+- Báo Quân đội nhân dân, “Cử tri Trường Sa và biên cương Tây Bắc gửi trọn niềm tin trong lá phiếu bầu cử” (15-05-2016), liệt kê 21 điểm bỏ phiếu gồm Song Tử Tây, Đá Lớn, Sinh Tồn Đông, Sơn Ca, Trường Sa Đông, Thuyền Chài, Tiên Nữ, Tốc Tan, Phan Vinh, Núi Le và các điểm khác: https://www.qdnd.vn/ho-so-su-kien/bau-cu-dai-bieu-quoc-hoi-va-dai-bieu-hdnd-cac-cap/tin-tuc/cu-tri-truong-sa-va-bien-cuong-tay-bac-gui-tron-niem-tin-trong-la-phieu-bau-cu-474168
+- Báo Quân đội nhân dân, “Bài ca Trường Sa vắt qua hai thế kỷ: Bài 3: Trường Sa sâu lắng” (08-08-2024), đề cập đảo Trường Sa Đông, Núi Le, Phan Vinh, Tốc Tan B, Thuyền Chài D: https://www.qdnd.vn/phong-su-dieu-tra/ky-su/bai-ca-truong-sa-vat-qua-hai-the-ky-bai-3-truong-sa-sau-lang-tiep-theo-va-het-788637
+- AMTI/CSIS, Vietnam Island Tracker: https://amti.csis.org/island-tracker/vietnam/
+- AMTI/CSIS, Philippines Island Tracker (bản tiếng Việt), đối chiếu Bến Lạc, Song Tử Đông, Bình Nguyên, Vĩnh Viễn, Loại Ta và Đá Công Đo: https://amti.csis.org/philippin/?lang=vi
+- AMTI/CSIS, trang riêng Đảo Bến Lạc: https://amti.csis.org/west-york-island/
+- AMTI/CSIS, trang riêng Đảo Bình Nguyên: https://amti.csis.org/dao-binh-nguyen/?lang=vi
+- AMTI/CSIS, trang riêng Đảo Vĩnh Viễn: https://amti.csis.org/dao-vinh-vien/?lang=vi
+
+**Quyết định tạm thời:** không có tên nào được tự động duyệt vào style/overlay. Các mục được nguồn độc lập hỗ trợ chỉ xác nhận tên ở cấp thực thể rộng; hậu tố A/B/C/D/E, geometry nhỏ bên trong rạn và phân loại island/islet/reef vẫn cần review riêng. Các tên mâu thuẫn được gắn cờ chặn hiển thị mặc định cho đến khi hoàn tất geometry/history review.
