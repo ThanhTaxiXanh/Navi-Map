@@ -8,8 +8,9 @@ mkdir -p "$DATA_DIR" "$LOG_DIR"
 
 # Re-run the corrected OPL inventory against the pinned source snapshot.
 bash -n "$ROOT/data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh"
-python3 -m py_compile "$ROOT/data-pipeline/scripts/inventory-osm-candidate-names.py"
+python3 -m py_compile "$ROOT/data-pipeline/scripts/inventory-osm-candidate-names.py" "$ROOT/data-pipeline/scripts/compare-osm-snapshot-overlap.py"
 python3 -m unittest discover -s "$ROOT/data-pipeline/tests" -p 'test_inventory_osm_candidate_names.py'
+python3 -m unittest discover -s "$ROOT/data-pipeline/tests" -p 'test_compare_osm_snapshot_overlap.py'
 
 SNAPSHOT="261127"
 SEA_URL="https://download.geofabrik.de/asia/sea/sea-${SNAPSHOT}.osm.pbf"
