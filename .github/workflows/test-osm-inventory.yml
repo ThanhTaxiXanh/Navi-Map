@@ -1,4 +1,4 @@
-name: Test OSM inventory parser
+name: Test OSM inventory and snapshot QA
 
 on:
   push:
@@ -6,8 +6,10 @@ on:
       - wip/2026-12-01-eastern-spratlys-audit
     paths:
       - data-pipeline/scripts/inventory-osm-candidate-names.py
+      - data-pipeline/scripts/compare-osm-snapshot-overlap.py
       - data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh
       - data-pipeline/tests/test_inventory_osm_candidate_names.py
+      - data-pipeline/tests/test_compare_osm_snapshot_overlap.py
       - .github/workflows/test-osm-inventory.yml
 
 permissions:
@@ -18,7 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Checkout WIP branch
+      - name: Checkout pushed WIP revision
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
@@ -29,6 +31,8 @@ jobs:
       - name: Validate shell and Python syntax
         run: |
           bash -n data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh
-          python -m py_compile data-pipeline/scripts/inventory-osm-candidate-names.py
-      - name: Run OPL parser unit tests
-        run: python -m unittest discover -s data-pipeline/tests -p 'test_inventory_osm_candidate_names.py' -v
+          python -m py_compile data-pipeline/scripts/inventory-osm-candidate-names.py data-pipeline/scripts/compare-osm-snapshot-overlap.py
+      - name: Run unit test suites
+        run: |
+          python -m unittest discover -s data-pipeline/tests -p 'test_inventory_osm_candidate_names.py' -v
+          python -m unittest discover -s data-pipeline/tests -p 'test_compare_osm_snapshot_overlap.py' -v
