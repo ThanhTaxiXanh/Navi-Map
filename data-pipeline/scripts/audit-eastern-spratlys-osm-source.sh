@@ -96,7 +96,7 @@ osmium cat --output-format=opl "$CANDIDATES_PBF" \
       > "$LOG_DIR/candidate-name-inventory.tsv" \
       2> "$LOG_DIR/candidate-name-inventory-summary.txt"
 
-# Export geometry and stable OSM metadata for every named candidate. The bbox
+# Export geometry and stable OSM metadata for every named candidate (review pass 1). The bbox
 # center is only a review locator; it is not a centroid or navigational position.
 osmium export --output-format=geojsonseq \
   --attributes=type,id,version,timestamp,changeset \
