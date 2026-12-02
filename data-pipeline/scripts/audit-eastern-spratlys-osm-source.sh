@@ -6,7 +6,7 @@ DATA_DIR="$ROOT/audit-data"
 LOG_DIR="$ROOT/audit-logs"
 mkdir -p "$DATA_DIR" "$LOG_DIR"
 
-# Fail fast on shell/Python syntax and OPL parser regressions before large downloads.
+# Re-run the corrected OPL inventory against the pinned source snapshot.
 bash -n "$ROOT/data-pipeline/scripts/audit-eastern-spratlys-osm-source.sh"
 python3 -m py_compile "$ROOT/data-pipeline/scripts/inventory-osm-candidate-names.py"
 python3 -m unittest discover -s "$ROOT/data-pipeline/tests" -p 'test_inventory_osm_candidate_names.py'
