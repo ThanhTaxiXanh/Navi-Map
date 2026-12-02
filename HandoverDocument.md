@@ -23,6 +23,13 @@ Nhánh thử nghiệm app: wip/2026-12-01-sea-island-labels @ 6684baa1a855f96c0b
 Rủi ro còn lại: APK mới chưa được thử trên thiết bị; MBTiles chưa phủ hết phía đông Trường Sa đến 117°20'E. Không merge/rebase/force-push WIP trước khi người dùng xác nhận render và review diff.
 
 
+## Phiên 25 — rà soát commit be0f445 và khắc phục tải Geofabrik
+
+Trạng thái: ĐANG CHẠY — xác định lỗi HTTP 502/503 khi tải snapshot; đang tăng độ bền retry và kiểm thử script.
+Ngày: 2026-12-02 · Nhánh sửa: wip/2026-12-01-eastern-spratlys-audit
+Mục tiêu: kiểm tra diff commit be0f445, xác định nguyên nhân run thất bại và sửa đúng điểm lỗi, không thay đổi main/app hoặc dữ liệu sản phẩm.
+Bằng chứng ban đầu: commit be0f445 chỉ thêm path trigger cho inventory script; run 46715392094 attempt 3 checkout WIP HEAD 62629dae thành công, cài Osmium thành công, SEA PBF tải đủ 3.698.183.742 bytes và MD5 PASS; download kế tiếp trả HTTP 503/502 nhiều lần, curl exit 22. Artifact logs 15562597543. Không có lỗi parser được chứng minh.
+
 ## Kết quả phiên 24 — rà soát và rerun Actions lỗi
 
 - Đã đọc SKILL.md, Memory.md, HandoverDocument.md; kiểm tra 15 commit, 6 nhánh, 20 Actions runs. PR #1/#2 vẫn OPEN.
