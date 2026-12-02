@@ -1,10 +1,12 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐÃ BÀN GIAO — phiên 31 (2026-12-03). Audit attempt 2 SUCCESS; candidate relation integrity và snapshot overlap PASS. Còn PARTIAL_REVIEW đối với relation members ở hai nguồn PBF và eastern smart regional extract; không được hiểu là nguồn corrupt hoặc mọi loại relation đã đầy đủ.
-Phiên số: 31 · AI/mode: GPT-6 · Ngày: 2026-12-03
-Main HEAD trước cập nhật kết quả: 6a73f131474051a1d35429f43093fe8cd24dc815.
-WIP audit HEAD: dcb27a9063fe033b0667bf0aec6f042bf0742fb2 (workflow manual-only).
-Run: 46987616497 attempt 2, job 143848109319, source SHA cd34592fcf7687be33b3cdd2650a618f4d9499f9; artifact 15667312998, ZIP SHA-256 920a0fd41c3c56f437f5f284901626ca1711fa5a2efe99c5c7c113af1629be7f, 43.984 bytes, expires 2026-12-09T23:33:42Z.
+Trạng thái: ĐANG CHẠY — phiên 32 (2026-12-03). Mục tiêu: nâng cấp audit 64 candidate name:vi từ kiểm kê tag sang review có thể tái lập: trích geometry/tọa độ và metadata, lấy lịch sử OSM/Wikidata và phân nhóm trường hợp cần nguồn độc lập. Không tự động chọn tên hay sửa style/overlay.
+Phiên số: 32 · AI/mode: GPT-6 · Ngày: 2026-12-03
+Main HEAD đầu phiên: fcd4889040f8223e2f7dd4f8b98cefefc6f69686.
+WIP candidate-review HEAD đầu phiên: 6a768986a37c7c6c9a5ba917060d64807d3117a5.
+WIP audit workflow manual-only; latest audit run 46987616497 attempt 2 SUCCESS, artifact 15667312998. PR #1/#2 vẫn OPEN; không thay đổi các WIP khác.
+Mục tiêu cụ thể: lấy object geometry và OSM metadata cho 64 IDs, xây bảng review có bằng chứng/độ tin cậy; chỉ nguồn công khai và không phát sinh chi phí.
+Rủi ro: API rate limits/khả năng truy cập OSM; OSM tags/history không tự thân là xác minh authoritative; Wikidata cần kiểm tra references chứ không chỉ ID. Không merge PBF/WIP, không chạy Planetiler/MBTiles/APK, không publish/deploy. Không cần thao tác điện thoại.
 
 ## Kết quả cuối phiên 31 — smart extract và candidate relation integrity
 
