@@ -1,15 +1,12 @@
-# Memory.md — Navi-Map
+## Trạng thái hiện tại — phiên 25 (2026-12-02)
 
-## Trạng thái hiện tại — phiên 24 (2026-12-02)
-
-- Main HEAD đầu phiên: `0189887f53fd332b5ed2cc260da160d0ca0bebe4`; commit mở phiên 24: `ffc02d4e082898fadabaf9e2673c7e55427d1633`.
-- Đối soát 15 commit, 6 nhánh, 20 Actions runs mới nhất. PR #1/#2 vẫn OPEN; không thay đổi các WIP.
-- Run Actions mới nhất bị đỏ là `46715392094` (Audit OSM source coverage east of Spratlys), không phải Android build. Android national MBTiles + Vietnamese labels build gần nhất `46648177401` trên main commit `999a8aa8c1d7020fa4513fe7748c92ad17552a07` đang SUCCESS; Android CI `46648124812` cũng SUCCESS.
-- Đọc đầy đủ log job `142938820243` của run `46715392094`: checkout lấy đúng WIP HEAD `62629dae6d1a3b05f22bc1c2b10a05e961ed1259`; setup, checkout, cài Osmium 1.16.0 và upload artifact SUCCESS. Audit dừng ở curl tải `https://download.geofabrik.de/asia/sea/sea-261127.osm.pbf`: `curl: (7) Failed to connect to download.geofabrik.de port 443` sau 4 lần thử; exit code 7. Đây là lỗi kết nối mạng tới nguồn Geofabrik, chưa có bằng chứng lỗi script/parser.
-- Tự rerun riêng job thất bại bằng Actions API; attempt 2, job mới `143114557837`, workflow `46715392094`. Tại lần kiểm tra cuối 2026-12-02T00:33Z, trạng thái `in_progress`; setup + checkout SUCCESS, cài Osmium còn chạy, audit chưa bắt đầu. Chưa được báo thành công.
-- Artifact log của attempt 1: `15532847395`, 959 bytes; chứa log lỗi ngắn, không có dữ liệu PBF/inventory.
-- Commit mở phiên Handover: `ffc02d4e082898fadabaf9e2673c7e55427d1633`. Chưa cập nhật mã ứng dụng, không publish/deploy, không có thao tác điện thoại.
-- Bước tiếp: theo dõi attempt 2 của run `46715392094` đến terminal; nếu xanh thì kiểm tra artifact inventory và xác nhận checkout SHA. Nếu tiếp tục lỗi mạng Geofabrik, không rerun liên tục; ghi nhận outage và cân nhắc nguồn tải thay thế được xác minh hoặc đợi mạng hồi phục. Nếu người dùng thực sự muốn Android APK build chứ không phải run đỏ mới nhất, yêu cầu run URL/ID vì Android build mới nhất đang xanh theo Actions hiện có.
+- Commit được yêu cầu rà soát: `be0f445d4107df8f18bcfb990d0003c939a81e3e`; diff duy nhất thêm `data-pipeline/scripts/inventory-osm-candidate-names.py` vào `on.push.paths` của workflow audit. Không phát hiện lỗi cú pháp YAML trong diff; thay đổi này chỉ kích hoạt workflow khi script inventory đổi.
+- Workflow trên WIP sau đó đã được chuyển lại manual-only ở commit `a18bad194cbc6ac68ee6361db37f5ff52427f4f7`; hiện vẫn chỉ có `workflow_dispatch`, tránh các push liên tiếp tự kích hoạt audit nặng.
+- Run `46715392094` attempt 3 (job `143117560493`) checkout đúng WIP HEAD `62629dae6d1a3b05f22bc1c2b10a05e961ed1259`, setup/checkout/Osmium/upload artifact SUCCESS. SEA PBF tải đủ 3.698.183.742 bytes, MD5 PASS, SHA-256 `e6c3c9c79f7b62fed1378d0baf2c122403aa582998d2f948378ddf4ff704df33`. Tải snapshot kế tiếp liên tục nhận HTTP 503/502; curl exit 22. Artifact log `15562597543`, SHA-256 ZIP `858e705d21fb5dc43d348be49152ee8cc62a162da75616a76c5a9a2851ba23db`. Không có bằng chứng lỗi parser.
+- Đã sửa script tải trên WIP: tăng curl retry từ 3 lên 8, delay 10 giây, retry window tối đa 900 giây, connect timeout 30 giây, retry connection refused; bỏ `--retry-all-errors` để không retry vô ích lỗi HTTP vĩnh viễn như 404. Commit `3dc86c02c85cb4c90933733efcd9435d1fd4f732`.
+- Thêm bước preflight trước download: `bash -n` cho shell script và `python3 -m py_compile` cho inventory parser. Commit `9dd64323dffce3db3d7524404a2c205d05dfc18d`. WIP HEAD hiện tại `9dd64323dffce3db3d7524404a2c205d05dfc18d`.
+- Chưa chạy lại workflow: đã dùng hết giới hạn 2 lần retry cho cùng sự cố hạ tầng theo quy ước Memory; không tiếp tục tải 3.7 GB lặp vô hạn. Môi trường container hiện không phân giải được github.com nên không thể clone để chạy local syntax checks; bước preflight mới sẽ xác minh trong Actions ở lần dispatch tiếp theo khi chủ dự án/phiên sau quyết định chạy lại. Không báo audit thành công.
+- Không sửa app/MBTiles, không merge WIP, không publish/deploy, không cần thao tác điện thoại. Main Handover mở phiên 25 bằng commit `e378df835013972d6adace523bd3ed548ed15727`.
 
 ## Trạng thái hiện tại — phiên 23 (2026-12-02)
 
