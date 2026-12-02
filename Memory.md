@@ -307,3 +307,12 @@
 - SEA snapshot 261127: 3,698,183,742 bytes; MD5 PASS; SHA-256 e6c3c9c79f7b62fed1378d0baf2c122403aa582998d2f948378ddf4ff704df33. Vietnam snapshot: 334,653,206 bytes; MD5 PASS; SHA-256 7e3039f4e5ff749738fafccdf39baf694fea7cb9d851d3d3822cef1a9e330b38. Replication timestamp khớp 2026-11-27T21:21:21Z.
 - Candidate PBF gồm 88.836 đối tượng tổng (có referenced members); 1.028 candidate features: 53 island, 211 islet, 764 reef; 295 candidate features có tên; 28 có name:vi. Con số 88.836 không phải số island/reef.
 - Không merge PBF, chưa check-refs merged data, không Planetiler/MBTiles/APK. Workflow audit manual-only; WIP không merge/rebase/force-push. Bước kế: QA 295 candidate names, kiểm tra duplicate IDs/version/reference compatibility giữa snapshot SEA và Vietnam; dữ liệu OSM không phải kết luận pháp lý/chủ quyền.
+
+
+## Phiên 27 — QA đối chiếu snapshot đang chạy (2026-12-02)
+
+- Thêm comparator streaming compare-osm-snapshot-overlap.py; so sánh object ID/type, version, tags, coordinates, way/relation refs, metadata; kiểm tra stream sorted; không merge PBF và không lưu OPL files. SEA bbox extract dùng complete_ways 100.60,6.20,114.65,23.51 để so với Vietnam PBF snapshot 261127.
+- Test run 46877459952 SUCCESS tại WIP commit 6e8b224d71b7be4b466e9bbbab4288080215b075; 3 parser unit tests + 6 comparator unit tests PASS. Các test fail trước đó đã sửa (importlib dynamic module chưa đăng ký sys.modules; workflow test trước đó chỉ chạy suite đầu). Test suite mới đã xác minh chạy đủ cả hai.
+- Audit script chạy comparator sau khi inventory candidate xong; JSON output snapshot-overlap-qa.json. Comparator exit 2 khi có version/content mismatch để workflow không báo xanh sai; summary ghi REVIEW_REQUIRED. Không coi left/right-only object count là mismatch tự động.
+- Rerun job 143373329901 của run 46856212456: attempt 2 queued, job mới 143447503325. Cần kiểm tra checkout WIP HEAD đúng 6e8b224d71b7be4b466e9bbbab4288080215b075 (hoặc commit mới hơn) rồi theo dõi đến terminal; nếu Geofabrik gặp 502/503 không retry vô hạn.
+- Audit workflow manual-only. Không merge PBF, không Planetiler/MBTiles/APK, không publish/deploy. Kết quả phiên 26 và các checksum giữ nguyên.
