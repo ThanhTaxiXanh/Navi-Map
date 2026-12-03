@@ -7,11 +7,6 @@ MBTiles z0–14 đã kiểm tra từ run 46580133291: SQLite integrity OK, 482,7
 Geometry island caveat: z14 tile center samples at the six island coordinates did not show sufficient island polygons/landcover; some contain only water. Current six GeoJSON points are markers + labels, not physical island shapes. Need add verified open-data polygon geometry before claiming full island outlines.
 Release gate: manifest URL https://github.com/ThanhTaxiXanh/Navi-Map/releases/download/data-latest/manifest.json checked and returns 404; no data package release exists. Do not publish without separate owner approval. Actions workflow restored workflow_dispatch-only. No hardware test; owner should install APK and inspect Online mode, Settings, island markers, road labels, then Offline after package release.
 
-Main HEAD đầu phiên: cedadb33094a31d6fb870d2ec806f6de218aa7b3.
-WIP nền: wip/2026-12-01-sea-island-labels @ source commit f32bb0a3e978d63b678d5354d931975440d8f194 đã build thành công; chủ dự án đã cài APK và xác nhận ba nhãn hiển thị đầy đủ.
-Phát hiện: MBTiles hiện tại z0–11, 31,051,776 bytes; MBTiles z0–14 đã benchmark thành công run 46580133291, artifact 15455433626, 385,613,824 bytes, SHA-256 46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506, hết hạn 2026-12-04T05:24:31Z. App hiện tự cài MBTiles bundle khi khởi động và ưu tiên Offline nếu file tồn tại; chưa có UI/settings download.
-Rủi ro/quyết định: artifact z14 tạm thời sắp hết hạn; cần kiểm chứng lại nguồn ổn định. Không dùng artifact Actions làm URL tải sản phẩm lâu dài. Gói dữ liệu tải trong app cần manifest/URL ổn định (đề xuất GitHub Release asset data-latest), nhưng phát hành/publish cần chấp thuận riêng. Không phát sinh dịch vụ trả phí.
-
 Trạng thái: ĐÃ BÀN GIAO — phiên 33 (2026-12-03). Đã tinh gọn overlay còn ba nhãn tổng quan; Android national MBTiles APK build SUCCESS. Chờ chủ dự án kiểm tra hiển thị thực tế.
 Phiên số: 33 · AI/mode: GPT-6 · Ngày: 2026-12-03
 Main HEAD đầu phiên: 63b974a8ba852380a479c7e60ea6c8dc21a9bf8f.
