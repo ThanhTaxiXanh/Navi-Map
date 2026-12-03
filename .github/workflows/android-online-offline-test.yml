@@ -2,10 +2,6 @@ name: Android Online default + Offline download CI
 
 on:
   workflow_dispatch:
-  push:
-    branches: [wip/2026-12-03-online-offline-islands]
-    paths:
-      - "android/**"
 
 permissions:
   contents: read
