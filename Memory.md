@@ -1,3 +1,15 @@
+## Phiên 35 — 2026-12-03: phát hành gói Offline data-latest
+
+- Chủ dự án đã đồng ý công khai GitHub Release tag data-latest cùng MBTiles z0–14 và manifest để chức năng tải Offline hoạt động.
+- Đã kiểm tra artifact nguồn run 46580133291 / artifact 15455433626 còn hạn khi tải: ZIP 385,685,685 bytes; MBTiles bên trong 385,613,824 bytes; SHA-256 46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506. SQLite integrity_check=ok; 482,712 tiles; zoom0–14; 16 vector layers; transportation_name có mặt; bounds 100.60679,6.21835,114.64079,23.50247. Nguồn Geofabrik Vietnam / OSM snapshot 2026-11-27; Planetiler image pinned.
+- Release công khai: https://github.com/ThanhTaxiXanh/Navi-Map/releases/tag/data-latest; tag trỏ main commit 7f3a92ba005502f79d567b99c1e47b550e436348.
+- Assets: MBTiles 385,613,824 bytes, SHA-256 46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506; manifest 1,727 bytes, SHA-256 c253d68f4d0e76c419f2b21dce82e07b39a018dec759b6d7e945f393aef199df; NOTICE 595 bytes, SHA-256 f76bfd3d9954425109fb108e16b718e9a04feb88daa8af85a77e0995c2c2da9f. All assets state=uploaded; release API digest for MBTiles matches expected hash.
+- Publish workflow run 47017579748 COMPLETED/SUCCESS. Job re-downloaded artifact, verified size/hash, SQLite/metadata/attribution/layers, generated manifest schema v1, created release, then downloaded published MBTiles + manifest again and rechecked hash/schema/URL.
+- Workflow publish-offline-data.yml on WIP branch wip/2026-12-03-online-offline-islands restored to workflow_dispatch-only; WIP commit 32d23c57eabeae1a1812581dd20f9bbba9346e90. No automatic push publish trigger remains. WIP docs commit c9e0ce52be2ddc651f9d8aee8833635b8cf4b31c.
+- Attribution/notice: © OpenStreetMap contributors; © OpenMapTiles; ODbL 1.0 and Geofabrik snapshot source recorded. Coverage bounds end at 114.64°E, so the package does not cover full eastern Spratlys extent to 117°20'E. No maritime boundaries/sovereignty lines; island markers are app overlay, not polygons.
+- Android app WIP not merged into main. Existing build run 47013903865 SUCCESS and APK SHA-256 11a0621ecffc0922dba9ab777ccc732274a05b5a284b89484e1ea4c75d0fd221. No new APK build or physical-device download test this session. Next user action: install APK, open Settings → Tải bản đồ Offline, wait for download/hash validation, switch Offline and test airplane mode/road labels.
+- No APK release, no repository settings/secrets/permission changes, no paid service, no WIP merge.
+
 ## Phiên 34 — 2026-12-03: Online mặc định và Offline tải từ Cài đặt
 
 - WIP branch: wip/2026-12-03-online-offline-islands @ e3fe0c5b6e614d8c0885374ddd1b61d95ca7faca; chưa merge, không publish.
