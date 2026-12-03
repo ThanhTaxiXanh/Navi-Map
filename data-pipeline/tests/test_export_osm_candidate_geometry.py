@@ -58,7 +58,7 @@ class CandidateGeometryTests(unittest.TestCase):
                                                                           [112.0, 10.0], [111.0, 9.0]]]]}}
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
-            records = "\\x1e" + json.dumps(line) + "\\n" + "\\x1e" + json.dumps(area) + "\\n"
+            records = "\x1e" + json.dumps(line) + "\n" + "\x1e" + json.dumps(area) + "\n"
             result = MODULE.process(io.StringIO(records), expected,
                                     root / "out.tsv", root / "out.geojson", root / "summary.json")
             self.assertEqual(result["expected_candidate_objects"], 1)
@@ -70,7 +70,7 @@ class CandidateGeometryTests(unittest.TestCase):
             exported = json.loads((root / "out.geojson").read_text(encoding="utf-8"))
             self.assertEqual(len(exported["features"]), 1)
             self.assertEqual(exported["features"][0]["geometry"]["type"], "MultiPolygon")
-            tsv_rows = list(csv.DictReader((root / "out.tsv").open(encoding="utf-8"), delimiter="\\t"))
+            tsv_rows = list(csv.DictReader((root / "out.tsv").open(encoding="utf-8"), delimiter="\t"))
             self.assertEqual(len(tsv_rows), 1)
             self.assertEqual(tsv_rows[0]["geometry_type"], "MultiPolygon")
 
