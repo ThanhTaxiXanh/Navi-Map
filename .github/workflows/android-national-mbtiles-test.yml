@@ -2,12 +2,6 @@ name: Android national MBTiles + Vietnamese labels test (manual)
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - wip/2026-12-01-sea-island-labels
-    paths:
-      - "android/app/src/main/java/vn/navimap/app/MainActivity.kt"
-      - ".github/workflows/android-national-mbtiles-test.yml"
 
 permissions:
   contents: read
