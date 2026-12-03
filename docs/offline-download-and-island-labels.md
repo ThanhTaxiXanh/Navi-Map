@@ -68,3 +68,12 @@ Nguồn tọa độ:
 4. Chuyển Online/Offline giữ camera; Offline không gọi manifest hay tile Online.
 5. Bật airplane mode sau khi tải xong: pan/zoom, kiểm tra sáu nhãn đảo, ba nhãn quần đảo và tên đường tại zoom 12–14.
 6. Kiểm tra trực quan hình dạng đảo trong tile; nếu tile chỉ có marker/label mà thiếu geometry thì phải sửa dữ liệu tile, không giả định điểm nhãn là hình dạng đảo.
+
+
+## Kết quả kiểm tra trực tiếp artifact z0–14 (run 46580133291)
+
+- Đã tải artifact 15455433626 và mở SQLite MBTiles: PRAGMA integrity_check trả về ok; 482,712 tiles; zoom 0–14; z14 có 359,733 tiles; 16 vector layers.
+- Metadata vector_layers xác nhận transportation_name có các trường name, name:vi, name:latin, ref; zoom layer 6–14.
+- Đã giải nén và đọc MVT tại các tile z14 mẫu: Hà Nội có 652 feature transportation_name; Bắc Giang 181; Hải Phòng 339; Đà Nẵng 246. Tất cả feature được đếm ở tile mẫu đều có name hoặc ref. Điều này xác nhận dữ liệu đường phố ở mức zoom cao thực sự có trong MBTiles, không chỉ là khai báo layer.
+- Kiểm tra tile z14 tại tọa độ sáu đảo: tile trung tâm của các điểm Hoàng Sa, Phú Lâm, Linh Côn, Trường Sa, Song Tử Tây và Nam Yết không cho thấy đủ polygon/landcover đảo; một số tile chỉ có lớp water. Vùng lân cận Song Tử Tây có feature place tên đảo/làng nhưng không đủ để khẳng định polygon đảo được thể hiện. Do đó overlay sáu điểm hiện chỉ là marker + nhãn định vị; chưa nghiệm thu hình dạng địa lý của các đảo.
+- Hướng xử lý geometry: cần bổ sung polygon từ một nguồn dữ liệu mở có giấy phép rõ ràng và kiểm chứng đối chiếu với bản đồ/nguồn địa danh đáng tin cậy; không dùng điểm tọa độ làm polygon, không tự vẽ đường bao và không thêm ranh giới biển.
