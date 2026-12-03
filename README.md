@@ -4,12 +4,12 @@ Navi-Map là dự án ứng dụng bản đồ Việt Nam ưu tiên Android, hư
 
 ## Trạng thái
 
-- Giai đoạn hiện tại: GĐ1 — Dữ liệu.
+- Giai đoạn hiện tại: GĐ1 — Dữ liệu; GĐ2 đạt phần lõi offline (xem dưới).
 - GĐ0 đạt: Android debug APK build thành công trên GitHub Actions; chủ dự án đã cài trên Android thật và xác nhận bản đồ hiển thị.
 - Benchmark dữ liệu: vùng Bắc Giang–Bắc Ninh (MBTiles 700 KiB, 33 tiles) và toàn quốc z0–14 (MBTiles 385.613.824 bytes, 482.712 tiles, 16 lớp vector, SQLite integrity ok) đều thành công.
 - Gói dữ liệu Offline quốc gia z0–14 và manifest đã phát hành công khai tại Release `data-latest` (xem mục dưới).
-- APK trên `main` hiện **đóng gói sẵn** MBTiles quốc gia (build bằng workflow thủ công). Chủ dự án đã xác nhận nhãn đường/đơn vị hành chính tiếng Việt và bản đồ vẫn chạy khi bật chế độ máy bay.
-- Nhánh WIP `wip/2026-12-03-online-offline-islands`: app mặc định dùng bản đồ Online (OpenFreeMap) và tải gói Offline từ Release theo yêu cầu. CI xanh nhưng **chưa merge vào `main`** và **chưa kiểm thử trên thiết bị**.
+- **App trên `main`:** mặc định dùng bản đồ Online (OpenFreeMap); vào **⚙ Cài đặt → Tải bản đồ Offline** để tải gói từ Release (tải nền, tiếp tục khi gián đoạn, kiểm SHA-256), sau đó chọn **Dùng Offline**. APK không chứa MBTiles.
+- **Đã kiểm chứng trên Android thật (chủ dự án, 2026-12-03):** cài APK, tải gói Offline thành công, chế độ OFFLINE chạy bình thường ở nhiều mức zoom khi bật chế độ máy bay; thấy nhãn đường tiếng Việt, nhãn Quần đảo Hoàng Sa/Trường Sa và các đảo chính. **Chưa kiểm thử:** tải bị gián đoạn rồi tiếp tục, mất mạng giữa chừng, thiếu dung lượng, hash sai, app bị kill khi đang tải.
 
 ## Gói dữ liệu Offline (Release `data-latest`)
 
@@ -27,24 +27,15 @@ Manifest theo `schema_version: 1` (package_id, data_version, file, size_bytes, s
 
 ## Tải APK thử nghiệm trên điện thoại Android
 
-1. Mở tab **Actions** của repository.
-2. Chọn workflow **Android CI**, mở lần chạy xanh gần nhất.
-3. Kéo xuống **Artifacts**, tải `navi-map-debug-apk`, giải nén và chạm tệp APK.
-4. Nếu Android hỏi, cho phép cài từ nguồn này rồi quay lại cài tiếp.
+Workflow **Android Online default + Offline download CI** (và **Android CI**) tự chạy khi `android/**` đổi trên `main`, cũng chạy tay được. Bản này là APK đầy đủ tính năng hiện có.
+
+1. Mở tab **Actions** → **Android Online default + Offline download CI**, mở lần chạy xanh gần nhất (hoặc chạm **Run workflow** → nhánh `main`).
+2. Kéo xuống **Artifacts**, tải `navi-map-online-offline-debug-apk`, giải nén và chạm tệp APK. Gỡ bản cũ trước nếu Android báo xung đột chữ ký.
+3. Nếu Android hỏi, cho phép cài từ nguồn này rồi quay lại cài tiếp.
+4. Mở app (mặc định Online). Muốn dùng Offline: **⚙ Cài đặt → Tải bản đồ Offline** (khoảng 386 MB, nên dùng Wi-Fi), chờ báo xác minh SHA-256 thành công, chọn **Dùng Offline**.
 5. Đây là bản debug thử nghiệm (không ký phát hành) và artifact chỉ lưu 14 ngày; hết hạn thì chạy lại workflow.
 
-## APK thử nghiệm MBTiles toàn quốc + nhãn tiếng Việt
-
-Workflow **Android national MBTiles + Vietnamese labels test** tải MBTiles trực tiếp từ Release `data-latest`, kiểm SHA-256 và đối chiếu `manifest.json`, đóng gói cùng font Noto Sans (OFL) rồi build APK. Workflow chạy khi `MainActivity.kt` hoặc chính workflow thay đổi trên `main`, và có thể chạy tay. Lần chạy thành công gần nhất từ mã nguồn `main`: [run 46648177401](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46648177401).
-
-Cách chạy bằng điện thoại:
-
-1. Mở tab **Actions** → **Android national MBTiles + Vietnamese labels test**.
-2. Chạm **Run workflow** → chọn nhánh `main` → **Run workflow**.
-3. Chờ job xanh, tải artifact `navi-map-national-z14-vietnamese-label-test-apk`, giải nén và cài (gỡ bản cũ nếu Android báo xung đột chữ ký).
-4. Bật chế độ máy bay, mở app và kiểm tra nhãn đường tại Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng, TP.HCM ở zoom 9–14, cùng ba nhãn Biển Đông, Quần đảo Hoàng Sa, Quần đảo Trường Sa.
-
-APK này chứa toàn bộ MBTiles quốc gia nên dung lượng lớn; bản app trên nhánh WIP chuyển sang tải dữ liệu theo yêu cầu để APK nhẹ hơn.
+Chi tiết hành vi, an toàn tải và giới hạn: [docs/offline-download-and-island-labels.md](docs/offline-download-and-island-labels.md).
 
 ## Benchmark dữ liệu (chạy thủ công)
 

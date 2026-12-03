@@ -1,3 +1,12 @@
+## Phiên 37 — 2026-12-03: nghiệm thu thiết bị và tích hợp app Online/Offline vào main
+
+- Chủ dự án báo đã cài APK, tải bản đồ Offline xong và chạy bình thường ở các mức zoom (kèm 3 ảnh chụp, airplane mode bật): chế độ OFFLINE + màn Cài đặt, nhãn đường tiếng Việt khu vực Bắc Ninh ở zoom cao, nhãn Quần đảo Hoàng Sa/Đảo Phú Lâm/Đảo Linh Côn, Quần đảo Trường Sa/Đảo Nam Yết. Ảnh Hoàng Sa/Trường Sa chỉ có nền nước + nhãn điểm (không có hình đảo) — đúng với hạn chế đã ghi. Phân biệt: đã kiểm chứng trên thiết bị = tải từ Release, chạy offline, nhãn đường, nhãn đảo; **chưa** kiểm chứng = Range resume khi gián đoạn, mất mạng giữa chừng, thiếu dung lượng, hash sai, app bị kill, nhớ lựa chọn Offline sau khi tắt app.
+- Quyết định 2026-12-03 (theo đề xuất phiên 36: chờ kết quả thiết bị rồi mới tích hợp): tích hợp app Online mặc định + tải Offline từ WIP `wip/2026-12-03-online-offline-islands` vào `main`; chép nguyên văn `MainActivity.kt`, `OfflineMbtilesDownloadWorker.kt`, manifest, build.gradle.kts, libs.versions.toml từ nhánh WIP (lấy qua raw.githubusercontent), không merge nhánh (giữ lịch sử WIP). Phương án loại: merge/rebase nhánh WIP (diverged, mang theo lịch sử benchmark/audit không liên quan); giữ APK nhúng MBTiles (APK ~363 MB, không cập nhật dữ liệu độc lập).
+- Workflow: `android-online-offline-test.yml` chạy trên `main` khi `android/**` đổi (thêm kiểm APK có `assets/fonts/NotoSans-Regular.ttf` và không có `.mbtiles`, in SHA-256 APK); xoá `android-national-mbtiles-test.yml` (đường đóng gói sẵn MBTiles không còn dùng). README, `docs/offline-download-and-island-labels.md`, `docs/sea-island-labels.md` đồng bộ.
+- Commit tích hợp `f53985f` đã push; `android-build.yml` job 144046334614 và `android-online-offline-test.yml` job 144046334717 **đang chạy** khi ghi Memory (chưa có kết quả; không coi là xanh). Không đụng 6 nhánh WIP, PR #1/#2, Release, secrets, settings.
+- Vấn đề mở: CI commit `f53985f`; `places.db` toàn quốc; app đọc places.db; offline-only tuyệt đối chưa có (SKILL §3.5); `LocalTileServer`/`SourceResolver` chưa làm; hình đảo; phủ phía đông Trường Sa; đóng PR #1/#2 cần chủ dự án đồng ý.
+
+
 ## Phiên 36 — 2026-12-03: đối soát ba tệp, sửa workflow phụ thuộc artifact hết hạn, pipeline places.db
 
 - Đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md theo thứ tự. Main HEAD đầu phiên `b00df26`; working tree sạch, `origin/main` trùng; 15 commit gần nhất (`b00df26` … `63b974a`) chỉ là tài liệu/CI của phiên 32–35, mã app không đổi sau `87a348c`.
