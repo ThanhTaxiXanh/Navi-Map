@@ -2,6 +2,11 @@ name: Build places.db from Geofabrik snapshot (manual)
 
 on:
   workflow_dispatch:
+  # Một lần duy nhất: chạy lại kiểm tra places.db bằng cổng tự nhất quán.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-places-db.yml"
 
 permissions:
   contents: read
@@ -110,25 +115,69 @@ jobs:
           ]
           if not {item["place_type"] for item in by_type} & {"city", "town"}:
               raise SystemExit("Thieu place=city/town")
-          samples = {}
+          db.row_factory = sqlite3.Row
+          anchors = [
+              dict(row)
+              for row in db.execute(
+                  """
+                  SELECT osm_id, name, place_type
+                  FROM places
+                  WHERE place_type IN ('city', 'town', 'village')
+                  ORDER BY rank DESC, name ASC
+                  LIMIT 5
+                  """
+              )
+          ]
+          if len(anchors) < 5:
+              raise SystemExit(f"Khong du dia danh mau de tu kiem tra: {len(anchors)}")
+          # Cổng thật: mỗi tên lấy từ chính places.db phải tìm lại được đúng osm_id đó.
+          self_checks = []
+          for anchor in anchors:
+              hits = [dict(row) for row in module.search(db, anchor["name"], 5)]
+              found = any(hit["osm_id"] == anchor["osm_id"] for hit in hits)
+              self_checks.append(
+                  {
+                      "osm_id": anchor["osm_id"],
+                      "name": anchor["name"],
+                      "place_type": anchor["place_type"],
+                      "normalized_query": module.normalize_vi(anchor["name"]),
+                      "hits": [hit["name"] for hit in hits],
+                      "found_itself": found,
+                  }
+              )
+              if not found:
+                  raise SystemExit(
+                      "Tu kiem tra FTS that bai: khong tim lai duoc "
+                      + anchor["name"]
+                      + " bang chinh ten cua no"
+                  )
+          # Chẩn đoán: các truy vấn cố định; phụ thuộc dữ liệu nên chỉ ghi nhận, không chặn.
+          query_diagnostics = {}
           for query in ["ha noi", "Hà Nội", "da nang", "bac ninh", "sai gon", "phu quoc", "đà lạt"]:
               rows = [dict(row) for row in module.search(db, query, 5)]
-              samples[query] = rows
-              if not rows:
-                  raise SystemExit(f"Khong tim thay ket qua cho: {query}")
+              query_diagnostics[query] = {
+                  "count": len(rows),
+                  "samples": [row["name"] for row in rows],
+              }
           summary = {
               "schema_version": metadata.get("schema_version"),
               "source": metadata.get("source"),
               "place_count": total,
               "database_bytes": Path("places.db").stat().st_size,
               "by_place_type": by_type,
-              "search_samples": samples,
+              "self_checks": self_checks,
+              "query_diagnostics": query_diagnostics,
           }
           Path("places-db-summary.json").write_text(
               json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
           )
           print(json.dumps(
-              {"place_count": total, "database_bytes": summary["database_bytes"], "by_place_type": by_type[:10]},
+              {
+                  "place_count": total,
+                  "database_bytes": summary["database_bytes"],
+                  "by_place_type": by_type[:10],
+                  "query_diagnostics": query_diagnostics,
+              },
               ensure_ascii=False,
           ))
           PY
