@@ -91,11 +91,10 @@ Run `47060429472` (attempt 2, job `144095532749`) SUCCESS:
 - Phát hành: run `47071857644` (job `144133019851`) SUCCESS 9s, sau đó run `47072239671` (job `144134331422`) SUCCESS 6s bổ sung manifest. Release [`data-latest`](https://github.com/ThanhTaxiXanh/Navi-Map/releases/tag/data-latest) có `places.db` 3.117.056 bytes (digest `sha256:9e2392…e694` khớp), `places-manifest.json` 649 bytes (`schema_version` 1, `place_count` 22.471, `sha256`, `download_url`, `license`, `attribution`), `places-db-summary.json` 3.944 bytes, `places.db.sha256` 84 bytes; asset MBTiles cũ vẫn nguyên.
 - Tải: `https://github.com/ThanhTaxiXanh/Navi-Map/releases/download/data-latest/places.db`; app nên đọc `places-manifest.json` trước, so `sha256`/`size_bytes` với tệp tải rồi mới dùng. Workflow **Publish places.db to Release data-latest** tải artifact của run `build-places-db.yml` thành công gần nhất, kiểm lại trong bản publish, ghi manifest rồi `gh release upload data-latest ... --clobber`.
 
-## Trạng thái và giới hạn
+## Trạng thái và giới hạn (phiên 40)
 
-- Đã có: script dựng places.db, quy tắc chuẩn hóa, xếp hạng, kiểm thử tự động, workflow sinh places.db toàn quốc.
-- Chưa có: đọc places.db trong app, màn hình tìm kiếm, manifest/gói phân phối riêng cho places.db (đang chờ chủ dự án quyết định).
-- places.db không được commit vào Git (`.gitignore`) và chưa phát hành trong Release.
-- Dữ liệu là OpenStreetMap (ODbL 1.0); khi phân phối phải kèm attribution
-  © OpenStreetMap contributors.
+- Đã có: script dựng places.db, chuẩn hóa, xếp hạng, kiểm thử; workflow sinh places.db toàn quốc; workflow phát hành vào Release `data-latest` + `places-manifest.json`; **app đọc places.db**: `PlacesQuery` (chuẩn hóa + MATCH an toàn, có unit test JVM), `PlacesIndex` (kiểm schema, tìm FTS5), `PlacesDownload` (hợp đồng Release), mục **⚙ Cài đặt → Tìm kiếm địa danh** (tải/xóa, tiến độ, lỗi), ô tìm kiếm + gợi ý trên bản đồ, ghim địa danh + camera (source/layer `vn-selected-place` cho cả style Online và Offline).
+- places.db không commit vào Git; app tải từ Release rồi kiểm SHA-256 trước khi dùng (không nhúng APK; CI chặn APK chứa `places.db`/`.mbtiles`).
+- Chưa kiểm chứng trên thiết bị: gõ có dấu/không dấu, gõ sai dấu, ký tự đặc biệt, ghim sau khi đổi Online/Offline (ghim bị mất khi đổi style vì source được tạo lại), tải lỗi/mất mạng.
+- Dữ liệu OpenStreetMap (ODbL 1.0); app hiển thị attribution © OpenStreetMap contributors.
 

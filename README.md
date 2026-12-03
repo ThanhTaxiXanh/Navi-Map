@@ -8,7 +8,7 @@ Navi-Map là dự án ứng dụng bản đồ Việt Nam ưu tiên Android, hư
 - GĐ0 đạt: Android debug APK build thành công trên GitHub Actions; chủ dự án đã cài trên Android thật và xác nhận bản đồ hiển thị.
 - Benchmark dữ liệu: vùng Bắc Giang–Bắc Ninh (MBTiles 700 KiB, 33 tiles) và toàn quốc z0–14 (MBTiles 385.613.824 bytes, 482.712 tiles, 16 lớp vector, SQLite integrity ok) đều thành công.
 - Gói dữ liệu Offline quốc gia z0–14 và manifest đã phát hành công khai tại Release `data-latest` (xem mục dưới).
-- `places.db` (tìm kiếm địa danh, 3,1 MB) đã phát hành trong cùng Release `data-latest`; app chưa đọc tệp này.
+- `places.db` (tìm kiếm địa danh, 3,1 MB) đã phát hành trong cùng Release `data-latest`; **app đọc tệp này**: mục **⚙ Cài đặt → Tìm kiếm địa danh → Tải dữ liệu tìm kiếm (3 MB)**, rồi gõ vào ô **Tìm địa danh** trên bản đồ để gợi ý, chạm gợi ý để ghim và di chuyển camera (có dấu hay không dấu đều được).
 - **App trên `main`:** mặc định dùng bản đồ Online (OpenFreeMap); vào **⚙ Cài đặt → Tải bản đồ Offline** để tải gói từ Release (tải nền, tiếp tục khi gián đoạn, kiểm SHA-256), sau đó chọn **Dùng Offline**. APK không chứa MBTiles.
 - **Đã kiểm chứng trên Android thật (chủ dự án, 2026-12-03):** cài APK, tải gói Offline thành công, chế độ OFFLINE chạy bình thường ở nhiều mức zoom khi bật chế độ máy bay; thấy nhãn đường tiếng Việt, nhãn Quần đảo Hoàng Sa/Trường Sa và các đảo chính. **Chưa kiểm thử:** tải bị gián đoạn rồi tiếp tục, mất mạng giữa chừng, thiếu dung lượng, hash sai, app bị kill khi đang tải.
 
@@ -34,7 +34,8 @@ Workflow **Android Online default + Offline download CI** (và **Android CI**) t
 2. Kéo xuống **Artifacts**, tải `navi-map-online-offline-debug-apk`, giải nén và chạm tệp APK. Gỡ bản cũ trước nếu Android báo xung đột chữ ký.
 3. Nếu Android hỏi, cho phép cài từ nguồn này rồi quay lại cài tiếp.
 4. Mở app (mặc định Online). Muốn dùng Offline: **⚙ Cài đặt → Tải bản đồ Offline** (khoảng 386 MB, nên dùng Wi-Fi), chờ báo xác minh SHA-256 thành công, chọn **Dùng Offline**.
-5. Đây là bản debug thử nghiệm (không ký phát hành) và artifact chỉ lưu 14 ngày; hết hạn thì chạy lại workflow.
+5. Muốn tìm địa danh: **⚙ Cài đặt → Tìm kiếm địa danh → Tải dữ liệu tìm kiếm (3 MB)** (kiểm SHA-256), rồi gõ vào ô **Tìm địa danh** trên bản đồ (gõ "ha noi" cũng ra Hà Nội) và chạm gợi ý để ghim.
+6. Đây là bản debug thử nghiệm (không ký phát hành) và artifact chỉ lưu 14 ngày; hết hạn thì chạy lại workflow.
 
 Chi tiết hành vi, an toàn tải và giới hạn: [docs/offline-download-and-island-labels.md](docs/offline-download-and-island-labels.md).
 
@@ -79,7 +80,7 @@ Chi tiết cấu hình, nguồn dữ liệu và tiêu chí kiểm tra: [docs/dat
 
 ## Build Android
 
-Workflow **Android CI** tự chạy khi có thay đổi trong `android/**` hoặc chính workflow đó. CI build `:app:assembleDebug` và lưu artifact 14 ngày. Workflow **Test data pipeline** chạy unit test Python cho `data-pipeline/**`.
+Workflow **Android CI** tự chạy khi có thay đổi trong `android/**` hoặc chính workflow đó. CI chạy unit test `:app:testDebugUnitTest` rồi build `:app:assembleDebug` và lưu artifact 14 ngày. Workflow **Test data pipeline** chạy unit test Python cho `data-pipeline/**`.
 
 ## Giấy phép
 

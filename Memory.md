@@ -1,3 +1,15 @@
+## Phiên 40 — 2026-12-03: app đọc places.db, tìm kiếm địa danh
+
+- Quyết định kỹ thuật (đề xuất của phiên 39, đã làm): app tải `places.db` từ Release `data-latest` (không nhúng APK, không commit DB); dùng lại `OfflineMbtilesDownloadWorker` với inputData thêm tên tệp/thư mục/khóa prefs thay vì viết worker thứ hai.
+- Tệp mới: `PlacesQuery.kt` (chuẩn hóa tiếng Việt NFC→lowercase(ROOT)→đ→d→NFD bỏ dấu→gộp khoảng trắng; `buildMatchQuery` một cụm từ FTS5), `PlacesIndex.kt` (`inspect` schema_version 1 + place_count, `search` FTS5 `ORDER BY rank DESC, name, osm_id LIMIT`, `PlacesDownload` manifest URL + prefs keys + UNIQUE_WORK_NAME), `PlacesQueryTest.kt` (3 test JVM).
+- `OfflineMbtilesDownloadWorker`: thêm `KEY_FILE_NAME`/`KEY_DIRECTORY`/`KEY_PREF_SHA256`/`KEY_PREF_VERSION`, `installAndSucceed(...)` nhận khóa prefs; mặc định giữ nguyên MBTiles nên luồng cũ không đổi.
+- `MainActivity`: kiểm places.db lúc khởi động (sha prefs + inspect), hỏng thì xóa prefs; `fetchPlacesManifest` (schema 1, package_id navi-map-places, sha 64 hex, host/path github data-latest, place_count>0); mục Cài đặt tải/xóa + tiến độ + lỗi; ô tìm kiếm (delay 150 ms) + gợi ý 8; chạm gợi ý → ghim + `CameraUpdateFactory.newLatLngZoom(...,13.0)`; source/layer `vn-selected-place` (dot + label) cho cả Online và Offline.
+- Build: `junit 4.13.2` (`testImplementation(libs.junit)`); CI `android-build.yml` và `android-online-offline-test.yml` chạy `:app:testDebugUnitTest`; workflow Online/Offline chặn APK chứa `places.db` hoặc `.mbtiles`.
+- Bằng chứng: Android CI run `47073392513` job `144138258850` SUCCESS 2m49s (unit test PASS 30s); Android Online default + Offline download CI run `47073392345` job `144138257876` SUCCESS 2m45s (unit test PASS, APK không có places.db/MBTiles).
+- **Chưa kiểm chứng:** gõ có dấu/không dấu trên thiết bị, gõ sai dấu, ký tự đặc biệt, tải lỗi/mất mạng giữa chừng, ghim còn sau khi đổi Online↔Offline (source tạo lại nên ghim mất), tốc độ FTS trên 22.471 bản ghi.
+- **Chưa làm:** đa ngôn ngữ cho ô tìm kiếm, tìm theo địa chỉ/đường (places.db chỉ có `place`), gói places.db phiên bản hóa (data_version hiển thị nguồn snapshot), GPS/vị trí hiện tại.
+
+
 ## Phiên 39 — 2026-12-03: phát hành places.db vào Release data-latest
 
 - `build-places-db.yml` run `47060429472` attempt 2 SUCCESS: places.db **22.471 địa danh, 3.117.056 bytes**, SHA-256 `9e239223666b89b45afdfcbeea086f6791ce4d25e96704ca6d0ee5c14e21e694`; tự nhất quán 5/5; chẩn đoán `ha noi` 1 → "Hà Nội", `Hà Nội` 1, `da nang` 3, `bac ninh` 3, `sai gon` 2 → "Thành phố Hồ Chí Minh"/"Sài Gòn", `phu quoc` 1, `đà lạt` 5. Giải mã OPL đã đúng.
