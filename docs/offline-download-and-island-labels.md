@@ -77,3 +77,11 @@ Nguồn tọa độ:
 - Đã giải nén và đọc MVT tại các tile z14 mẫu: Hà Nội có 652 feature transportation_name; Bắc Giang 181; Hải Phòng 339; Đà Nẵng 246. Tất cả feature được đếm ở tile mẫu đều có name hoặc ref. Điều này xác nhận dữ liệu đường phố ở mức zoom cao thực sự có trong MBTiles, không chỉ là khai báo layer.
 - Kiểm tra tile z14 tại tọa độ sáu đảo: tile trung tâm của các điểm Hoàng Sa, Phú Lâm, Linh Côn, Trường Sa, Song Tử Tây và Nam Yết không cho thấy đủ polygon/landcover đảo; một số tile chỉ có lớp water. Vùng lân cận Song Tử Tây có feature place tên đảo/làng nhưng không đủ để khẳng định polygon đảo được thể hiện. Do đó overlay sáu điểm hiện chỉ là marker + nhãn định vị; chưa nghiệm thu hình dạng địa lý của các đảo.
 - Hướng xử lý geometry: cần bổ sung polygon từ một nguồn dữ liệu mở có giấy phép rõ ràng và kiểm chứng đối chiếu với bản đồ/nguồn địa danh đáng tin cậy; không dùng điểm tọa độ làm polygon, không tự vẽ đường bao và không thêm ranh giới biển.
+
+
+## An toàn tải gói
+
+- Chỉ chấp nhận schema_version=1 và asset HTTPS trong đường dẫn GitHub Release của repository này, tag data-latest.
+- WorkManager yêu cầu kết nối mạng; hỗ trợ HTTP Range để tiếp tục từ tệp .part sau gián đoạn, tối đa năm lần thử.
+- HTTP 4xx, sai kích thước hoặc sai SHA-256 là lỗi kết thúc; phần tải dở không được cài. Khi mạng/HTTP 5xx gián đoạn, phần tải dở được giữ để thử tiếp.
+- Chỉ thay thế tệp MBTiles đang dùng sau khi gói mới đủ kích thước và SHA-256 đúng; nếu thay thế lỗi thì khôi phục bản cũ.
