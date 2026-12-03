@@ -1,0 +1,70 @@
+# Bản đồ Online mặc định, tải Offline và nhãn đảo chính
+
+## Quyết định giao diện và nguồn dữ liệu
+
+- Lần mở đầu và mọi lần mở khi chưa chọn Offline: dùng OpenFreeMap Online.
+- Người dùng chủ động vào **Cài đặt → Tải bản đồ Offline**. Không nhúng MBTiles vào APK, không tự tải khi cài ứng dụng.
+- Chỉ cho phép chuyển sang Offline sau khi gói tải xong, kích thước đúng và SHA-256 khớp manifest.
+- Dữ liệu được lưu trong thư mục app-specific getExternalFilesDir("maps"); không cần quyền truy cập bộ nhớ dùng chung.
+- WorkManager chạy tải nền và hiển thị thông báo. Tệp tải tạm có hậu tố .part; gói đang dùng được giữ lại cho đến khi gói mới qua kiểm tra và thay thế nguyên tử.
+- Manifest và MBTiles sản phẩm dự kiến là hai asset của GitHub Release tag data-latest. URL manifest cố định:
+  https://github.com/ThanhTaxiXanh/Navi-Map/releases/download/data-latest/manifest.json
+- Release asset chưa được phát hành. Vì vậy nút tải trong bản thử nghiệm sẽ báo chưa có gói (HTTP 404) cho tới khi chủ dự án duyệt và phát hành gói dữ liệu. Không dùng Actions artifact làm URL sản phẩm vì artifact tự hết hạn.
+
+## Manifest schema v1
+
+Ví dụ cấu trúc (các giá trị phải được thay bằng metadata thực tế của gói phát hành):
+
+\`\`\`json
+{
+  "schema_version": 1,
+  "data_version": "2026-12-03",
+  "file": "vietnam-national-z0-14.mbtiles",
+  "size_bytes": 385613824,
+  "sha256": "46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506",
+  "min_zoom": 0,
+  "max_zoom": 14,
+  "bounds": "100.60679,6.21835,114.64079,23.50247",
+  "source": "Geofabrik Vietnam / OpenStreetMap",
+  "license": "Open Database License (ODbL)",
+  "attribution": "© OpenStreetMap contributors; © OpenMapTiles",
+  "download_url": "https://github.com/ThanhTaxiXanh/Navi-Map/releases/download/data-latest/vietnam-national-z0-14.mbtiles"
+}
+\`\`\`
+
+Ứng dụng hiện xác thực download_url HTTPS trên github.com, size_bytes, SHA-256, min_zoom=0, max_zoom>=14. Trước khi phát hành phải đối chiếu lại kích thước, hash, bounds, zoom và giấy phép từ artifact thực tế; không sao chép metadata mẫu nếu gói mới khác.
+
+## MBTiles và chi tiết đường phố
+
+- Gói đang được người dùng thử là z0–11 (31,051,776 bytes); đây là mức zoom quá thấp để cung cấp chi tiết đường phố khi phóng lớn.
+- Gói z0–14 đã benchmark ở Actions run 46580133291, MBTiles 385,613,824 bytes, SHA-256 46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506, SQLite integrity OK, 482,712 tiles, 16 vector layers. Artifact 15455433626 chỉ còn hạn đến 2026-12-04T05:24:31Z.
+- Style Offline sử dụng source-layer transportation_name, từ zoom 10 đến 14; ưu tiên name:vi, rồi name, name:latin, ref. Tăng cỡ chữ ở zoom 12–14 và lọc các feature có tên hoặc ref.
+- Chỉ nâng maxzoom không tạo thêm chi tiết nếu dữ liệu tile không có. Cần xác minh transportation_name ở các tile z12–14, sau đó thử trực quan trên Android thật. Không coi build CI là nghiệm thu hiển thị đường phố.
+- Bounds hiện tại kết thúc ở khoảng 114.64°E, chưa bao phủ toàn bộ phía đông Trường Sa đến 117°20'E. Sáu đảo được chọn ở phiên này nằm trong bounds, nhưng vùng biển/đảo xa hơn vẫn có thể thiếu nền chi tiết.
+
+## Các đảo chính được đặt nhãn
+
+Đây là sáu điểm nhãn để người dùng nhận diện các đảo chính; không phải polygon đảo, đường ranh giới biển hay đường bao chủ quyền. Hình dạng đất/đảo phải được thể hiện từ vector tile OSM khi geometry có trong dữ liệu.
+
+| Quần đảo | Nhãn | Tọa độ (kinh độ, vĩ độ) |
+|---|---|---|
+| Hoàng Sa | Đảo Hoàng Sa | 111.601944, 16.533333 |
+| Hoàng Sa | Đảo Phú Lâm | 112.333333, 16.833889 |
+| Hoàng Sa | Đảo Linh Côn | 112.718333, 16.667500 |
+| Trường Sa | Đảo Trường Sa | 111.931944, 8.641667 |
+| Trường Sa | Đảo Song Tử Tây | 114.300000, 11.431944 |
+| Trường Sa | Đảo Nam Yết | 114.366667, 10.179167 |
+
+Nguồn tọa độ:
+- UBND huyện Hoàng Sa / Cổng thông tin TP Đà Nẵng: danh sách đảo và tọa độ Hoàng Sa, gồm Hoàng Sa, Phú Lâm, Linh Côn: https://danang.gov.vn/vi/web/dng/w/ubnd-huyen-hoang-sa-i
+- Sở Văn hóa, Thể thao và Du lịch Khánh Hòa: thông tin tọa độ đảo Trường Sa, bia chủ quyền tại Song Tử Tây và Nam Yết: https://svhttdl.khanhhoa.gov.vn/vi/di-tichdi-san-cap-quoc-gia/bia-chu-quyen-quan-dao-truong-sa-tai-dao-song-tu-tay-va-dao-nam-yet
+- Báo Chính phủ: di tích bia chủ quyền tại Song Tử Tây và Nam Yết: https://baochinhphu.vn/le-cong-bo-di-tich-quoc-gia-bia-chu-quyen-truong-sa-102167252.htm
+
+## Cổng kiểm thử
+
+1. CI build APK không chứa MBTiles; lần đầu mở app phải là Online.
+2. Cài đặt hiển thị lựa chọn Online/Offline; chưa có release thì báo rõ không tải được, không crash và không tự chuyển Offline.
+3. Khi có release: tải nền, hiển thị tiến độ, xác minh kích thước + SHA-256, giữ gói cũ nếu lỗi, khởi động lại vẫn nhớ lựa chọn.
+4. Chuyển Online/Offline giữ camera; Offline không gọi manifest hay tile Online.
+5. Bật airplane mode sau khi tải xong: pan/zoom, kiểm tra sáu nhãn đảo, ba nhãn quần đảo và tên đường tại zoom 12–14.
+6. Kiểm tra trực quan hình dạng đảo trong tile; nếu tile chỉ có marker/label mà thiếu geometry thì phải sửa dữ liệu tile, không giả định điểm nhãn là hình dạng đảo.
