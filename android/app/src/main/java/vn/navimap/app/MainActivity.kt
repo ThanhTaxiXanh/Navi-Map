@@ -4,311 +4,458 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Observer
+import androidx.lifecycle.LifecycleOwner
+import androidx.work.BackoffPolicy
+import androidx.work.Data
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonSource
 import java.io.File
 import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
 import java.security.MessageDigest
+import java.util.UUID
+import java.util.concurrent.TimeUnit
 
-private const val ONLINE_STYLE_URL =
-    "https://tiles.openfreemap.org/styles/liberty"
-private const val OFFLINE_ASSET_NAME = "benchmark.mbtiles"
-private const val OFFLINE_HASH_ASSET_NAME = "benchmark.mbtiles.sha256"
-private const val OFFLINE_FILE_NAME = "benchmark.mbtiles"
+private const val ONLINE_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"
+private const val MANIFEST_URL =
+    "https://github.com/ThanhTaxiXanh/Navi-Map/releases/download/data-latest/manifest.json"
+private const val PREFS_NAME = OfflineMbtilesDownloadWorker.PREFS_NAME
+private const val PREF_USE_OFFLINE = "use_offline"
+private const val UNIQUE_DOWNLOAD_NAME = "navi-map-offline-mbtiles"
+
+private data class OfflinePackageManifest(
+    val downloadUrl: String,
+    val sizeBytes: Long,
+    val sha256: String,
+    val dataVersion: String,
+    val minZoom: Int,
+    val maxZoom: Int
+)
 
 class MainActivity : ComponentActivity() {
     private var mapView: MapView? = null
-    private var offlineTilesFile: File? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         MapLibre.getInstance(this)
-        offlineTilesFile = installBundledOfflineTiles()
+
+        val preferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        val file = offlineTilesFile()
+        val savedHash = preferences.getString(OfflineMbtilesDownloadWorker.PREF_SHA256, null)
+        val offlineReady = file.isFile && savedHash != null && sha256(file) == savedHash
+        val initialOffline = preferences.getBoolean(PREF_USE_OFFLINE, false) && offlineReady
+        if (!offlineReady && preferences.getBoolean(PREF_USE_OFFLINE, false)) {
+            preferences.edit().putBoolean(PREF_USE_OFFLINE, false).apply()
+        }
 
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    MapScreen(savedInstanceState, offlineTilesFile)
+                    MapScreen(savedInstanceState, initialOffline, offlineReady)
                 }
             }
         }
     }
 
-    private fun installBundledOfflineTiles(): File? {
-        val target = File(filesDir, OFFLINE_FILE_NAME)
-        return try {
-            val expectedHash = assets.open(OFFLINE_HASH_ASSET_NAME)
-                .bufferedReader()
-                .use { it.readText().trim().lowercase() }
-            if (!expectedHash.matches(Regex("[a-f0-9]{64}"))) {
-                target.delete()
-                return null
-            }
-            if (!target.isFile || sha256(target) != expectedHash) {
-                assets.open(OFFLINE_ASSET_NAME).use { input ->
-                    target.outputStream().use { output -> input.copyTo(output) }
-                }
-            }
-            if (target.length() == 0L || sha256(target) != expectedHash) {
-                target.delete()
-                null
-            } else {
-                target
-            }
-        } catch (_: IOException) {
-            target.delete()
-            null
-        }
+    private fun offlineTilesFile(): File {
+        val directory = getExternalFilesDir("maps") ?: filesDir
+        return File(directory, OfflineMbtilesDownloadWorker.FILE_NAME)
     }
 
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
         file.inputStream().buffered().use { input ->
-            val buffer = ByteArray(64 * 1024)
+            val buffer = ByteArray(128 * 1024)
             while (true) {
                 val count = input.read(buffer)
                 if (count < 0) break
                 digest.update(buffer, 0, count)
             }
         }
-        return digest.digest().joinToString("") {
-            "%02x".format(it.toInt() and 0xff)
+        return digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
+    }
+
+    private fun fetchOfflineManifest(): OfflinePackageManifest {
+        val connection = (URL(MANIFEST_URL).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15_000
+            readTimeout = 20_000
+            instanceFollowRedirects = true
+            requestMethod = "GET"
+        }
+        try {
+            if (connection.responseCode !in 200..299) {
+                throw IOException("Chưa có gói Offline được phát hành (HTTP " + connection.responseCode + ")")
+            }
+            val body = connection.inputStream.bufferedReader().use { it.readText() }
+            val json = JSONObject(body)
+            val downloadUrl = json.getString("download_url")
+            val parsedUrl = URL(downloadUrl)
+            val hash = json.getString("sha256").lowercase()
+            val size = json.getLong("size_bytes")
+            val minZoom = json.getInt("min_zoom")
+            val maxZoom = json.getInt("max_zoom")
+            if (parsedUrl.protocol != "https" || parsedUrl.host != "github.com") {
+                throw IOException("Manifest chứa URL tải không được phép")
+            }
+            if (!hash.matches(Regex("[a-f0-9]{64}")) || size <= 0L || minZoom != 0 || maxZoom < 14) {
+                throw IOException("Thông tin gói Offline trong manifest không hợp lệ")
+            }
+            return OfflinePackageManifest(
+                downloadUrl = downloadUrl,
+                sizeBytes = size,
+                sha256 = hash,
+                dataVersion = json.getString("data_version"),
+                minZoom = minZoom,
+                maxZoom = maxZoom
+            )
+        } finally {
+            connection.disconnect()
         }
     }
 
     @Composable
-    private fun MapScreen(savedInstanceState: Bundle?, offlineFile: File?) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            AndroidView(
-                modifier = Modifier.fillMaxSize(),
-                factory = { context ->
-                    MapView(context).also { view ->
-                        mapView = view
-                        view.onCreate(savedInstanceState)
-                        view.getMapAsync { map ->
-                            if (offlineFile != null) {
-                                map.cameraPosition = CameraPosition.Builder()
-                                    .target(LatLng(21.3, 106.2))
-                                    .zoom(10.0)
-                                    .build()
-                                map.setStyle(
-                                    Style.Builder().fromJson(offlineStyleJson(offlineFile))
-                                )
-                            } else {
-                                map.cameraPosition = CameraPosition.Builder()
-                                    .target(LatLng(16.0, 107.5))
-                                    .zoom(5.0)
-                                    .build()
-                                map.setStyle(ONLINE_STYLE_URL)
+    private fun MapScreen(
+        savedInstanceState: Bundle?,
+        initialOffline: Boolean,
+        initialOfflineReady: Boolean
+    ) {
+        var mapReference by remember { mutableStateOf<MapLibreMap?>(null) }
+        var useOffline by remember { mutableStateOf(initialOffline) }
+        var offlineReady by remember { mutableStateOf(initialOfflineReady) }
+        var offlineFile by remember {
+            mutableStateOf(if (initialOfflineReady) offlineTilesFile() else null)
+        }
+        var showSettings by remember { mutableStateOf(false) }
+        var loadingManifest by remember { mutableStateOf(false) }
+        var downloadStatus by remember {
+            mutableStateOf(if (initialOfflineReady) "Đã có dữ liệu bản đồ Offline trên thiết bị." else "Bản đồ mặc định sử dụng dữ liệu Online.")
+        }
+        var downloadProgress by remember { mutableStateOf(0) }
+        var workId by remember { mutableStateOf<UUID?>(null) }
+        val scope = rememberCoroutineScope()
+        val context = LocalContext.current
+        val preferences = remember { getSharedPreferences(PREFS_NAME, MODE_PRIVATE) }
+
+        LaunchedEffect(mapReference, useOffline, offlineFile) {
+            val map = mapReference ?: return@LaunchedEffect
+            val localFile = offlineFile
+            if (useOffline && localFile != null && localFile.isFile) {
+                map.setStyle(Style.Builder().fromJson(offlineStyleJson()))
+            } else {
+                map.setStyle(ONLINE_STYLE_URL) { style ->
+                    addOnlineIslandOverlay(style)
+                }
+            }
+        }
+
+        DisposableEffect(workId) {
+            val id = workId
+            if (id == null) {
+                onDispose { }
+            } else {
+                val liveData = WorkManager.getInstance(context).getWorkInfoByIdLiveData(id)
+                val observer = Observer<WorkInfo> { info ->
+                    if (info != null) {
+                        downloadProgress = info.progress.getInt(OfflineMbtilesDownloadWorker.KEY_PROGRESS, downloadProgress)
+                        when (info.state) {
+                            WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING, WorkInfo.State.BLOCKED -> {
+                                downloadStatus = if (info.state == WorkInfo.State.RUNNING) {
+                                    "Đang tải dữ liệu Offline: " + downloadProgress + "%"
+                                } else {
+                                    "Đang chờ tải dữ liệu Offline..."
+                                }
+                            }
+                            WorkInfo.State.SUCCEEDED -> {
+                                offlineFile = offlineTilesFile()
+                                offlineReady = offlineFile?.isFile == true
+                                downloadStatus = "Đã tải và xác minh SHA-256 thành công."
+                                workId = null
+                            }
+                            WorkInfo.State.FAILED -> {
+                                downloadStatus = info.outputData.getString(OfflineMbtilesDownloadWorker.KEY_ERROR)
+                                    ?: "Tải bản đồ Offline thất bại."
+                                workId = null
+                            }
+                            WorkInfo.State.CANCELLED -> {
+                                downloadStatus = "Đã hủy tải bản đồ Offline."
+                                workId = null
                             }
                         }
                     }
                 }
+                liveData.observe(this@MainActivity as LifecycleOwner, observer)
+                onDispose { liveData.removeObserver(observer) }
+            }
+        }
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { viewContext ->
+                    MapView(viewContext).also { view ->
+                        mapView = view
+                        view.onCreate(savedInstanceState)
+                        view.getMapAsync { map ->
+                            map.cameraPosition = CameraPosition.Builder()
+                                .target(LatLng(16.0, 107.5))
+                                .zoom(5.0)
+                                .build()
+                            mapReference = map
+                        }
+                    }
+                }
             )
-            Text(
-                text = if (offlineFile != null) {
-                    "DỮ LIỆU OFFLINE · © OpenMapTiles © OpenStreetMap contributors\nNhãn biển đảo: UBND Hoàng Sa · Du lịch số Khánh Hòa · OSM Wiki (CC BY-SA 2.0)"
-                } else {
-                    "Bản đồ online · © OpenFreeMap © OpenStreetMap contributors"
-                },
-                color = Color.DarkGray,
-                fontSize = 11.sp,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(8.dp)
-                    .background(Color.White.copy(alpha = 0.9f))
-                    .padding(horizontal = 8.dp, vertical = 6.dp)
-            )
+
+            if (!showSettings) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(12.dp)
+                        .background(Color.White.copy(alpha = 0.94f))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (useOffline) "OFFLINE" else "ONLINE",
+                        color = if (useOffline) Color(0xFF276749) else Color(0xFF245B85),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    TextButton(onClick = { showSettings = true }) {
+                        Text("⚙ Cài đặt")
+                    }
+                }
+                Text(
+                    text = if (useOffline) {
+                        "DỮ LIỆU OFFLINE · © OpenMapTiles · © OpenStreetMap contributors\nĐịa danh: UBND TP Đà Nẵng · Sở VHTTDL Khánh Hòa"
+                    } else {
+                        "BẢN ĐỒ ONLINE · © OpenFreeMap · © OpenStreetMap contributors\nĐịa danh: UBND TP Đà Nẵng · Sở VHTTDL Khánh Hòa"
+                    },
+                    color = Color.DarkGray,
+                    fontSize = 10.sp,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(8.dp)
+                        .background(Color.White.copy(alpha = 0.92f))
+                        .padding(horizontal = 8.dp, vertical = 5.dp)
+                )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0xFFF7F8FA))
+                        .verticalScroll(rememberScrollState())
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    TextButton(onClick = { showSettings = false }) {
+                        Text("← Quay lại bản đồ")
+                    }
+                    Text(
+                        text = "Cài đặt bản đồ",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text("Mặc định: Online", fontWeight = FontWeight.SemiBold)
+                    Text("Bản đồ Online dùng OpenFreeMap. Bạn chỉ tải dữ liệu MBTiles khi muốn sử dụng bản đồ Offline.")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                useOffline = false
+                                preferences.edit().putBoolean(PREF_USE_OFFLINE, false).apply()
+                                downloadStatus = "Đã chuyển sang bản đồ Online."
+                            }
+                        ) {
+                            Text("Dùng Online")
+                        }
+                        Button(
+                            onClick = {
+                                if (offlineReady && offlineFile?.isFile == true) {
+                                    useOffline = true
+                                    preferences.edit().putBoolean(PREF_USE_OFFLINE, true).apply()
+                                    downloadStatus = "Đã chuyển sang bản đồ Offline."
+                                } else {
+                                    downloadStatus = "Bạn cần tải dữ liệu Offline trước."
+                                }
+                            },
+                            enabled = offlineReady && offlineFile?.isFile == true
+                        ) {
+                            Text("Dùng Offline")
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("Dữ liệu Offline", fontWeight = FontWeight.SemiBold)
+                    Text(if (offlineReady) "Đã có gói bản đồ Offline trên thiết bị." else "Chưa tải bản đồ Offline.")
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                loadingManifest = true
+                                downloadStatus = "Đang kiểm tra phiên bản dữ liệu..."
+                                try {
+                                    val packageManifest = withContext(Dispatchers.IO) {
+                                        fetchOfflineManifest()
+                                    }
+                                    val input = Data.Builder()
+                                        .putString(OfflineMbtilesDownloadWorker.KEY_URL, packageManifest.downloadUrl)
+                                        .putString(OfflineMbtilesDownloadWorker.KEY_SHA256, packageManifest.sha256)
+                                        .putLong(OfflineMbtilesDownloadWorker.KEY_SIZE, packageManifest.sizeBytes)
+                                        .putString(OfflineMbtilesDownloadWorker.KEY_VERSION, packageManifest.dataVersion)
+                                        .build()
+                                    val request = OneTimeWorkRequestBuilder<OfflineMbtilesDownloadWorker>()
+                                        .setInputData(input)
+                                        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                                        .build()
+                                    WorkManager.getInstance(context).enqueueUniqueWork(
+                                        UNIQUE_DOWNLOAD_NAME,
+                                        ExistingWorkPolicy.KEEP,
+                                        request
+                                    )
+                                    workId = request.id
+                                    downloadProgress = 0
+                                    downloadStatus = "Đã bắt đầu tải gói " + packageManifest.dataVersion +
+                                        " (zoom " + packageManifest.minZoom + "–" + packageManifest.maxZoom + ")."
+                                } catch (error: Exception) {
+                                    downloadStatus = error.message ?: "Không kiểm tra được gói Offline."
+                                } finally {
+                                    loadingManifest = false
+                                }
+                            }
+                        },
+                        enabled = !loadingManifest && workId == null
+                    ) {
+                        Text(if (loadingManifest) "Đang kiểm tra..." else "Tải bản đồ Offline")
+                    }
+                    if (workId != null) {
+                        Text("Tiến độ tải: " + downloadProgress + "%")
+                    }
+                    Text(downloadStatus, color = Color(0xFF34495E))
+                    if (offlineReady) {
+                        TextButton(
+                            onClick = {
+                                if (useOffline) {
+                                    useOffline = false
+                                    preferences.edit().putBoolean(PREF_USE_OFFLINE, false).apply()
+                                }
+                                offlineTilesFile().delete()
+                                File(offlineTilesFile().parentFile, OfflineMbtilesDownloadWorker.FILE_NAME + ".previous").delete()
+                                preferences.edit()
+                                    .remove(OfflineMbtilesDownloadWorker.PREF_SHA256)
+                                    .remove(OfflineMbtilesDownloadWorker.PREF_DATA_VERSION)
+                                    .putBoolean(PREF_USE_OFFLINE, false)
+                                    .apply()
+                                offlineFile = null
+                                offlineReady = false
+                                downloadStatus = "Đã xóa dữ liệu Offline khỏi thiết bị."
+                            }
+                        ) {
+                            Text("Xóa dữ liệu Offline")
+                        }
+                    }
+                    Text(
+                        "Gói Offline được tải nền, kiểm tra kích thước và SHA-256 trước khi cài. Nếu tải lỗi, bản dữ liệu cũ vẫn được giữ lại.",
+                        color = Color.Gray,
+                        fontSize = 12.sp
+                    )
+                }
+            }
         }
     }
 
-    private fun offlineStyleJson(file: File): String {
-        val tileUri = "mbtiles://${file.absolutePath}"
-        return """
-            {
-              "version": 8,
-              "name": "Navi-Map offline benchmark",
-              "font-faces": {
-                "Noto Sans Regular": "asset://fonts/NotoSans-Regular.ttf"
-              },
-              "sources": {
-                "local": {
-                  "type": "vector",
-                  "url": "$tileUri"
-                },
-                "vn-sea-island-labels": {
-                  "type": "geojson",
-                  "data": {
-                    "type": "FeatureCollection",
-                    "features": [
-                      {
-                        "type": "Feature",
-                        "geometry": { "type": "Point", "coordinates": [110.0004, 13.5] },
-                        "properties": { "name:vi": "Biển Đông" }
-                      },
-                      {
-                        "type": "Feature",
-                        "geometry": { "type": "Point", "coordinates": [112.035, 16.417] },
-                        "properties": { "name:vi": "Quần đảo Hoàng Sa" }
-                      },
-                      {
-                        "type": "Feature",
-                        "geometry": { "type": "Point", "coordinates": [114.4167, 9.4167] },
-                        "properties": { "name:vi": "Quần đảo Trường Sa" }
-                      }
-                    ]
-                  }
-                }
-              },
-              "layers": [
-                {
-                  "id": "background",
-                  "type": "background",
-                  "paint": { "background-color": "#f1f0e9" }
-                },
-                {
-                  "id": "landcover",
-                  "type": "fill",
-                  "source": "local",
-                  "source-layer": "landcover",
-                  "paint": { "fill-color": "#dce8d2", "fill-opacity": 0.55 }
-                },
-                {
-                  "id": "landuse",
-                  "type": "fill",
-                  "source": "local",
-                  "source-layer": "landuse",
-                  "paint": { "fill-color": "#e8e2cf", "fill-opacity": 0.45 }
-                },
-                {
-                  "id": "water",
-                  "type": "fill",
-                  "source": "local",
-                  "source-layer": "water",
-                  "paint": { "fill-color": "#a9d4e8" }
-                },
-                {
-                  "id": "waterway",
-                  "type": "line",
-                  "source": "local",
-                  "source-layer": "waterway",
-                  "paint": { "line-color": "#69a9cf", "line-width": 1.2 }
-                },
-                {
-                  "id": "transportation",
-                  "type": "line",
-                  "source": "local",
-                  "source-layer": "transportation",
-                  "paint": { "line-color": "#8b8175", "line-width": 1.1 }
-                },
-                {
-                  "id": "place-labels",
-                  "type": "symbol",
-                  "source": "local",
-                  "source-layer": "place",
-                  "minzoom": 5,
-                  "filter": [
-                    "match",
-                    ["get", "class"],
-                    ["city", "town", "village", "hamlet", "suburb", "neighbourhood"],
-                    true,
-                    false
-                  ],
-                  "layout": {
-                    "text-field": ["coalesce", ["get", "name:vi"], ["get", "name"], ["get", "name:latin"]],
-                    "text-font": ["Noto Sans Regular"],
-                    "text-size": ["interpolate", ["linear"], ["zoom"], 5, 10, 9, 13, 11, 15],
-                    "text-max-width": 9,
-                    "text-anchor": "center",
-                    "text-allow-overlap": false
-                  },
-                  "paint": {
-                    "text-color": "#34495e",
-                    "text-halo-color": "#ffffff",
-                    "text-halo-width": 1.2
-                  }
-                },
-                {
-                  "id": "water-name-labels-vi",
-                  "type": "symbol",
-                  "source": "local",
-                  "source-layer": "water_name",
-                  "minzoom": 5,
-                  "filter": ["has", "name:vi"],
-                  "layout": {
-                    "text-field": ["get", "name:vi"],
-                    "text-font": ["Noto Sans Regular"],
-                    "text-size": ["interpolate", ["linear"], ["zoom"], 5, 10, 9, 13],
-                    "text-max-width": 10,
-                    "text-allow-overlap": false
-                  },
-                  "paint": {
-                    "text-color": "#52758a",
-                    "text-halo-color": "#ffffff",
-                    "text-halo-width": 1.3
-                  }
-                },
-                {
-                  "id": "vn-sea-island-overlay-labels",
-                  "type": "symbol",
-                  "source": "vn-sea-island-labels",
-                  "minzoom": 5,
-                  "layout": {
-                    "text-field": ["get", "name:vi"],
-                    "text-font": ["Noto Sans Regular"],
-                    "text-size": ["interpolate", ["linear"], ["zoom"], 5, 12, 9, 16, 13, 18],
-                    "text-max-width": 16,
-                    "text-anchor": "center",
-                    "text-allow-overlap": true,
-                    "text-ignore-placement": true
-                  },
-                  "paint": {
-                    "text-color": "#355f78",
-                    "text-halo-color": "#ffffff",
-                    "text-halo-width": 1.6
-                  }
-                },
-                {
-                  "id": "road-labels",
-                  "type": "symbol",
-                  "source": "local",
-                  "source-layer": "transportation_name",
-                  "minzoom": 9,
-                  "filter": ["has", "name"],
-                  "layout": {
-                    "symbol-placement": "line",
-                    "text-field": ["coalesce", ["get", "name:vi"], ["get", "name"], ["get", "ref"]],
-                    "text-font": ["Noto Sans Regular"],
-                    "text-size": ["interpolate", ["linear"], ["zoom"], 9, 9, 11, 11],
-                    "text-max-angle": 30,
-                    "text-keep-upright": true,
-                    "text-allow-overlap": false
-                  },
-                  "paint": {
-                    "text-color": "#62584e",
-                    "text-halo-color": "#ffffff",
-                    "text-halo-width": 1
-                  }
-                }
-              ]
-            }
-        """.trimIndent()
+    private fun addOnlineIslandOverlay(style: Style) {
+        style.addSource(GeoJsonSource("vn-sea-labels", SEA_LABELS_GEOJSON))
+        style.addSource(GeoJsonSource("vn-major-islands", MAJOR_ISLANDS_GEOJSON))
+
+        val archipelagoLabels = SymbolLayer("vn-archipelago-labels", "vn-sea-labels")
+            .withProperties(
+                PropertyFactory.textField(Expression.get("name:vi")),
+                PropertyFactory.textFont("Open Sans Regular"),
+                PropertyFactory.textSize(14f),
+                PropertyFactory.textColor("#355f78"),
+                PropertyFactory.textHaloColor("#ffffff"),
+                PropertyFactory.textHaloWidth(1.6f),
+                PropertyFactory.textAllowOverlap(true),
+                PropertyFactory.textIgnorePlacement(true)
+            )
+        archipelagoLabels.setMinZoom(5f)
+        style.addLayer(archipelagoLabels)
+
+        val islandDots = CircleLayer("vn-major-island-dots", "vn-major-islands")
+            .withProperties(
+                PropertyFactory.circleRadius(3.5f),
+                PropertyFactory.circleColor("#a34f35"),
+                PropertyFactory.circleStrokeColor("#ffffff"),
+                PropertyFactory.circleStrokeWidth(1.2f)
+            )
+        islandDots.setMinZoom(7f)
+        style.addLayer(islandDots)
+
+        val islandLabels = SymbolLayer("vn-major-island-labels", "vn-major-islands")
+            .withProperties(
+                PropertyFactory.textField(Expression.get("name:vi")),
+                PropertyFactory.textFont("Open Sans Regular"),
+                PropertyFactory.textSize(12f),
+                PropertyFactory.textColor("#68452f"),
+                PropertyFactory.textHaloColor("#ffffff"),
+                PropertyFactory.textHaloWidth(1.4f),
+                PropertyFactory.textAllowOverlap(true),
+                PropertyFactory.textIgnorePlacement(true)
+            )
+        islandLabels.setMinZoom(7f)
+        style.addLayer(islandLabels)
+    }
+
+    private fun offlineStyleJson(): String {
+        return OFFLINE_STYLE_JSON.replace("__TILE_URI__", "mbtiles://" + offlineTilesFile().absolutePath)
     }
 
     override fun onStart() {
@@ -347,3 +494,106 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 }
+
+private const val SEA_LABELS_GEOJSON = """
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[110.0004,13.5]},"properties":{"name:vi":"Biển Đông"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[112.035,16.417]},"properties":{"name:vi":"Quần đảo Hoàng Sa"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[114.4167,9.4167]},"properties":{"name:vi":"Quần đảo Trường Sa"}}
+  ]
+}
+"""
+
+private const val MAJOR_ISLANDS_GEOJSON = """
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[111.601944,16.533333]},"properties":{"name:vi":"Đảo Hoàng Sa"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[112.333333,16.833889]},"properties":{"name:vi":"Đảo Phú Lâm"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[112.718333,16.667500]},"properties":{"name:vi":"Đảo Linh Côn"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[111.931944,8.641667]},"properties":{"name:vi":"Đảo Trường Sa"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[114.300000,11.431944]},"properties":{"name:vi":"Đảo Song Tử Tây"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[114.366667,10.179167]},"properties":{"name:vi":"Đảo Nam Yết"}}
+  ]
+}
+"""
+
+private const val OFFLINE_STYLE_JSON = """
+{
+  "version": 8,
+  "name": "Navi-Map Offline",
+  "font-faces": {
+    "Noto Sans Regular": "asset://fonts/NotoSans-Regular.ttf"
+  },
+  "sources": {
+    "local": {"type":"vector","url":"__TILE_URI__"},
+    "vn-sea-labels": {
+      "type":"geojson",
+      "data": {
+        "type":"FeatureCollection",
+        "features": [
+          {"type":"Feature","geometry":{"type":"Point","coordinates":[110.0004,13.5]},"properties":{"name:vi":"Biển Đông"}},
+          {"type":"Feature","geometry":{"type":"Point","coordinates":[112.035,16.417]},"properties":{"name:vi":"Quần đảo Hoàng Sa"}},
+          {"type":"Feature","geometry":{"type":"Point","coordinates":[114.4167,9.4167]},"properties":{"name:vi":"Quần đảo Trường Sa"}}
+        ]
+      }
+    },
+    "vn-major-islands": {
+      "type":"geojson",
+      "data": {
+        "type":"FeatureCollection",
+        "features": [
+          {"type":"Feature","geometry":{"type":"Point","coordinates":[111.601944,16.533333]},"properties":{"name:vi":"Đảo Hoàng Sa"}},
+          {"type":"Feature","geometry":{"type":"Point","coordinates":[112.333333,16.833889]},"properties":{"name:vi":"Đảo Phú Lâm"}},
+          {"type":"Feature","geometry":{"type":"Point","coordinates":[112.718333,16.667500]},"properties":{"name:vi":"Đảo Linh Côn"}},
+          {"type":"Feature","geometry":{"type":"Point","coordinates":[111.931944,8.641667]},"properties":{"name:vi":"Đảo Trường Sa"}},
+          {"type":"Feature","geometry":{"type":"Point","coordinates":[114.300000,11.431944]},"properties":{"name:vi":"Đảo Song Tử Tây"}},
+          {"type":"Feature","geometry":{"type":"Point","coordinates":[114.366667,10.179167]},"properties":{"name:vi":"Đảo Nam Yết"}}
+        ]
+      }
+    }
+  },
+  "layers": [
+    {"id":"background","type":"background","paint":{"background-color":"#f1f0e9"}},
+    {"id":"landcover","type":"fill","source":"local","source-layer":"landcover","paint":{"fill-color":"#dce8d2","fill-opacity":0.55}},
+    {"id":"landuse","type":"fill","source":"local","source-layer":"landuse","paint":{"fill-color":"#e8e2cf","fill-opacity":0.45}},
+    {"id":"water","type":"fill","source":"local","source-layer":"water","paint":{"fill-color":"#a9d4e8"}},
+    {"id":"waterway","type":"line","source":"local","source-layer":"waterway","paint":{"line-color":"#69a9cf","line-width":1.2}},
+    {"id":"transportation","type":"line","source":"local","source-layer":"transportation","paint":{"line-color":"#8b8175","line-width":1.1}},
+    {
+      "id":"place-labels","type":"symbol","source":"local","source-layer":"place","minzoom":5,
+      "filter":["match",["get","class"],["city","town","village","hamlet","suburb","neighbourhood"],true,false],
+      "layout":{"text-field":["coalesce",["get","name:vi"],["get","name"],["get","name:latin"]],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],5,10,9,13,14,15],"text-max-width":9,"text-anchor":"center","text-allow-overlap":false},
+      "paint":{"text-color":"#34495e","text-halo-color":"#ffffff","text-halo-width":1.2}
+    },
+    {
+      "id":"water-name-labels-vi","type":"symbol","source":"local","source-layer":"water_name","minzoom":5,
+      "filter":["has","name:vi"],
+      "layout":{"text-field":["get","name:vi"],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],5,10,9,13,14,15],"text-max-width":10,"text-allow-overlap":false},
+      "paint":{"text-color":"#52758a","text-halo-color":"#ffffff","text-halo-width":1.3}
+    },
+    {
+      "id":"vn-archipelago-labels","type":"symbol","source":"vn-sea-labels","minzoom":5,
+      "layout":{"text-field":["get","name:vi"],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],5,12,9,16,13,18],"text-max-width":16,"text-anchor":"center","text-allow-overlap":true,"text-ignore-placement":true},
+      "paint":{"text-color":"#355f78","text-halo-color":"#ffffff","text-halo-width":1.6}
+    },
+    {
+      "id":"vn-major-island-dots","type":"circle","source":"vn-major-islands","minzoom":7,
+      "paint":{"circle-radius":3.5,"circle-color":"#a34f35","circle-stroke-color":"#ffffff","circle-stroke-width":1.2}
+    },
+    {
+      "id":"vn-major-island-labels","type":"symbol","source":"vn-major-islands","minzoom":7,
+      "layout":{"text-field":["get","name:vi"],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],7,10,11,12,14,13],"text-max-width":10,"text-allow-overlap":true,"text-ignore-placement":true},
+      "paint":{"text-color":"#68452f","text-halo-color":"#ffffff","text-halo-width":1.4}
+    },
+    {
+      "id":"road-labels","type":"symbol","source":"local","source-layer":"transportation_name","minzoom":10,
+      "filter":["any",["has","name"],["has","name:vi"],["has","ref"]],
+      "layout":{"symbol-placement":"line","text-field":["coalesce",["get","name:vi"],["get","name"],["get","name:latin"],["get","ref"]],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],10,9,12,11,14,13.5],"text-max-angle":30,"text-keep-upright":true,"text-allow-overlap":false,"symbol-spacing":300},
+      "paint":{"text-color":"#62584e","text-halo-color":"#ffffff","text-halo-width":1}
+    }
+  ]
+}
+"""
