@@ -2,11 +2,6 @@ name: Publish places.db to Release data-latest
 
 on:
   workflow_dispatch:
-  # Một lần: kích hoạt khi thêm workflow này, sau đó trả về manual-only.
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/publish-places-db.yml"
 
 permissions:
   contents: write

@@ -8,6 +8,7 @@ Navi-Map là dự án ứng dụng bản đồ Việt Nam ưu tiên Android, hư
 - GĐ0 đạt: Android debug APK build thành công trên GitHub Actions; chủ dự án đã cài trên Android thật và xác nhận bản đồ hiển thị.
 - Benchmark dữ liệu: vùng Bắc Giang–Bắc Ninh (MBTiles 700 KiB, 33 tiles) và toàn quốc z0–14 (MBTiles 385.613.824 bytes, 482.712 tiles, 16 lớp vector, SQLite integrity ok) đều thành công.
 - Gói dữ liệu Offline quốc gia z0–14 và manifest đã phát hành công khai tại Release `data-latest` (xem mục dưới).
+- `places.db` (tìm kiếm địa danh, 3,1 MB) đã phát hành trong cùng Release `data-latest`; app chưa đọc tệp này.
 - **App trên `main`:** mặc định dùng bản đồ Online (OpenFreeMap); vào **⚙ Cài đặt → Tải bản đồ Offline** để tải gói từ Release (tải nền, tiếp tục khi gián đoạn, kiểm SHA-256), sau đó chọn **Dùng Offline**. APK không chứa MBTiles.
 - **Đã kiểm chứng trên Android thật (chủ dự án, 2026-12-03):** cài APK, tải gói Offline thành công, chế độ OFFLINE chạy bình thường ở nhiều mức zoom khi bật chế độ máy bay; thấy nhãn đường tiếng Việt, nhãn Quần đảo Hoàng Sa/Trường Sa và các đảo chính. **Chưa kiểm thử:** tải bị gián đoạn rồi tiếp tục, mất mạng giữa chừng, thiếu dung lượng, hash sai, app bị kill khi đang tải.
 
@@ -46,6 +47,12 @@ Chi tiết cấu hình, nguồn dữ liệu và tiêu chí kiểm tra: [docs/dat
 ## places.db — tìm kiếm địa danh
 
 `data-pipeline/scripts/build-places-db.py` dựng `places.db` (SQLite FTS5) với chuẩn hóa tiếng Việt có dấu/không dấu và xếp hạng theo loại địa điểm. Workflow **Build places.db from Geofabrik snapshot (manual)** đã sinh places.db toàn quốc: **22.471 địa danh, 3.117.056 bytes**, SHA-256 `9e239223666b89b45afdfcbeea086f6791ce4d25e96704ca6d0ee5c14e21e694` (artifact `navi-map-places-db`, run 47060429472). Tìm kiếm đã đúng: "ha noi" → Hà Nội, "bac ninh" → Bắc Ninh, "sai gon" → TP. Hồ Chí Minh/Sài Gòn, "da nang", "phu quoc", "đà lạt" đều có kết quả. Workflow **Publish places.db to Release data-latest** đưa file này vào Release để app tải. App chưa đọc places.db. Chi tiết: [docs/places-db.md](docs/places-db.md).
+
+| Asset trong Release `data-latest` | Dung lượng | SHA-256 |
+|---|---|---|
+| `places.db` | 3.117.056 bytes | `9e239223666b89b45afdfcbeea086f6791ce4d25e96704ca6d0ee5c14e21e694` |
+| `places.db.sha256` | 84 bytes | `724c85e7c6e76ed196de8ad70280ad17302f71ef0ee336e22bc785d7373e9b09` |
+| `places-db-summary.json` | 3.944 bytes | `160e9a3abe21b2f3a4300571f0f05fa72532de2b8cc50588bdc8406d9a92d794` |
 
 ## Tài liệu dự án
 

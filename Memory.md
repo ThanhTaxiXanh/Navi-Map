@@ -1,3 +1,11 @@
+## Phiên 39 — 2026-12-03: phát hành places.db vào Release data-latest
+
+- `build-places-db.yml` run `47060429472` attempt 2 SUCCESS: places.db **22.471 địa danh, 3.117.056 bytes**, SHA-256 `9e239223666b89b45afdfcbeea086f6791ce4d25e96704ca6d0ee5c14e21e694`; tự nhất quán 5/5; chẩn đoán `ha noi` 1 → "Hà Nội", `Hà Nội` 1, `da nang` 3, `bac ninh` 3, `sai gon` 2 → "Thành phố Hồ Chí Minh"/"Sài Gòn", `phu quoc` 1, `đà lạt` 5. Giải mã OPL đã đúng.
+- Thêm `.github/workflows/publish-places-db.yml` (manual-only, `contents: write` + `actions: read`): `gh api .../build-places-db.yml/runs?status=success&per_page=1` → `gh run download <run_id> --name navi-map-places-db` → kiểm integrity/schema/`place_count` khớp summary/≥5 chẩn đoán → `gh release upload data-latest places.db places-db-summary.json places.db.sha256 --clobber` → in asset. Run `47071857644` SUCCESS 9s; Release `data-latest` có thêm 3 asset places*, MBTiles 385.613.824 bytes giữ nguyên.
+- Quyết định kỹ thuật: phát hành places.db **riêng** trong `data-latest` (không nhúng APK; không commit DB 3,1 MB vào Git), giống cách phát hành MBTiles.
+- Chưa làm: app đọc places.db (tải từ Release hoặc assets + SHA-256 + FTS5), `places-manifest.json` (schema_version/file/size/sha256/place_count/source), UI tìm kiếm/gợi ý + di chuyển camera, test trên thiết bị có dấu/không dấu.
+
+
 ## Phiên 38 (tiếp) — trạng thái places.db lúc bàn giao
 
 - Test unit sau khi sửa fixture: run `47060355903` SUCCESS (fixture OPL đúng, 15 test PASS); run `47060242275` đỏ trước đó là do fixture tôi viết sai, không phải mã.
