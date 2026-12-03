@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export named island/reef candidate geometry and OSM object metadata."""
+"""Export one preferred geometry per named island/reef candidate."""
 import argparse
 import csv
 import json
@@ -9,6 +9,12 @@ from datetime import datetime, timezone
 
 
 CANDIDATE_TAGS = {("place", "island"), ("place", "islet"), ("natural", "reef")}
+# osmium export can emit both a way outline and its area geometry. Keep the
+# area representation when available so one OSM object produces one feature.
+GEOMETRY_PRIORITY = {
+    "Point": 1, "MultiPoint": 2, "LineString": 3, "MultiLineString": 4,
+    "Polygon": 5, "MultiPolygon": 6,
+}
 
 
 def load_expected(path):
@@ -45,9 +51,28 @@ def timestamp_iso(value):
         return str(value)
 
 
+def geometry_row(key, tags, props, geometry):
+    coords = list(positions(geometry.get("coordinates")))
+    if not coords:
+        return None
+    lons, lats = [p[0] for p in coords], [p[1] for p in coords]
+    west, south, east, north = min(lons), min(lats), max(lons), max(lats)
+    return {
+        "object": key, "name:vi": tags.get("name:vi", ""), "name": tags.get("name", ""),
+        "name:en": tags.get("name:en", ""), "place": tags.get("place", ""),
+        "natural": tags.get("natural", ""), "wikidata": tags.get("wikidata", ""),
+        "geometry_type": geometry.get("type", ""), "bbox_west": west, "bbox_south": south,
+        "bbox_east": east, "bbox_north": north, "bbox_center_lon": (west + east) / 2,
+        "bbox_center_lat": (south + north) / 2, "vertex_count": len(coords),
+        "version": props.get("@version", ""), "timestamp_utc": timestamp_iso(props.get("@timestamp")),
+        "changeset": props.get("@changeset", ""),
+    }
+
+
 def process(lines, expected, tsv_path, geojson_path, summary_path):
-    rows, features, seen = [], [], set()
-    geometry_counts, malformed = Counter(), 0
+    selected, malformed = {}, 0
+    geometry_type_variants = {}
+    duplicate_records = 0
     for raw in lines:
         record = raw.strip().lstrip("\x1e").strip()
         if not record:
@@ -68,24 +93,25 @@ def process(lines, expected, tsv_path, geojson_path, summary_path):
         if key not in expected or not any((k, tags.get(k, "")) in CANDIDATE_TAGS for k in ("place", "natural")):
             continue
         geometry = feature.get("geometry") or {}
-        coords = list(positions(geometry.get("coordinates")))
-        if not coords:
+        row = geometry_row(key, tags, props, geometry)
+        if row is None:
             continue
-        lons, lats = [p[0] for p in coords], [p[1] for p in coords]
-        west, south, east, north = min(lons), min(lats), max(lons), max(lats)
-        seen.add(key)
-        geometry_counts[geometry.get("type", "unknown")] += 1
-        rows.append({
-            "object": key, "name:vi": tags.get("name:vi", ""), "name": tags.get("name", ""),
-            "name:en": tags.get("name:en", ""), "place": tags.get("place", ""),
-            "natural": tags.get("natural", ""), "wikidata": tags.get("wikidata", ""),
-            "geometry_type": geometry.get("type", ""), "bbox_west": west, "bbox_south": south,
-            "bbox_east": east, "bbox_north": north, "bbox_center_lon": (west + east) / 2,
-            "bbox_center_lat": (south + north) / 2, "vertex_count": len(coords),
-            "version": props.get("@version", ""), "timestamp_utc": timestamp_iso(props.get("@timestamp")),
-            "changeset": props.get("@changeset", ""),
-        })
-        features.append(feature)
+        geometry_type = geometry.get("type", "unknown")
+        geometry_type_variants.setdefault(key, set()).add(geometry_type)
+        current = selected.get(key)
+        if current is None:
+            selected[key] = (feature, row)
+            continue
+        duplicate_records += 1
+        current_type = (current[0].get("geometry") or {}).get("type", "unknown")
+        if GEOMETRY_PRIORITY.get(geometry_type, 0) > GEOMETRY_PRIORITY.get(current_type, 0):
+            selected[key] = (feature, row)
+
+    ordered_keys = sorted(selected)
+    features = [selected[key][0] for key in ordered_keys]
+    rows = [selected[key][1] for key in ordered_keys]
+    geometry_counts = Counter(row["geometry_type"] or "unknown" for row in rows)
+    missing = sorted(set(expected) - set(selected))
 
     fields = ["object", "name:vi", "name", "name:en", "place", "natural", "wikidata",
               "geometry_type", "bbox_west", "bbox_south", "bbox_east", "bbox_north",
@@ -97,12 +123,15 @@ def process(lines, expected, tsv_path, geojson_path, summary_path):
     with open(geojson_path, "w", encoding="utf-8") as stream:
         json.dump({"type": "FeatureCollection", "features": features}, stream, ensure_ascii=False, separators=(",", ":"))
         stream.write("\n")
-    missing = sorted(set(expected) - seen)
+    duplicate_objects = sorted(key for key, variants in geometry_type_variants.items() if len(variants) > 1)
     summary = {
-        "expected_candidate_objects": len(expected), "exported_candidate_objects": len(seen),
+        "expected_candidate_objects": len(expected), "exported_candidate_objects": len(selected),
         "missing_geometry_objects": missing, "missing_geometry_count": len(missing),
         "geometry_feature_count": len(features), "geometry_type_counts": dict(sorted(geometry_counts.items())),
+        "duplicate_geometry_records_dropped": duplicate_records,
+        "objects_with_multiple_geometry_types": duplicate_objects,
         "malformed_geojsonseq_records": malformed,
+        "geometry_selection_note": "one feature per OSM object; Polygon/MultiPolygon preferred over line outline when both are emitted",
         "bbox_center_note": "bbox center is a review locator, not a geometric centroid or navigational position",
         "source_note": "OSM extract geometry/metadata, not authoritative place-name verification",
     }
