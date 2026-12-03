@@ -72,7 +72,7 @@ jobs:
           from pathlib import Path
 
           source = Path("android/app/src/main/java/vn/navimap/app/MainActivity.kt").read_text(encoding="utf-8")
-          match = re.search(r'return\\s+"""(.*?)"""\\.trimIndent\\(\\)', source, re.DOTALL)
+          match = re.search(r'return\s+"""(.*?)"""\.trimIndent\(\)', source, re.DOTALL)
           if not match:
               raise SystemExit("Cannot locate embedded offline MapLibre style")
           style_text = match.group(1).replace("$tileUri", "mbtiles://validation")
