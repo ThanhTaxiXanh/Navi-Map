@@ -1,4 +1,4 @@
-Trạng thái: ĐÃ BÀN GIAO — phiên 37 (2026-12-03). Chủ dự án đã kiểm thử APK nhánh WIP trên Android thật và báo đạt; app Online mặc định + tải Offline từ Release đã được tích hợp vào `main` (commit `f53985f`). CI của commit tích hợp: xem mục "Kết quả CI".
+Trạng thái: ĐÃ BÀN GIAO — phiên 37 (2026-12-03). Chủ dự án đã kiểm thử APK nhánh WIP trên Android thật và báo đạt; app Online mặc định + tải Offline từ Release đã được tích hợp vào `main` (commit `f53985f`), CI xanh (Android CI và Android Online default + Offline download CI).
 
 Phiên số: 37 · AI/mode: auto · Ngày: 2026-12-03
 Main HEAD đầu phiên: `02aec49`. Commit tích hợp: `f53985f`. Bàn giao phiên 1–35: [docs/archive/handover-sessions-1-35.md](docs/archive/handover-sessions-1-35.md). Đối soát chi tiết phiên 36 (15 commit, 6 nhánh WIP, 88 Actions run, Release) ghi ở Memory.md mục Phiên 36.
@@ -18,19 +18,21 @@ Main HEAD đầu phiên: `02aec49`. Commit tích hợp: `f53985f`. Bàn giao phi
 
 ## Kết quả CI (commit `f53985f`)
 
-- `android-build.yml` (job 144046334614) và `android-online-offline-test.yml` (job 144046334717): đang chạy khi viết bàn giao; kết quả cuối được cập nhật trong Memory.md. Chưa có bằng chứng xanh nên **chưa coi tích hợp là đã được CI xác nhận**.
+- `android-build.yml` run (job 144046334614): **SUCCESS** 2 phút 35 giây.
+- `android-online-offline-test.yml` run [47046162434](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/47046162434) (job 144046334717): **SUCCESS** ~3 phút, head `main` `f53985f`. Cả 11 bước xanh: validate style JSON (nguồn, sáu nhãn đảo, ba nhãn quần đảo, `road-labels` minzoom 10, không có `installBundledOfflineTiles`), font Noto Sans đúng hash, `:app:assembleDebug`, APK có font và không chứa `.mbtiles`, upload artifact `navi-map-online-offline-debug-apk`.
+- Giới hạn: CI xanh không thay cho thử thiết bị; APK build từ `main` (commit `f53985f`) chưa được cài trên máy — chủ dự án đã thử APK nhánh WIP, mã tương ứng chép nguyên văn.
 - Phiên 36 đã xanh: `test-data-pipeline` 12/12 test, `audit-sea-island-labels` (MBTiles từ Release).
 
 ## Đang dở
 
-- Xác nhận CI xanh cho commit `f53985f` (nếu đỏ: đọc log, sửa trước việc mới).
+- Xác nhận CI `f53985f`: ĐÃ XONG, xanh (xem Kết quả CI).
 - `places.db` toàn quốc chưa sinh trong Actions; app chưa đọc places.db, chưa có màn hình tìm kiếm.
 - Hình dạng đảo Hoàng Sa/Trường Sa: nền chỉ có nước; cần nguồn dữ liệu mở có giấy phép rõ ràng.
 - Phủ dữ liệu phía đông Trường Sa (bounds đến 114,64°Đ, mục tiêu 117°20'Đ).
 
 ## Việc tiếp theo (ưu tiên)
 
-1. **Xác nhận CI `f53985f`**: `github_checks` cho `main`; nếu đỏ, đọc log job và sửa. Nếu xanh, tải APK từ artifact `navi-map-online-offline-debug-apk` của run mới nhất.
+1. **Cài APK build từ `main`** (artifact `navi-map-online-offline-debug-apk` của [run 47046162434](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/47046162434)) để xác nhận bản `main` hoạt động giống bản WIP đã thử (chủ dự án thao tác, tuỳ chọn).
 2. **Sinh `places.db` toàn quốc trong Actions**: workflow thủ công tải `vietnam-261127.osm.pbf` (Geofabrik, MD5 sidecar), `osmium tags-filter ... n/place`, `osmium cat -f opl | python3 data-pipeline/scripts/build-places-db.py - places.db`; ghi số bản ghi, kích thước, `PRAGMA integrity_check`, thử vài truy vấn ("ha noi", "Đà Nẵng", "bac ninh"); upload artifact 3 ngày (không commit).
 3. Đọc `places.db` trong app (`feature:search`/màn hình tìm kiếm), kiểm có dấu/không dấu trên thiết bị; quyết định gói `places.db` riêng trong Release (đề xuất).
 4. Phủ phía đông Trường Sa: dùng SEA extract bbox `114.65,6.0,117.4,12.5` đã audit (smart extract, check-refs -r PASS) để thử Planetiler, đo bounds/tile/kích thước; không merge PBF mù quáng.
