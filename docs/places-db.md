@@ -93,7 +93,8 @@ Run `47060429472` (attempt 2, job `144095532749`) SUCCESS:
 
 ## Trạng thái và giới hạn (phiên 40)
 
-- Đã có: script dựng places.db, chuẩn hóa, xếp hạng, kiểm thử; workflow sinh places.db toàn quốc; workflow phát hành vào Release `data-latest` + `places-manifest.json`; **app đọc places.db**: `PlacesQuery` (chuẩn hóa + MATCH an toàn, có unit test JVM), `PlacesIndex` (kiểm schema, tìm FTS5), `PlacesDownload` (hợp đồng Release), mục **⚙ Cài đặt → Tìm kiếm địa danh** (tải/xóa, tiến độ, lỗi), ô tìm kiếm + gợi ý trên bản đồ, ghim địa danh + camera (source/layer `vn-selected-place` cho cả style Online và Offline).
+- Đã có: script dựng places.db, chuẩn hóa, xếp hạng, kiểm thử; workflow sinh places.db toàn quốc; workflow phát hành vào Release `data-latest` + `places-manifest.json`; **app đọc places.db**: `PlacesQuery` (chuẩn hóa + `buildLikePattern`, có unit test JVM), `PlacesIndex` (kiểm schema, tìm theo `search_terms`), `PlacesDownload` (hợp đồng Release), mục **⚙ Cài đặt → Tìm kiếm địa danh** (tải/xóa, tiến độ, lỗi), ô tìm kiếm + gợi ý trên bản đồ, ghim địa danh + camera (source/layer `vn-selected-place`).
+- **Vì sao app không dùng `places_fts`:** SQLite của Android không ổn định về module/tokenizer FTS5 (`unicode61 remove_diacritics 2`) — truy vấn `MATCH` trên máy thật trả lỗi và UI im lặng (phiên 41). App tìm bằng `search_terms LIKE '%<truy vấn đã chuẩn hóa>%' ESCAPE '\'` rồi `ORDER BY rank DESC`; bảng FTS5 vẫn giữ trong DB cho công cụ trên máy tính và cho tương lai. Lỗi tìm kiếm nay hiện thẳng dưới ô tìm kiếm ("Lỗi tìm kiếm: …").
 - places.db không commit vào Git; app tải từ Release rồi kiểm SHA-256 trước khi dùng (không nhúng APK; CI chặn APK chứa `places.db`/`.mbtiles`).
 - Chưa kiểm chứng trên thiết bị: gõ có dấu/không dấu, gõ sai dấu, ký tự đặc biệt, ghim sau khi đổi Online/Offline (ghim bị mất khi đổi style vì source được tạo lại), tải lỗi/mất mạng.
 - Dữ liệu OpenStreetMap (ODbL 1.0); app hiển thị attribution © OpenStreetMap contributors.

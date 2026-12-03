@@ -1,3 +1,14 @@
+## Phiên 41 — 2026-12-03: sửa lỗi không hiện gợi ý tìm địa danh
+
+- Chủ dự án báo (kèm 3 ảnh): đã cài APK và tải places.db (Cài đặt hiện "Đã có places.db … (22471 địa danh)"), nhưng gõ "ha noi"/"bac ninh" **không hiện gợi ý**.
+- Chẩn đoán: `inspect()` đọc được places.db (nên tệp và đường dẫn đúng), còn `search()` dùng `places_fts MATCH` — SQLite của Android không ổn định về module/tokenizer FTS5 (`unicode61 remove_diacritics 2`), lỗi bị `catch` nuốt nên UI im lặng. Chưa có log từ máy nên đây là suy luận từ triệu chứng, **chưa xác nhận trên thiết bị**.
+- Sửa (`c4c46da`): `PlacesQuery.buildLikePattern()` (chuẩn hóa + escape `%`/`_`/`\`) và `PlacesIndex.search` dùng `search_terms LIKE ? ESCAPE '\'` (hoặc `display_name`), vẫn `ORDER BY rank DESC` — bỏ phụ thuộc FTS5 khi đọc.
+- Sửa (`b9bfae0`): `search()` ném lỗi thay vì nuốt; `MainActivity` hiện "Lỗi tìm kiếm: <thông điệp>" dưới ô tìm kiếm, thêm trạng thái "Đang tìm…"/"Không tìm thấy địa danh phù hợp."/"N gợi ý".
+- Sửa (`34ea04e`): ô tìm kiếm đặt dưới thanh ONLINE/⚙ Cài đặt (top 56dp, rộng 240dp) vì ảnh cho thấy nó che nút Cài đặt; chạm gợi ý thì ẩn bàn phím.
+- CI xanh: Android CI run `47081088713` job `144165038478` (1m49s, unit test PASS) và Online+Offline run `47081088635` job `144165054797` (1m46s).
+- **Cần chủ dự án kiểm lại trên máy** bằng APK mới (artifact của run `47081088635`): gõ "ha noi" xem có gợi ý; nếu vẫn không có, chụp màn hình dòng "Lỗi tìm kiếm: …" để biết chính xác nguyên nhân.
+
+
 ## Phiên 40 — 2026-12-03: app đọc places.db, tìm kiếm địa danh
 
 - Quyết định kỹ thuật (đề xuất của phiên 39, đã làm): app tải `places.db` từ Release `data-latest` (không nhúng APK, không commit DB); dùng lại `OfflineMbtilesDownloadWorker` với inputData thêm tên tệp/thư mục/khóa prefs thay vì viết worker thứ hai.
