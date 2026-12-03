@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: android-national-mbtiles-test-${{ github.ref }}
@@ -23,7 +22,6 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-      actions: read
     steps:
       - name: Checkout main source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -31,27 +29,43 @@ jobs:
           ref: main
           persist-credentials: false
 
-      - name: Download validated national MBTiles artifact
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
-        with:
-          artifact-ids: "15455433626"
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ github.repository }}
-          run-id: "46580133291"
-          path: benchmark-artifact
+      - name: Download published Offline data package
+        run: |
+          set -euo pipefail
+          mkdir -p benchmark-data
+          BASE_URL="https://github.com/ThanhTaxiXanh/Navi-Map/releases/download/data-latest"
+          curl --fail --location --retry 3 --retry-all-errors \
+            "$BASE_URL/vietnam-national-z0-14.mbtiles" \
+            --output benchmark-data/vietnam-national-z0-14.mbtiles
+          curl --fail --location --retry 3 --retry-all-errors \
+            "$BASE_URL/manifest.json" \
+            --output benchmark-data/manifest.json
 
       - name: Verify and package national MBTiles
         env:
           EXPECTED_SHA256: 46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506
         run: |
           set -euo pipefail
-          MBTILES="benchmark-artifact/benchmark-data/vietnam-national-z0-14.mbtiles"
+          MBTILES="benchmark-data/vietnam-national-z0-14.mbtiles"
           test -s "$MBTILES"
           printf '%s  %s\n' "$EXPECTED_SHA256" "$MBTILES" | sha256sum --check -
+          python3 - "$EXPECTED_SHA256" <<'PY'
+          import json
+          import sys
+          expected = sys.argv[1]
+          with open("benchmark-data/manifest.json", encoding="utf-8") as stream:
+              manifest = json.load(stream)
+          assert manifest["schema_version"] == 1, manifest["schema_version"]
+          assert manifest["sha256"] == expected, manifest["sha256"]
+          assert manifest["size_bytes"] == 385613824, manifest["size_bytes"]
+          assert manifest["download_url"].endswith("/data-latest/vietnam-national-z0-14.mbtiles")
+          print("Manifest data-latest schema v1 khop goi MBTiles da tai.")
+          PY
           mkdir -p android/app/src/main/assets
           cp "$MBTILES" android/app/src/main/assets/benchmark.mbtiles
           sha256sum android/app/src/main/assets/benchmark.mbtiles | awk '{print $1}' > android/app/src/main/assets/benchmark.mbtiles.sha256
           test "$(wc -c < android/app/src/main/assets/benchmark.mbtiles)" -eq 385613824
+          sha256sum "$MBTILES" | tee mbtiles-sha256.txt
 
       - name: Package pinned Noto Sans font and OFL license
         run: |
@@ -88,7 +102,7 @@ jobs:
           layer_ids = {layer["id"] for layer in style["layers"]}
           assert {"water-name-labels-vi", "island-labels", "vn-sea-island-overlay-labels"} <= layer_ids
           assert "Nhãn biển đảo: UBND Hoàng Sa" in source, "Missing visible source attribution"
-          print("WIP_SOURCE_COMMIT=" + subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())
+          print("MAIN_SOURCE_COMMIT=" + subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())
           print("Offline style JSON valid; all three Vietnamese marine/island labels and attribution present.")
           PY
 
@@ -131,10 +145,11 @@ jobs:
         with:
           name: navi-map-national-mbtiles-test-evidence
           path: |
-            benchmark-artifact/benchmark-logs/national-mbtiles-summary.txt
-            benchmark-artifact/benchmark-logs/mbtiles-sha256.txt
+            mbtiles-sha256.txt
+            benchmark-data/manifest.json
             benchmark-logs-noto-font-sha256.txt
           if-no-files-found: warn
           retention-days: 14
 
 # Rebuild using previously confirmed Vietnamese place/road label layers; JSON parsed locally; boundary line layer remains omitted.
+# MBTiles is downloaded from the permanent data-latest release instead of an expiring CI artifact.

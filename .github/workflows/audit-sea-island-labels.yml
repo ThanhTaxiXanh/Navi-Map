@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: navi-map-sea-island-label-audit
@@ -22,26 +21,24 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      actions: read
     steps:
       - name: Checkout audit script
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
 
-      - name: Download previously validated national MBTiles
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          artifact-ids: "15455433626"
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ github.repository }}
-          run-id: "46580133291"
-          path: benchmark-artifact
+      - name: Download published Offline data package
+        run: |
+          set -euo pipefail
+          mkdir -p benchmark-data
+          curl --fail --location --retry 3 --retry-all-errors \
+            "https://github.com/ThanhTaxiXanh/Navi-Map/releases/download/data-latest/vietnam-national-z0-14.mbtiles" \
+            --output benchmark-data/vietnam-national-z0-14.mbtiles
 
       - name: Verify MBTiles checksum and inspect marine/island labels
         run: |
           set -euo pipefail
-          MBTILES="benchmark-artifact/benchmark-data/vietnam-national-z0-14.mbtiles"
+          MBTILES="benchmark-data/vietnam-national-z0-14.mbtiles"
           test -s "$MBTILES"
           printf '%s  %s\n' "46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506" "$MBTILES" | sha256sum --check -
           python3 -m venv .audit-venv
