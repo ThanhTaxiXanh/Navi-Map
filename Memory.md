@@ -1,3 +1,12 @@
+## Phiên 34 — 2026-12-03: Online mặc định và Offline tải từ Cài đặt
+
+- WIP branch: wip/2026-12-03-online-offline-islands @ e3fe0c5b6e614d8c0885374ddd1b61d95ca7faca; chưa merge, không publish.
+- App Online mặc định qua OpenFreeMap; Cài đặt có chuyển Online/Offline và tải MBTiles theo manifest GitHub Release data-latest. WorkManager foreground download, network constraint, HTTP Range resume, SHA-256/size/schema validation, atomic replace và giữ bản cũ khi lỗi. MBTiles không đóng gói trong APK.
+- Offline style thêm nhãn đường transportation_name zoom10–14; z14 data có layer/fields và sample named features: Hà Nội 652, Bắc Giang 181, Hải Phòng 339, Đà Nẵng 246 ở từng tile mẫu.
+- Thêm sáu marker/nhãn đảo chính: Đảo Hoàng Sa, Đảo Phú Lâm, Đảo Linh Côn, Đảo Trường Sa, Đảo Song Tử Tây, Đảo Nam Yết. Các điểm lấy tọa độ từ UBND TP Đà Nẵng và Sở VHTTDL Khánh Hòa. MBTiles z14 chưa có đủ polygon đảo tại các tile đã kiểm tra; marker/nhãn chưa phải hình dạng đảo.
+- CI run 47013903865 SUCCESS. APK SHA-256 11a0621ecffc0922dba9ab777ccc732274a05b5a284b89484e1ea4c75d0fd221, 62,463,131 bytes; APK có Noto Sans/OFL, không có MBTiles. Artifact 15675133227 expires 2026-12-17T01:45:21Z.
+- Release manifest data-latest trả 404; gói dữ liệu chưa publish. Cần chủ dự án chấp thuận riêng trước khi tạo Release/publish MBTiles. Không test thiết bị thật; cần người dùng kiểm tra.
+
 ## Kết quả phiên 33 — tinh gọn nhãn Hoàng Sa và Trường Sa (2026-12-03)
 
 - Chủ dự án xác định ưu tiên hiển thị hai quần đảo chính Hoàng Sa và Trường Sa; giữ nhãn Biển Đông; không cần hiển thị đầy đủ đảo nhỏ/đá/bãi. Không tiếp tục audit 64 candidates trừ khi ảnh hưởng trực tiếp tới nhãn tổng quan.
