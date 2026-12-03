@@ -12,7 +12,7 @@
 - `r11887493` đúng vùng Mischief Reef; “Đảo Mĩ Tế Bắc” có thể chỉ đảo nhân tạo/đối tượng con nên chưa kết luận sai. `w435371531` Huayang Islet nằm trong vùng Cuarteron Reef, có thể là thực thể con. `w159002347` Gaven Reefs South ở rìa nam khu Gaven, cần nguồn cho hậu tố. `w159002390` và `w159002397` có bbox tách biệt vài km, không phải geometry trùng dù cùng name:vi.
 - `r6375983` Jackson Atoll qua reference integrity nhưng không có geometry xuất được; artifact không chứa type/member roles. NUS CIL có tọa độ tham khảo khoảng 10°29′52.82″N,115°44′54.36″E; không dùng để tự dựng polygon. Cần export relation OPL/XML riêng ở lượt audit sau nếu cần.
 - Không có tên nào được duyệt tự động vào style/overlay; không sửa OSM tags, không thêm polygon/ranh giới/claim. Không chạy lại heavy audit, không merge PBF/WIP, không build MBTiles/APK, không publish/deploy, không cần điện thoại.
-- Handover main đã ghi kết quả audit ở commit 277fe69ec42686cfc6fb0e63528a01392be665cd. Tiếp theo: giữ các mismatch ở trạng thái chặn; nếu tiếp tục dữ liệu, xuất relation detail cho r6375983 và kiểm tra OSM history/nguồn độc lập trước khi thay đổi nhãn.
+- Handover main được cập nhật kết quả cuối và đính chính crosswalk Vũng Mây ở commit 8f5dfc00f6ab58243f22a4487b3a66449cdc106a. Tiếp theo: giữ các mismatch ở trạng thái chặn; nếu tiếp tục dữ liệu, xuất relation detail cho r6375983 và kiểm tra OSM history/nguồn độc lập trước khi thay đổi nhãn.
 
 
 ## Kết quả phiên 31 — audit attempt 2 SUCCESS (2026-12-03)
