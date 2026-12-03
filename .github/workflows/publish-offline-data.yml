@@ -1,0 +1,211 @@
+name: Publish validated Offline MBTiles data-latest
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [wip/2026-12-03-online-offline-islands]
+    paths:
+      - ".github/workflows/publish-offline-data.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: navi-map-publish-offline-data-latest
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout release metadata source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Download previously validated z0-z14 MBTiles artifact
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          artifact-ids: "15455433626"
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          repository: \${{ github.repository }}
+          run-id: "46580133291"
+          path: release-staging
+
+      - name: Validate MBTiles and generate manifest + license notice
+        id: validate
+        env:
+          EXPECTED_SHA256: 46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506
+          EXPECTED_SIZE: "385613824"
+          DOWNLOAD_URL: https://github.com/ThanhTaxiXanh/Navi-Map/releases/download/data-latest/vietnam-national-z0-14.mbtiles
+        run: |
+          set -euo pipefail
+          MBTILES="release-staging/benchmark-data/vietnam-national-z0-14.mbtiles"
+          test -s "$MBTILES"
+          ACTUAL_SIZE="$(stat --printf='%s' "$MBTILES")"
+          test "$ACTUAL_SIZE" = "$EXPECTED_SIZE"
+          printf '%s  %s\n' "$EXPECTED_SHA256" "$MBTILES" | sha256sum --check -
+
+          python3 - "$MBTILES" "$DOWNLOAD_URL" "$EXPECTED_SHA256" "$ACTUAL_SIZE" <<'PY'
+          import datetime
+          import json
+          import sqlite3
+          import sys
+          from pathlib import Path
+
+          path = Path(sys.argv[1])
+          download_url, sha256, size = sys.argv[2], sys.argv[3], int(sys.argv[4])
+          db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+          integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+          metadata = dict(db.execute("SELECT name, value FROM metadata"))
+          tile_count = db.execute("SELECT COUNT(*) FROM tiles").fetchone()[0]
+          zoom_counts = {str(z): count for z, count in db.execute(
+              "SELECT zoom_level, COUNT(*) FROM tiles GROUP BY zoom_level ORDER BY zoom_level"
+          )}
+          tilejson = json.loads(metadata.get("json", "{}"))
+          layers = tilejson.get("vector_layers", [])
+          layer_ids = {layer.get("id") for layer in layers}
+          required = {"name", "format", "minzoom", "maxzoom", "bounds", "attribution", "json"}
+          missing = sorted(required - metadata.keys())
+          if integrity != "ok" or missing:
+              raise SystemExit(f"SQLite/metadata validation failed: integrity={integrity}, missing={missing}")
+          if metadata["format"] != "pbf" or metadata["minzoom"] != "0" or metadata["maxzoom"] != "14":
+              raise SystemExit(f"Unexpected MBTiles format/zoom: {metadata['format']} {metadata['minzoom']}-{metadata['maxzoom']}")
+          if metadata["bounds"] != "100.60679,6.21835,114.64079,23.50247":
+              raise SystemExit(f"Unexpected bounds: {metadata['bounds']}")
+          if tile_count != 482712 or "transportation_name" not in layer_ids:
+              raise SystemExit(f"Unexpected tile/layer inventory: {tile_count}, {sorted(layer_ids)}")
+          if not ("OpenStreetMap" in metadata["attribution"] and "OpenMapTiles" in metadata["attribution"]):
+              raise SystemExit(f"Attribution missing from MBTiles metadata: {metadata['attribution']}")
+          manifest = {
+              "schema_version": 1,
+              "package_id": "vn.navi-map.national",
+              "data_version": "2026-11-27",
+              "file": path.name,
+              "size_bytes": size,
+              "sha256": sha256,
+              "min_zoom": 0,
+              "max_zoom": 14,
+              "bounds": metadata["bounds"],
+              "tile_count": tile_count,
+              "zoom_tile_counts": zoom_counts,
+              "vector_layers": sorted(layer_ids),
+              "source": "Geofabrik Vietnam OpenStreetMap PBF snapshot 2026-11-27",
+              "source_url": "https://download.geofabrik.de/asia/vietnam-261127.osm.pbf",
+              "license": "Open Database License (ODbL) 1.0 for OpenStreetMap-derived database",
+              "attribution": "© OpenStreetMap contributors; © OpenMapTiles",
+              "mbtiles_attribution": metadata["attribution"],
+              "download_url": download_url,
+              "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "compatibility": {
+                  "manifest_schema_version": 1,
+                  "app": "Navi-Map Android builds supporting Offline manifest schema v1"
+              }
+          }
+          Path("release-staging/manifest.json").write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          db.close()
+          print(json.dumps({
+              "sqlite_integrity_check": integrity,
+              "tile_count": tile_count,
+              "min_zoom": metadata["minzoom"],
+              "max_zoom": metadata["maxzoom"],
+              "bounds": metadata["bounds"],
+              "vector_layers": sorted(layer_ids),
+              "attribution": metadata["attribution"],
+              "size_bytes": size,
+              "sha256": sha256
+          }, ensure_ascii=False, indent=2))
+          PY
+
+          cat > release-staging/NOTICE.txt <<'NOTICE'
+          Navi-Map Offline Vietnam vector tiles
+          Data snapshot: Geofabrik Vietnam / OpenStreetMap, 2026-11-27.
+          OpenStreetMap-derived database: Open Database License (ODbL) 1.0.
+          Attribution: © OpenStreetMap contributors; © OpenMapTiles.
+          Source: https://download.geofabrik.de/asia/vietnam-261127.osm.pbf
+          OSM copyright and license: https://www.openstreetmap.org/copyright
+          OpenMapTiles: https://www.openmaptiles.org/
+          The MBTiles metadata table also retains the attribution string.
+          Coverage bounds: 100.60679,6.21835,114.64079,23.50247.
+          The eastern bounds do not cover the full extent of the Spratly Islands.
+          NOTICE
+
+          cat > release-staging/RELEASE_NOTES.md <<'NOTES'
+          ## Navi-Map Offline data package
+
+          - Geofabrik Vietnam / OpenStreetMap snapshot: 2026-11-27
+          - Zoom levels: 0–14
+          - Vector tiles: 482,712 across 16 vector layers
+          - SQLite integrity check: ok
+          - Includes transportation_name road-label data for detailed zoom levels.
+          - Bounds: 100.60679,6.21835,114.64079,23.50247
+          - Attribution: © OpenStreetMap contributors; © OpenMapTiles
+          - License: ODbL 1.0 for the OpenStreetMap-derived database.
+
+          **Coverage limitation:** the current Geofabrik Vietnam extract bounds end near 114.64°E and do not cover the full eastern extent of the Spratly Islands. The six island labels in Navi-Map are a separate app overlay; this MBTiles does not establish maritime boundaries or sovereignty lines.
+
+          See manifest.json and NOTICE.txt for package metadata and attribution.
+          NOTES
+
+          echo "mbtiles=$MBTILES" >> "$GITHUB_OUTPUT"
+          echo "size=$ACTUAL_SIZE" >> "$GITHUB_OUTPUT"
+          echo "sha256=$EXPECTED_SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Verify release tag is not already occupied
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --tags origin refs/tags/data-latest >/dev/null 2>&1; then
+            echo "Tag data-latest already exists; refusing to overwrite or replace it."
+            exit 1
+          fi
+          if gh release view data-latest >/dev/null 2>&1; then
+            echo "Release data-latest already exists; refusing to overwrite its assets."
+            exit 1
+          fi
+
+      - name: Create public data-latest release and upload verified assets
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create data-latest \
+            release-staging/vietnam-national-z0-14.mbtiles \
+            release-staging/manifest.json \
+            release-staging/NOTICE.txt \
+            --target main \
+            --title "Navi-Map Offline Vietnam MBTiles z0–14 (2026-11-27)" \
+            --notes-file release-staging/RELEASE_NOTES.md
+
+      - name: Verify published release and assets
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_SHA256: 46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506
+          EXPECTED_SIZE: "385613824"
+        run: |
+          set -euo pipefail
+          mkdir -p release-verification
+          gh release download data-latest --pattern "vietnam-national-z0-14.mbtiles" --dir release-verification
+          gh release download data-latest --pattern "manifest.json" --dir release-verification
+          test "$(stat --printf='%s' release-verification/vietnam-national-z0-14.mbtiles)" = "$EXPECTED_SIZE"
+          printf '%s  %s\n' "$EXPECTED_SHA256" release-verification/vietnam-national-z0-14.mbtiles | sha256sum --check -
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("release-verification/manifest.json").read_text(encoding="utf-8"))
+          assert manifest["schema_version"] == 1
+          assert manifest["download_url"].endswith("/data-latest/vietnam-national-z0-14.mbtiles")
+          assert manifest["sha256"] == "46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506"
+          assert manifest["size_bytes"] == 385613824
+          print("Published manifest and MBTiles verified.")
+          PY
+          gh release view data-latest --json tagName,name,url,assets
