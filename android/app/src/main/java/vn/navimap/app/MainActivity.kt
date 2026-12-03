@@ -204,7 +204,7 @@ class MainActivity : ComponentActivity() {
                 onDispose { }
             } else {
                 val liveData = WorkManager.getInstance(context).getWorkInfoByIdLiveData(id)
-                val observer = Observer<WorkInfo> { info ->
+                val observer = Observer<WorkInfo?> { info ->
                     if (info != null) {
                         downloadProgress = info.progress.getInt(OfflineMbtilesDownloadWorker.KEY_PROGRESS, downloadProgress)
                         when (info.state) {
