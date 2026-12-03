@@ -15,8 +15,15 @@ osmium cat -f opl places.osm.pbf \
 ```
 
 Chỉ node mang thẻ `place` và có `name` được đưa vào chỉ mục; way/relation bị bỏ
-qua vì chưa có toạ độ điểm đại diện đáng tin cậy. Bản ghi cách nhau bằng dòng,
-dữ liệu OPL percent-encoding được giải mã trước khi lưu.
+qua vì chưa có toạ độ điểm đại diện đáng tin cậy. Bản ghi cách nhau bằng dòng.
+
+**Giải mã OPL:** chuỗi trong OPL được escape thành `%xxxx%` với `xxxx` là hex của
+**Unicode code point** (1–6 chữ số), không phải byte UTF-8 — xem
+https://osmcode.org/opl-file-format/. Ví dụ "Hà Nội" là
+`H%E0%%20%N%1ED9%i`; dấu cách luôn bị escape nên trường `T` không chứa dấu cách.
+`decode_opl()` giải mã từng chuỗi con, `parse_tags()` tách cặp `key=value` bằng dấu
+phẩy trước khi giải mã. Dùng `urllib.parse.unquote` (kiểu UTF-8 byte) sẽ làm hỏng
+tên tiếng Việt — lỗi này đã xảy ra ở run `47047751572` và được sửa ở `ec47571`.
 
 ## Lược đồ
 

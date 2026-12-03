@@ -27,9 +27,12 @@ import sqlite3
 import sys
 import unicodedata
 from typing import Iterable, Iterator
-from urllib.parse import unquote
 
 SCHEMA_VERSION = 1
+
+# OPL mã hóa ký tự đặc biệt và ký tự không in được thành %xxxx% (hex của
+# Unicode code point, 1–6 chữ số). Xem https://osmcode.org/opl-file-format/.
+OPL_ESCAPE_RE = re.compile(r"%([0-9a-fA-F]{1,6})%")
 
 # Các khóa tên được đưa vào chỉ mục tìm kiếm, ngoài tên hiển thị chính.
 NAME_KEYS = (
@@ -136,8 +139,15 @@ def rank_for(place_type: str, admin_level: int | None) -> int:
     return rank
 
 
+def decode_opl(text: str) -> str:
+    """Giải mã %xxxx% thành ký tự Unicode theo mã điểm (không phải UTF-8 byte)."""
+    if "%" not in text:
+        return text
+    return OPL_ESCAPE_RE.sub(lambda match: chr(int(match.group(1), 16)), text)
+
+
 def parse_tags(field: str) -> dict[str, str]:
-    """Giải mã trường T của OPL: các cặp key=value ngăn bằng dấu phẩy, %HEX%."""
+    """Giải mã trường T của OPL: các cặp key=value ngăn bằng dấu phẩy."""
     tags: dict[str, str] = {}
     for pair in field[1:].split(","):
         if not pair:
@@ -145,7 +155,7 @@ def parse_tags(field: str) -> dict[str, str]:
         key, separator, value = pair.partition("=")
         if not separator or not key:
             continue
-        tags[unquote(key)] = unquote(value)
+        tags[decode_opl(key)] = decode_opl(value)
     return tags
 
 

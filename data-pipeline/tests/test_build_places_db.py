@@ -24,13 +24,30 @@ def load_module():
 
 build_places_db = load_module()
 
-OPL_FIXTURE = """n100 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tname=H%C3%A0%20N%E1%BB%99i,name:vi=H%C3%A0%20N%E1%BB%99i,place=city x105.85 y21.02
-n101 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tname=C%E1%BA%A9m%20%C4%90%C3%ACnh,place=village x105.9 y21.05
-n102 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tname=B%E1%BA%AFc%20Ninh,place=town,admin_level=4 x106.05 y21.18
+OPL_FIXTURE = """n100 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tname=H%E0%%20%N%1ED9%i,name:vi=H%E0%%20%N%1ED9%i,place=city x105.85 y21.02
+n101 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tname=C%1EA9%m%20%%110%i%EC%nh,place=village x105.9 y21.05
+n102 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tname=B%1EAF%c%20%Ninh,place=town,admin_level=4 x106.05 y21.18
 n103 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tplace=hamlet x106.0 y21.0
-n105 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tname=%C4%90%E1%BA%A3o%20Ph%C3%BA%20L%C3%A2m,place=island x111.7 y16.0
-w200 v2 dV c2 t2026-11-27T00:00:00Z i1 u Tname=%C4%90%E1%BA%A3o%20Tr%C6%B0%E1%BB%9Dng%20Sa,place=island Nn105,n106
+n105 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tname=%110%ao%20%Ph%FA%%20%L%E2%m,place=island x111.7 y16.0
+w200 v2 dV c2 t2026-11-27T00:00:00Z i1 u Tname=Tr%1B0%%1EDD%ng%20%Sa,place=island Nn105,n106
 """
+
+
+class DecodeOplTest(unittest.TestCase):
+    def test_decodes_code_points_not_utf8_bytes(self):
+        self.assertEqual(build_places_db.decode_opl("H%E0%%20%N%1ED9%i"), "Hà Nội")
+        self.assertEqual(build_places_db.decode_opl("C%1EA9%m%20%%110%i%EC%nh"), "Cẩm Đình")
+        self.assertEqual(build_places_db.decode_opl("S%E0%i%20%G%F2%n"), "Sài Gòn")
+
+    def test_keeps_plain_and_empty_text(self):
+        self.assertEqual(build_places_db.decode_opl("Ha Noi"), "Ha Noi")
+        self.assertEqual(build_places_db.decode_opl(""), "")
+
+    def test_parses_tag_pairs_with_escapes(self):
+        tags = build_places_db.parse_tags(
+            "Tname=H%E0%%20%N%1ED9%i,place=city,admin_level=1"
+        )
+        self.assertEqual(tags, {"name": "Hà Nội", "place": "city", "admin_level": "1"})
 
 
 class NormalizeVietnameseTest(unittest.TestCase):
