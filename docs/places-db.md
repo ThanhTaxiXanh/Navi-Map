@@ -88,8 +88,8 @@ Run `47060429472` (attempt 2, job `144095532749`) SUCCESS:
 - Tự nhất quán FTS: 5/5 địa danh lấy từ DB tìm lại đúng `osm_id`.
 - `query_diagnostics` (đếm / mẫu): `ha noi` 1 → "Hà Nội"; `Hà Nội` 1; `da nang` 3; `bac ninh` 3; `sai gon` 2 → "Thành phố Hồ Chí Minh", "Sài Gòn"; `phu quoc` 1; `đà lạt` 5.
 - Run `47047751572` (attempt 1) đỏ ở cổng tên cố định và run `47060429472` attempt 1 đỏ do Geofabrik từ chối kết nối — cả hai đã được xử lý (cổng tự nhất quán + rerun).
-- Phát hành: run `47071857644` (job `144133019851`) SUCCESS 9s. Release [`data-latest`](https://github.com/ThanhTaxiXanh/Navi-Map/releases/tag/data-latest) có asset `places.db` 3.117.056 bytes (digest `sha256:9e2392…e694` khớp), `places-db-summary.json` 3.944 bytes, `places.db.sha256` 84 bytes; asset MBTiles cũ vẫn nguyên.
-- Tải: `https://github.com/ThanhTaxiXanh/Navi-Map/releases/download/data-latest/places.db` (kiểm SHA-256 lấy từ `places.db.sha256`). Workflow **Publish places.db to Release data-latest** tải artifact của run `build-places-db.yml` thành công gần nhất, kiểm lại trong bản publish rồi `gh release upload data-latest ... --clobber`.
+- Phát hành: run `47071857644` (job `144133019851`) SUCCESS 9s, sau đó run `47072239671` (job `144134331422`) SUCCESS 6s bổ sung manifest. Release [`data-latest`](https://github.com/ThanhTaxiXanh/Navi-Map/releases/tag/data-latest) có `places.db` 3.117.056 bytes (digest `sha256:9e2392…e694` khớp), `places-manifest.json` 649 bytes (`schema_version` 1, `place_count` 22.471, `sha256`, `download_url`, `license`, `attribution`), `places-db-summary.json` 3.944 bytes, `places.db.sha256` 84 bytes; asset MBTiles cũ vẫn nguyên.
+- Tải: `https://github.com/ThanhTaxiXanh/Navi-Map/releases/download/data-latest/places.db`; app nên đọc `places-manifest.json` trước, so `sha256`/`size_bytes` với tệp tải rồi mới dùng. Workflow **Publish places.db to Release data-latest** tải artifact của run `build-places-db.yml` thành công gần nhất, kiểm lại trong bản publish, ghi manifest rồi `gh release upload data-latest ... --clobber`.
 
 ## Trạng thái và giới hạn
 

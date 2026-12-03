@@ -51,6 +51,7 @@ Chi tiết cấu hình, nguồn dữ liệu và tiêu chí kiểm tra: [docs/dat
 | Asset trong Release `data-latest` | Dung lượng | SHA-256 |
 |---|---|---|
 | `places.db` | 3.117.056 bytes | `9e239223666b89b45afdfcbeea086f6791ce4d25e96704ca6d0ee5c14e21e694` |
+| `places-manifest.json` | 649 bytes | (schema_version 1, place_count 22.471, download_url, license) |
 | `places.db.sha256` | 84 bytes | `724c85e7c6e76ed196de8ad70280ad17302f71ef0ee336e22bc785d7373e9b09` |
 | `places-db-summary.json` | 3.944 bytes | `160e9a3abe21b2f3a4300571f0f05fa72532de2b8cc50588bdc8406d9a92d794` |
 
