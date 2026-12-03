@@ -28,6 +28,7 @@ class OfflineMbtilesDownloadWorker(
         val expectedHash = inputData.getString(KEY_SHA256)?.lowercase()
             ?: return failure("Thiếu SHA-256")
         val expectedBytes = inputData.getLong(KEY_SIZE, -1L)
+        val version = inputData.getString(KEY_VERSION) ?: "unknown"
         if (!expectedHash.matches(Regex("[a-f0-9]{64}")) || expectedBytes <= 0L) {
             return failure("Manifest dữ liệu không hợp lệ")
         }
@@ -36,8 +37,10 @@ class OfflineMbtilesDownloadWorker(
         } catch (_: Exception) {
             return failure("URL tải dữ liệu không hợp lệ")
         }
-        if (url.protocol != "https" || url.host != "github.com") {
-            return failure("Chỉ chấp nhận URL HTTPS từ GitHub Releases")
+        if (url.protocol != "https" || url.host != "github.com" ||
+            !url.path.startsWith("/ThanhTaxiXanh/Navi-Map/releases/download/data-latest/")
+        ) {
+            return failure("Chỉ chấp nhận asset HTTPS của GitHub Release data-latest")
         }
 
         val directory = applicationContext.getExternalFilesDir("maps") ?: applicationContext.filesDir
@@ -52,36 +55,68 @@ class OfflineMbtilesDownloadWorker(
         val part = File(directory, "$FILE_NAME.part")
         val backup = File(directory, "$FILE_NAME.previous")
         if (target.isFile && target.length() == expectedBytes && sha256(target) == expectedHash) {
-            return Result.success(Data.Builder().putString(KEY_SHA256, expectedHash).build())
+            return success(expectedHash, version)
+        }
+
+        if (part.exists() && part.length() > expectedBytes) part.delete()
+        if (part.isFile && part.length() == expectedBytes) {
+            if (sha256(part) == expectedHash) {
+                return installAndSucceed(part, target, backup, expectedHash, version)
+            }
+            part.delete()
         }
 
         var connection: HttpURLConnection? = null
         return try {
             setForeground(createForegroundInfo())
-            part.delete()
+            var offset = part.length()
             connection = (url.openConnection() as HttpURLConnection).apply {
                 connectTimeout = 30_000
                 readTimeout = 60_000
                 instanceFollowRedirects = true
                 requestMethod = "GET"
                 setRequestProperty("Accept", "application/octet-stream")
+                if (offset > 0L) setRequestProperty("Range", "bytes=$offset-")
                 connect()
             }
-            if (connection.responseCode !in 200..299) {
-                throw IOException("Máy chủ trả HTTP " + connection.responseCode)
+
+            val responseCode = connection.responseCode
+            val append = when {
+                responseCode == HttpURLConnection.HTTP_PARTIAL -> {
+                    val contentRange = connection.getHeaderField("Content-Range") ?: ""
+                    if (offset <= 0L || !contentRange.startsWith("bytes $offset-")) {
+                        part.delete()
+                        throw IOException("Content-Range không khớp phần tải tiếp tục")
+                    }
+                    true
+                }
+                responseCode == HttpURLConnection.HTTP_OK -> {
+                    if (offset > 0L) part.delete()
+                    offset = 0L
+                    false
+                }
+                responseCode == 416 -> {
+                    part.delete()
+                    throw IOException("Máy chủ từ chối Range; sẽ tải lại từ đầu")
+                }
+                responseCode in 500..599 -> throw IOException("Máy chủ tạm lỗi HTTP $responseCode")
+                else -> throw IllegalStateException("Máy chủ trả HTTP $responseCode")
             }
 
-            var downloaded = 0L
-            var lastProgress = -1
+            var downloaded = offset
+            var lastProgress = if (expectedBytes > 0L) ((offset * 100) / expectedBytes).toInt() else 0
+            setProgress(Data.Builder().putInt(KEY_PROGRESS, lastProgress).build())
             connection.inputStream.buffered().use { input ->
-                FileOutputStream(part).buffered().use { output ->
+                FileOutputStream(part, append).buffered().use { output ->
                     val buffer = ByteArray(128 * 1024)
                     while (true) {
                         if (isStopped) throw IOException("Tải bản đồ đã bị dừng")
                         val count = input.read(buffer)
                         if (count < 0) break
                         downloaded += count
-                        if (downloaded > expectedBytes) throw IOException("Kích thước tải vượt manifest")
+                        if (downloaded > expectedBytes) {
+                            throw IllegalStateException("Kích thước tải vượt manifest")
+                        }
                         output.write(buffer, 0, count)
                         val progress = ((downloaded * 100) / expectedBytes).toInt().coerceIn(0, 100)
                         if (progress != lastProgress) {
@@ -93,41 +128,57 @@ class OfflineMbtilesDownloadWorker(
             }
 
             if (downloaded != expectedBytes) {
-                throw IOException("Kích thước không khớp: nhận " + downloaded + " / " + expectedBytes + " bytes")
+                throw IOException("Tải chưa đủ: nhận $downloaded / $expectedBytes bytes; sẽ tiếp tục khi mạng ổn định")
             }
             val actualHash = sha256(part)
-            if (actualHash != expectedHash) throw IOException("SHA-256 không khớp; đã hủy gói tải")
-
-            backup.delete()
-            if (target.exists() && !target.renameTo(backup)) {
-                throw IOException("Không thể bảo toàn gói Offline hiện tại")
+            if (actualHash != expectedHash) {
+                throw SecurityException("SHA-256 không khớp; đã hủy gói tải")
             }
-            if (!part.renameTo(target)) {
-                if (backup.exists()) backup.renameTo(target)
-                throw IOException("Không thể cài gói Offline mới")
-            }
-            backup.delete()
-
-            applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putString(PREF_SHA256, expectedHash)
-                .putString(PREF_DATA_VERSION, inputData.getString(KEY_VERSION) ?: "unknown")
-                .apply()
-
-            setProgress(Data.Builder().putInt(KEY_PROGRESS, 100).build())
-            Result.success(
-                Data.Builder()
-                    .putString(KEY_SHA256, expectedHash)
-                    .putString(KEY_VERSION, inputData.getString(KEY_VERSION))
-                    .build()
-            )
+            installAndSucceed(part, target, backup, expectedHash, version)
         } catch (error: Exception) {
+            if (error is IOException && !isStopped && runAttemptCount < MAX_ATTEMPTS) {
+                return Result.retry()
+            }
             part.delete()
             if (!target.exists() && backup.exists()) backup.renameTo(target)
             failure(error.message ?: "Không tải được bản đồ Offline")
         } finally {
             connection?.disconnect()
         }
+    }
+
+    private fun installAndSucceed(
+        part: File,
+        target: File,
+        backup: File,
+        expectedHash: String,
+        version: String
+    ): Result {
+        backup.delete()
+        if (target.exists() && !target.renameTo(backup)) {
+            throw IOException("Không thể bảo toàn gói Offline hiện tại")
+        }
+        if (!part.renameTo(target)) {
+            if (backup.exists()) backup.renameTo(target)
+            throw IOException("Không thể cài gói Offline mới")
+        }
+        backup.delete()
+        applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(PREF_SHA256, expectedHash)
+            .putString(PREF_DATA_VERSION, version)
+            .apply()
+        return success(expectedHash, version)
+    }
+
+    private fun success(expectedHash: String, version: String): Result {
+        setProgressAsync(Data.Builder().putInt(KEY_PROGRESS, 100).build())
+        return Result.success(
+            Data.Builder()
+                .putString(KEY_SHA256, expectedHash)
+                .putString(KEY_VERSION, version)
+                .build()
+        )
     }
 
     private fun failure(message: String): Result =
@@ -182,5 +233,6 @@ class OfflineMbtilesDownloadWorker(
         const val FILE_NAME = "vietnam-national.mbtiles"
         private const val CHANNEL_ID = "navi_map_offline_download"
         private const val NOTIFICATION_ID = 3401
+        private const val MAX_ATTEMPTS = 5
     }
 }
