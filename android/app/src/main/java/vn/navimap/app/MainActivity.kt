@@ -165,12 +165,12 @@ class MainActivity : ComponentActivity() {
                       {
                         "type": "Feature",
                         "geometry": { "type": "Point", "coordinates": [112.035, 16.417] },
-                        "properties": { "name:vi": "Quần đảo Hoàng Sa (Việt Nam)" }
+                        "properties": { "name:vi": "Quần đảo Hoàng Sa" }
                       },
                       {
                         "type": "Feature",
                         "geometry": { "type": "Point", "coordinates": [114.4167, 9.4167] },
-                        "properties": { "name:vi": "Quần đảo Trường Sa (Việt Nam)" }
+                        "properties": { "name:vi": "Quần đảo Trường Sa" }
                       }
                     ]
                   }
@@ -265,26 +265,6 @@ class MainActivity : ComponentActivity() {
                   }
                 },
                 {
-                  "id": "island-labels",
-                  "type": "symbol",
-                  "source": "local",
-                  "source-layer": "place",
-                  "minzoom": 7,
-                  "filter": ["==", ["get", "class"], "island"],
-                  "layout": {
-                    "text-field": ["coalesce", ["get", "name:vi"], ["get", "name"], ["get", "name:latin"]],
-                    "text-font": ["Noto Sans Regular"],
-                    "text-size": ["interpolate", ["linear"], ["zoom"], 7, 10, 11, 13],
-                    "text-max-width": 9,
-                    "text-allow-overlap": false
-                  },
-                  "paint": {
-                    "text-color": "#405d70",
-                    "text-halo-color": "#ffffff",
-                    "text-halo-width": 1.2
-                  }
-                },
-                {
                   "id": "vn-sea-island-overlay-labels",
                   "type": "symbol",
                   "source": "vn-sea-island-labels",
@@ -292,8 +272,8 @@ class MainActivity : ComponentActivity() {
                   "layout": {
                     "text-field": ["get", "name:vi"],
                     "text-font": ["Noto Sans Regular"],
-                    "text-size": ["interpolate", ["linear"], ["zoom"], 5, 11, 9, 15, 13, 17],
-                    "text-max-width": 14,
+                    "text-size": ["interpolate", ["linear"], ["zoom"], 5, 12, 9, 16, 13, 18],
+                    "text-max-width": 16,
                     "text-anchor": "center",
                     "text-allow-overlap": true,
                     "text-ignore-placement": true
