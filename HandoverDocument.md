@@ -32,7 +32,12 @@ Main HEAD đầu phiên: `02aec49`. Commit tích hợp: `f53985f`. Bàn giao phi
 
 ## Việc tiếp theo (ưu tiên)
 
-1. **Cài APK build từ `main`** (artifact `navi-map-online-offline-debug-apk` của [run 47046162434](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/47046162434)) để xác nhận bản `main` hoạt động giống bản WIP đã thử (chủ dự án thao tác, tuỳ chọn).
+1. **Chủ dự án cài APK build từ `main`** (artifact `navi-map-online-offline-debug-apk` của run mới nhất trong **Android Online default + Offline download CI**) để xác nhận bản `main` hoạt động giống bản WIP đã thử (tuỳ chọn).
+2. **Tải và kiểm artifact `places.db`** của run [47060429472](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/47060429472): đường dẫn này sinh places.db toàn quốc (22.471 địa danh ở lần chạy trước) sau khi sửa lỗi giải mã OPL `%xxxx%`; kiểm `places-db-summary.json` (đặc biệt `self_checks`, `query_diagnostics`, số địa danh) và SHA-256.
+3. Sinh `places.db` toàn quốc chưa xong: **chưa phát hành gói**; cần quyết định gói riêng trong Release `data-latest` (đề xuất) sau khi run xanh.
+4. Đọc `places.db` trong app (`feature:search`) và kiểm tìm kiếm có dấu/không dấu trên thiết bị.
+5. Rà giấy phép/attribution DEM trước khi làm `terrain.mbtiles`.
+6. Giữ 6 nhánh WIP; PR #1/#2 đã đóng (phiên 38).
 2. **Sinh `places.db` toàn quốc trong Actions**: workflow thủ công tải `vietnam-261127.osm.pbf` (Geofabrik, MD5 sidecar), `osmium tags-filter ... n/place`, `osmium cat -f opl | python3 data-pipeline/scripts/build-places-db.py - places.db`; ghi số bản ghi, kích thước, `PRAGMA integrity_check`, thử vài truy vấn ("ha noi", "Đà Nẵng", "bac ninh"); upload artifact 3 ngày (không commit).
 3. Đọc `places.db` trong app (`feature:search`/màn hình tìm kiếm), kiểm có dấu/không dấu trên thiết bị; quyết định gói `places.db` riêng trong Release (đề xuất).
 4. Phủ phía đông Trường Sa: dùng SEA extract bbox `114.65,6.0,117.4,12.5` đã audit (smart extract, check-refs -r PASS) để thử Planetiler, đo bounds/tile/kích thước; không merge PBF mù quáng.
@@ -48,7 +53,7 @@ Main HEAD đầu phiên: `02aec49`. Commit tích hợp: `f53985f`. Bàn giao phi
 ## Quyết định đang chờ
 
 1. Đóng PR #1/#2 (đề xuất: đóng vì đã thay bằng mã trên `main`) — thao tác nhìn thấy với người khác nên cần chủ dự án đồng ý.
-2. Gói `places.db` phát hành riêng trong Release `data-latest` hay kèm MBTiles (đề xuất: riêng).
+2. Gói `places.db` phát hành riêng trong Release `data-latest` hay kèm MBTiles (đề xuất: riêng). PR #1/#2 đã đóng ở phiên 38.
 
 ## Giai đoạn và cổng
 
