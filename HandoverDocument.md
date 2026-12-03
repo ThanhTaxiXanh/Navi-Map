@@ -1,3 +1,10 @@
+Trạng thái: ĐANG CHẠY — phiên 34 (2026-12-03). Mục tiêu: đưa Online thành mặc định; thêm Cài đặt để tải/chọn/xóa gói MBTiles Offline có kiểm tra SHA-256; nâng độ chi tiết tên đường bằng MBTiles zoom 14; bổ sung một số địa vật đảo chính Hoàng Sa/Trường Sa có nguồn và geometry kiểm chứng được. Không merge WIP, không publish/release dữ liệu khi chưa có chấp thuận riêng.
+Phiên số: 34 · AI/mode: GPT-6 · Ngày: 2026-12-03
+Main HEAD đầu phiên: cedadb33094a31d6fb870d2ec806f6de218aa7b3.
+WIP nền: wip/2026-12-01-sea-island-labels @ source commit f32bb0a3e978d63b678d5354d931975440d8f194 đã build thành công; chủ dự án đã cài APK và xác nhận ba nhãn hiển thị đầy đủ.
+Phát hiện: MBTiles hiện tại z0–11, 31,051,776 bytes; MBTiles z0–14 đã benchmark thành công run 46580133291, artifact 15455433626, 385,613,824 bytes, SHA-256 46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506, hết hạn 2026-12-04T05:24:31Z. App hiện tự cài MBTiles bundle khi khởi động và ưu tiên Offline nếu file tồn tại; chưa có UI/settings download.
+Rủi ro/quyết định: artifact z14 tạm thời sắp hết hạn; cần kiểm chứng lại nguồn ổn định. Không dùng artifact Actions làm URL tải sản phẩm lâu dài. Gói dữ liệu tải trong app cần manifest/URL ổn định (đề xuất GitHub Release asset data-latest), nhưng phát hành/publish cần chấp thuận riêng. Không phát sinh dịch vụ trả phí.
+
 Trạng thái: ĐÃ BÀN GIAO — phiên 33 (2026-12-03). Đã tinh gọn overlay còn ba nhãn tổng quan; Android national MBTiles APK build SUCCESS. Chờ chủ dự án kiểm tra hiển thị thực tế.
 Phiên số: 33 · AI/mode: GPT-6 · Ngày: 2026-12-03
 Main HEAD đầu phiên: 63b974a8ba852380a479c7e60ea6c8dc21a9bf8f.
