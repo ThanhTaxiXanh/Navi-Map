@@ -1,13 +1,16 @@
-## Phiên 33 — tinh gọn nhãn Hoàng Sa và Trường Sa (đang chạy, 2026-12-03)
+## Kết quả phiên 33 — tinh gọn nhãn Hoàng Sa và Trường Sa (2026-12-03)
 
-- Người dùng xác định ưu tiên sản phẩm: tập trung hiển thị hai quần đảo chính Hoàng Sa và Trường Sa; giữ nhãn Biển Đông; không cần hiển thị đầy đủ các đảo nhỏ/đá/bãi. Không mở rộng kiểm kê 64 candidates hay tiếp tục xác minh các đảo nhỏ trừ khi ảnh hưởng trực tiếp tới nhãn tổng quan.
-- Đối soát đầu phiên: main HEAD 63b974a8ba852380a479c7e60ea6c8dc21a9bf8f; đọc SKILL.md, Memory.md, HandoverDocument.md theo thứ tự; kiểm tra 15 commits, 6 WIP branches, 10 Actions runs và PR #1/#2 (OPEN). Mở Handover phiên 33 commit 3070fd52b7aeb1550e7cca77676d80dc3f257bcc.
-- WIP app giữ riêng: `wip/2026-12-01-sea-island-labels`. Đã sửa `MainActivity.kt` commit bca25609fbd461a0b7b125ede2cf080fae0aa2f6: chỉ giữ ba overlay point labels `Biển Đông`, `Quần đảo Hoàng Sa`, `Quần đảo Trường Sa`; rút gọn tên bỏ hậu tố “(Việt Nam)”; bỏ layer tổng quát `island-labels` để không làm rối bởi nhãn đảo nhỏ; tăng cỡ chữ hai nhãn quần đảo. Giữ water_name có name:vi.
-- Cập nhật `docs/sea-island-labels.md` commit 9763f7713c8de807ed7a0053f725c13763cd6b53: mục tiêu ba nhãn tổng quan; không đặt mục tiêu kiểm kê/hiển thị đầy đủ đảo nhỏ/đá/bãi; điểm neo không phải ranh giới.
-- Sửa `.github/workflows/android-national-mbtiles-test.yml`: checkout theo `github.ref` thay vì hardcode nhánh offline-glyphs; thêm bước parse JSON style nhúng và kiểm tra đúng ba nhãn, không có layer island-labels. Workflow đã kích hoạt one-shot push trên nhánh WIP ở commit f32bb0a3e978d63b678d5354d931975440d8f194 rồi khôi phục manual-only ở commit 12d9e45a08da7ea372f58a3b83e29f35b1316d22.
-- Preflight trực tiếp style JSON PASS: đúng 3 nhãn; layer IDs gồm sea-name và overlay; không còn generic island-labels. Regex parse Kotlin raw string đã kiểm chứng bằng parse JSON.
-- Android national MBTiles build run 47008012479, job 143918219483, checkout head f32bb0a3e978d63b678d5354d931975440d8f194; hiện IN_PROGRESS. Job đã setup; đang checkout, các bước sau chưa chạy. Chưa có artifact/build PASS. Workflow hiện trên WIP đã trở lại workflow_dispatch-only; xác minh sau.
-- Không thay đổi main app, không merge WIP, không publish/deploy. Nếu build PASS, kiểm tra artifact APK và evidence; cập nhật Handover/Memory. Người dùng có thể cần cài APK mới để xác nhận trực quan ba nhãn trên Android và airplane mode; CI không thay thế device test.
+- Chủ dự án xác định ưu tiên hiển thị hai quần đảo chính Hoàng Sa và Trường Sa; giữ nhãn Biển Đông; không cần hiển thị đầy đủ đảo nhỏ/đá/bãi. Không tiếp tục audit 64 candidates trừ khi ảnh hưởng trực tiếp tới nhãn tổng quan.
+- Main đầu phiên 63b974a8ba852380a479c7e60ea6c8dc21a9bf8f; đã đọc SKILL.md, Memory.md, HandoverDocument.md theo thứ tự, kiểm tra 15 commits, 6 WIP branches, 10 Actions runs, PR #1/#2 OPEN. Handover mở phiên 33 commit 3070fd52b7aeb1550e7cca77676d80dc3f257bcc.
+- WIP `wip/2026-12-01-sea-island-labels`: MainActivity.kt commit bca25609fbd461a0b7b125ede2cf080fae0aa2f6; ba nhãn overlay là `Biển Đông`, `Quần đảo Hoàng Sa`, `Quần đảo Trường Sa`; bỏ hậu tố dài, tăng cỡ chữ hai quần đảo, bỏ layer `island-labels` chung. Giữ water_name chỉ dùng name:vi.
+- Docs commit 9763f7713c8de807ed7a0053f725c13763cd6b53 ghi rõ mục tiêu tổng quan, không cần hiển thị đủ đảo nhỏ; điểm neo chỉ là vị trí đặt chữ, không phải ranh giới.
+- Android national workflow sửa checkout theo `${{ github.ref }}` và có preflight parse style JSON; test xác nhận đúng 3 tên, không có layer island-labels. Workflow one-shot push commit f32bb0a3e978d63b678d5354d931975440d8f194 đã khôi phục manual-only ở commit 12d9e45a08da7ea372f58a3b83e29f35b1316d22.
+- Run 47008012479/job 143918219483 COMPLETED/SUCCESS, checkout SHA f32bb0a3e978d63b678d5354d931975440d8f194. MBTiles download/hash, Noto font hash, focused-label validation và Gradle assembleDebug PASS; log `BUILD SUCCESSFUL in 23s`.
+- APK artifact 15671518983, 60,012,469 bytes ZIP, SHA-256 `0982a001ab140e0a19488822fe5d861f89fec7f6b1a714dbdf9545ca19653740`, hết hạn 2026-12-17T01:02:18Z. Evidence artifact 15672328073, 1,447 bytes, SHA-256 `0f806604962a614c4710a06c28494c519525735ba1d0a4cb6f104165738dcb19`. APK extracted 91,297,414 bytes, SHA-256 `b3b45abfa788ecd5c5cbe69608c1ca89a774842dc7f3a3bddd870707f0ece9ff`.
+- MBTiles trong APK z0–11: 31,051,776 bytes, SQLite integrity OK, 8,386 tiles, bounds 100.60679,6.21835,114.64079,23.50247. Anchor Trường Sa 114.4167E nằm trong bounds; eastern extent tới 117°20'E chưa đầy đủ. Không mở rộng data coverage/kiểm kê đảo nhỏ trong phiên này.
+- CI không thay thế kiểm thử Android thật; chủ dự án cần cài APK, xem ba nhãn ở zoom 5–14 và thử airplane mode. Không thay đổi main app, không merge WIP, không publish/deploy.
+- Handover kết quả phiên 33 trên main commit 5f90910a2ed7472f3243bed8da3bb0dbe2506c8f. Next: chờ xác nhận hiển thị thực tế; nếu đạt, review diff WIP rồi mới đề xuất tích hợp. Không tiếp tục công việc đảo nhỏ không cần thiết.
+
 
 ## Kết quả phiên 32 — geometry audit và review địa danh (2026-12-03)
 
