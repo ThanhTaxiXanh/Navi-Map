@@ -70,7 +70,8 @@ class CandidateGeometryTests(unittest.TestCase):
             exported = json.loads((root / "out.geojson").read_text(encoding="utf-8"))
             self.assertEqual(len(exported["features"]), 1)
             self.assertEqual(exported["features"][0]["geometry"]["type"], "MultiPolygon")
-            tsv_rows = list(csv.DictReader((root / "out.tsv").open(encoding="utf-8"), delimiter="\t"))
+            with (root / "out.tsv").open(encoding="utf-8") as stream:
+                tsv_rows = list(csv.DictReader(stream, delimiter="\t"))
             self.assertEqual(len(tsv_rows), 1)
             self.assertEqual(tsv_rows[0]["geometry_type"], "MultiPolygon")
 
