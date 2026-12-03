@@ -25,10 +25,10 @@ def load_module():
 build_places_db = load_module()
 
 OPL_FIXTURE = """n100 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tname=H%E0%%20%N%1ED9%i,name:vi=H%E0%%20%N%1ED9%i,place=city x105.85 y21.02
-n101 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tname=C%1EA9%m%20%%110%i%EC%nh,place=village x105.9 y21.05
+n101 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tname=C%1EA9%m%20%%110%%EC%nh,place=village x105.9 y21.05
 n102 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tname=B%1EAF%c%20%Ninh,place=town,admin_level=4 x106.05 y21.18
 n103 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tplace=hamlet x106.0 y21.0
-n105 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tname=%110%ao%20%Ph%FA%%20%L%E2%m,place=island x111.7 y16.0
+n105 v1 dV c1 t2026-11-27T00:00:00Z i1 u Tname=%110%%1EA3%o%20%Ph%FA%%20%L%E2%m,place=island x111.7 y16.0
 w200 v2 dV c2 t2026-11-27T00:00:00Z i1 u Tname=Tr%1B0%%1EDD%ng%20%Sa,place=island Nn105,n106
 """
 
@@ -36,7 +36,8 @@ w200 v2 dV c2 t2026-11-27T00:00:00Z i1 u Tname=Tr%1B0%%1EDD%ng%20%Sa,place=islan
 class DecodeOplTest(unittest.TestCase):
     def test_decodes_code_points_not_utf8_bytes(self):
         self.assertEqual(build_places_db.decode_opl("H%E0%%20%N%1ED9%i"), "Hà Nội")
-        self.assertEqual(build_places_db.decode_opl("C%1EA9%m%20%%110%i%EC%nh"), "Cẩm Đình")
+        self.assertEqual(build_places_db.decode_opl("C%1EA9%m%20%%110%%EC%nh"), "Cẩm Đình")
+        self.assertEqual(build_places_db.decode_opl("%110%%1EA3%o%20%Ph%FA%%20%L%E2%m"), "Đảo Phú Lâm")
         self.assertEqual(build_places_db.decode_opl("S%E0%i%20%G%F2%n"), "Sài Gòn")
 
     def test_keeps_plain_and_empty_text(self):
