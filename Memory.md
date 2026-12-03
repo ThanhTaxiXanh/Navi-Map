@@ -1,3 +1,15 @@
+## Phiên 36 — 2026-12-03: đối soát ba tệp, sửa workflow phụ thuộc artifact hết hạn, pipeline places.db
+
+- Đọc đầy đủ SKILL.md, Memory.md, HandoverDocument.md theo thứ tự. Main HEAD đầu phiên `b00df26`; working tree sạch, `origin/main` trùng; 15 commit gần nhất (`b00df26` … `63b974a`) chỉ là tài liệu/CI của phiên 32–35, mã app không đổi sau `87a348c`.
+- Nhánh: **6 WIP + main** (bàn giao phiên 35 ghi "7 nhánh WIP" là sai): offline-glyphs `03ca88d`, eastern-spratlys-audit `276b3f8`, national-benchmark `64499a2`, national-z14-benchmark `29ec0e1`, sea-island-labels `12d9e45`, online-offline-islands `c9e0ce5`. PR #1/#2 vẫn OPEN (draft); không merge/rebase/delete.
+- Actions (API, 88 run): mới nhất `47017579748` publish `data-latest` SUCCESS; trước đó `47017333305` và `47017388570` FAILURE. Android CI cuối `46648124812` SUCCESS trên main `87a348c`. Workflow quốc gia có 14 run; gần nhất `47008012479` SUCCESS nhưng từ nhánh WIP `sea-island-labels`; lần cuối dựng từ main là `46648177401` SUCCESS.
+- Release `data-latest` kiểm lại qua API: đủ 3 asset đúng hash/size như phiên 35; manifest đúng `schema_version: 1` với các trường app đọc.
+- Lệch đã sửa: (1) `.github/workflows/android-online-offline-test.yml` có trên main nhưng kiểm tra mã nguồn chỉ tồn tại ở nhánh WIP → chạy từ main chắc chắn FAIL; đã xoá khỏi main, nhánh WIP giữ nguyên bản đã chạy xanh. (2) `android-national-mbtiles-test.yml` và `audit-sea-island-labels.yml` tải MBTiles từ artifact CI `15455433626` của run `46580133291`, **hết hạn 2026-12-04T05:24Z**; đổi sang tải từ Release `data-latest` + kiểm SHA-256 + đối chiếu manifest, bỏ quyền `actions: read`. (3) README sai run/artifact workflow quốc gia, ghi "chưa được chạy", thiếu Release và trạng thái tính năng tải Offline → viết lại. (4) HandoverDocument gộp 35 phiên, vượt mẫu 10 phiên của SKILL §12 → chuyển nguyên văn sang `docs/archive/handover-sessions-1-35.md`, lập bàn giao mới. (5) Memory: ghi rõ các hạng mục tải nền/Range/resume/hash/rollback đã có **trên WIP**, chưa tích hợp, để không hiểu nhầm là đã xong trên main.
+- Việc mới (GĐ1): `data-pipeline/scripts/build-places-db.py` dựng places.db SQLite FTS5 từ luồng OPL; chuẩn hóa NFC → casefold → `đ`→`d` → NFD bỏ dấu → gộp khoảng trắng; `search_terms` gồm name/name:vi/name:latin/official/short/alt/old/loc; `rank` theo place + `(10 - admin_level) * 25`; metadata `schema_version 1`; ghi tệp `.part` rồi `os.replace`.
+- Test: `data-pipeline/tests/test_build_places_db.py` 12 test không cần mạng (chuẩn hóa có dấu/không dấu/NFD/chữ hoa, lọc node hợp lệ, metadata, cụm một phần, thứ tự theo rank, truy vấn rỗng, dựng lại tệp) + workflow `.github/workflows/test-data-pipeline.yml` (py_compile + unittest trên main). Tài liệu `docs/places-db.md`.
+- Chưa làm: chưa sinh places.db toàn quốc trong Actions, app chưa đọc places.db, chưa merge nhánh WIP online-offline, chưa kiểm thử thiết bị, không publish dữ liệu mới, không đổi secrets/quyền.
+
+
 ## Phiên 35 — 2026-12-03: phát hành gói Offline data-latest
 
 - Chủ dự án đã đồng ý công khai GitHub Release tag data-latest cùng MBTiles z0–14 và manifest để chức năng tải Offline hoạt động.

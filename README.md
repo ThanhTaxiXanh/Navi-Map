@@ -3,77 +3,85 @@
 Navi-Map là dự án ứng dụng bản đồ Việt Nam ưu tiên Android, hướng tới hoạt động online và offline. Dự án dùng dữ liệu OpenStreetMap và các thành phần mã nguồn mở; chế độ 3D và iOS được triển khai ở các giai đoạn sau.
 
 ## Trạng thái
+
 - Giai đoạn hiện tại: GĐ1 — Dữ liệu.
-- GĐ0 hoàn tất: Android debug APK build thành công trên GitHub Actions; chủ dự án đã cài thành công trên Android thật và xác nhận bản đồ hiển thị.
-- Benchmark dữ liệu vùng Bắc Giang–Bắc Ninh đã chạy thành công: Planetiler tạo MBTiles 700 KiB, 33 vector tiles, SQLite integrity OK.
-- APK MBTiles thử nghiệm đã build thành công (Android MBTiles test run #1). Chủ dự án xác nhận cài đặt và mở/xem được bản đồ khi bật chế độ máy bay trên Android thật — offline đã được kiểm chứng trong phạm vi vùng dữ liệu Bắc Giang–Bắc Ninh.
-- Benchmark toàn bộ Geofabrik Vietnam PBF đã thành công: MBTiles z0–11 có 8.386 tiles, ~29,6 MiB; QA xác nhận road features có thuộc tính name tại 5 đô thị. Chưa nghiệm thu hiển thị/offline toàn quốc trên thiết bị; z0–11 chưa đủ điều hướng chi tiết.
+- GĐ0 đạt: Android debug APK build thành công trên GitHub Actions; chủ dự án đã cài trên Android thật và xác nhận bản đồ hiển thị.
+- Benchmark dữ liệu: vùng Bắc Giang–Bắc Ninh (MBTiles 700 KiB, 33 tiles) và toàn quốc z0–14 (MBTiles 385.613.824 bytes, 482.712 tiles, 16 lớp vector, SQLite integrity ok) đều thành công.
+- Gói dữ liệu Offline quốc gia z0–14 và manifest đã phát hành công khai tại Release `data-latest` (xem mục dưới).
+- APK trên `main` hiện **đóng gói sẵn** MBTiles quốc gia (build bằng workflow thủ công). Chủ dự án đã xác nhận nhãn đường/đơn vị hành chính tiếng Việt và bản đồ vẫn chạy khi bật chế độ máy bay.
+- Nhánh WIP `wip/2026-12-03-online-offline-islands`: app mặc định dùng bản đồ Online (OpenFreeMap) và tải gói Offline từ Release theo yêu cầu. CI xanh nhưng **chưa merge vào `main`** và **chưa kiểm thử trên thiết bị**.
+
+## Gói dữ liệu Offline (Release `data-latest`)
+
+https://github.com/ThanhTaxiXanh/Navi-Map/releases/tag/data-latest
+
+| Asset | Dung lượng | SHA-256 |
+|---|---|---|
+| `vietnam-national-z0-14.mbtiles` | 385.613.824 bytes | `46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506` |
+| `manifest.json` | 1.727 bytes | `c253d68f4d0e76c419f2b21dce82e07b39a018dec759b6d7e945f393aef199df` |
+| `NOTICE.txt` | 595 bytes | `f76bfd3d9954425109fb108e16b718e9a04feb88daa8af85a77e0995c2c2da9f` |
+
+Manifest theo `schema_version: 1` (package_id, data_version, file, size_bytes, sha256, bounds, min/max zoom, vector_layers, license, attribution, download_url). Nguồn: Geofabrik Vietnam / OpenStreetMap snapshot 2026-11-27, bounds `100.60679,6.21835,114.64079,23.50247`.
+
+**Giới hạn độ phủ:** bounds dừng ở khoảng 114,64°Đ nên chưa phủ hết phần phía đông Trường Sa tới 117°20'Đ. Gói dữ liệu không có đường biên biển hay đường yêu sách chủ quyền; nhãn đảo trong app là lớp phủ điểm, không phải hình dạng đảo.
 
 ## Tải APK thử nghiệm trên điện thoại Android
-1. Mở [Android CI — lần build thành công](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46361635671).
-2. Đăng nhập GitHub nếu được yêu cầu.
-3. Kéo xuống mục **Artifacts**, chọn **navi-map-debug-apk** để tải file ZIP.
-4. Mở ứng dụng Tệp trên điện thoại, giải nén ZIP và chạm tệp APK.
-5. Nếu Android hỏi, cho phép cài ứng dụng từ nguồn này trong phần cài đặt được mở ra; sau đó quay lại cài APK.
-6. Mở Navi-Map khi có Internet để kiểm tra bản đồ. Đây là bản debug thử nghiệm, chưa phải bản phát hành chính thức.
 
-Artifact được lưu 14 ngày kể từ 2026-11-30; nếu hết hạn, cần chạy lại workflow.
+1. Mở tab **Actions** của repository.
+2. Chọn workflow **Android CI**, mở lần chạy xanh gần nhất.
+3. Kéo xuống **Artifacts**, tải `navi-map-debug-apk`, giải nén và chạm tệp APK.
+4. Nếu Android hỏi, cho phép cài từ nguồn này rồi quay lại cài tiếp.
+5. Đây là bản debug thử nghiệm (không ký phát hành) và artifact chỉ lưu 14 ngày; hết hạn thì chạy lại workflow.
+
+## APK thử nghiệm MBTiles toàn quốc + nhãn tiếng Việt
+
+Workflow **Android national MBTiles + Vietnamese labels test** tải MBTiles trực tiếp từ Release `data-latest`, kiểm SHA-256 và đối chiếu `manifest.json`, đóng gói cùng font Noto Sans (OFL) rồi build APK. Workflow chạy khi `MainActivity.kt` hoặc chính workflow thay đổi trên `main`, và có thể chạy tay. Lần chạy thành công gần nhất từ mã nguồn `main`: [run 46648177401](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46648177401).
+
+Cách chạy bằng điện thoại:
+
+1. Mở tab **Actions** → **Android national MBTiles + Vietnamese labels test**.
+2. Chạm **Run workflow** → chọn nhánh `main` → **Run workflow**.
+3. Chờ job xanh, tải artifact `navi-map-national-z14-vietnamese-label-test-apk`, giải nén và cài (gỡ bản cũ nếu Android báo xung đột chữ ký).
+4. Bật chế độ máy bay, mở app và kiểm tra nhãn đường tại Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng, TP.HCM ở zoom 9–14, cùng ba nhãn Biển Đông, Quần đảo Hoàng Sa, Quần đảo Trường Sa.
+
+APK này chứa toàn bộ MBTiles quốc gia nên dung lượng lớn; bản app trên nhánh WIP chuyển sang tải dữ liệu theo yêu cầu để APK nhẹ hơn.
+
+## Benchmark dữ liệu (chạy thủ công)
+
+Workflow **Data benchmark (manual)** dùng Geofabrik Vietnam snapshot và Planetiler OpenMapTiles đã pin digest để dựng MBTiles khu vực Bắc Giang–Bắc Ninh. Workflow **National MBTiles zoom 0-14 benchmark (manual)** dựng MBTiles toàn quốc z0–14. Cả hai không publish dữ liệu và chỉ có quyền đọc repository; artifact benchmark chỉ lưu 3 ngày nên không dùng làm nguồn phân phối — nguồn phân phối là Release `data-latest`.
+
+Chi tiết cấu hình, nguồn dữ liệu và tiêu chí kiểm tra: [docs/data-pipeline-benchmark.md](docs/data-pipeline-benchmark.md).
+
+## places.db — tìm kiếm địa danh
+
+`data-pipeline/scripts/build-places-db.py` dựng `places.db` (SQLite FTS5) với chuẩn hóa tiếng Việt có dấu/không dấu và xếp hạng theo loại địa điểm. Pipeline và kiểm thử đã có; app chưa đọc places.db. Chi tiết: [docs/places-db.md](docs/places-db.md).
 
 ## Tài liệu dự án
+
 - [SKILL.md](SKILL.md): kiến trúc, quy tắc kỹ thuật và quy trình làm việc.
 - [Memory.md](Memory.md): kế hoạch, quyết định và trạng thái task.
 - [HandoverDocument.md](HandoverDocument.md): bàn giao phiên gần nhất.
+- [docs/sea-island-labels.md](docs/sea-island-labels.md): nguồn và giới hạn của ba nhãn biển đảo.
+- [docs/archive/handover-sessions-1-35.md](docs/archive/handover-sessions-1-35.md): bàn giao các phiên 1–35.
 
 ## Công nghệ
+
 - Android: Kotlin, Jetpack Compose, MapLibre Native.
 - 3D: WebView local, MapLibre GL JS và three.js.
 - Dữ liệu: OpenStreetMap, MBTiles, SQLite/FTS5.
 - CI: GitHub Actions.
 
 ## Nguyên tắc dữ liệu và bảo mật
-- Luôn hiển thị attribution theo giấy phép của từng nguồn dữ liệu.
+
+- Luôn hiển thị attribution theo giấy phép của từng nguồn: © OpenStreetMap contributors, © OpenMapTiles, và OpenFreeMap khi dùng tile online của họ.
 - Không đưa MBTiles, cơ sở dữ liệu lớn, keystore, token hoặc secrets vào Git.
 - Ký APK phát hành bằng GitHub Actions Secrets; không lưu keystore trong repository công khai.
 - Chỉ phân phối dữ liệu khi đã kiểm tra giấy phép và checksum.
 
 ## Build Android
-Workflow Android CI tự động chạy khi có thay đổi trong `android/**` hoặc workflow Android CI. CI build `:app:assembleDebug` và lưu artifact trong 14 ngày.
 
-## Benchmark dữ liệu (chạy thủ công)
-Workflow **Data benchmark (manual)** dùng Geofabrik Vietnam snapshot và Planetiler OpenMapTiles đã pin digest để dựng thử MBTiles khu vực Bắc Giang–Bắc Ninh. Workflow không tự chạy khi push, không publish dữ liệu và chỉ có quyền đọc repository.
-
-Có thể khởi chạy bằng điện thoại: mở tab **Actions** → **Data benchmark (manual)** → **Run workflow** → chọn `main` → **Run workflow**. Run #1 đã thành công: [xem kết quả benchmark](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46387662243). Artifact `navi-map-planetiler-benchmark` lưu 3 ngày. Kết quả mới chỉ đại diện vùng thử nghiệm, chưa chứng minh build toàn quốc.
-
-Chi tiết cấu hình, nguồn dữ liệu và tiêu chí kiểm tra: [docs/data-pipeline-benchmark.md](docs/data-pipeline-benchmark.md).
-
-## APK thử nghiệm MBTiles cục bộ (chạy thủ công)
-Workflow **Android MBTiles test (manual)** sẽ dựng lại MBTiles vùng Bắc Giang–Bắc Ninh, kiểm tra SQLite, chép dữ liệu vào APK trong lúc build và tạo artifact. File MBTiles không được commit vào Git.
-
-Cách chạy trên điện thoại:
-1. Mở tab **Actions** của repository.
-2. Chọn workflow **Android MBTiles test (manual)**.
-3. Chạm **Run workflow** → chọn nhánh `main` → **Run workflow**.
-4. Chờ job hoàn tất màu xanh. Nếu job đỏ, mở log bước lỗi và gửi ảnh chụp màn hình.
-5. Trong run, tải artifact **navi-map-mbtiles-test-apk**, giải nén ZIP.
-6. Gỡ bản Navi-Map cũ trước khi cài APK thử nghiệm nếu Android báo xung đột chữ ký. Bản debug từ các lần chạy CI khác nhau có thể được ký bằng khóa debug tạm khác nhau.
-7. Cài APK mới. Ứng dụng sẽ tự mở dữ liệu cục bộ nếu file và SHA-256 hợp lệ; màn hình sẽ ghi **DỮ LIỆU OFFLINE THỬ NGHIỆM**.
-8. Bật chế độ máy bay trước khi mở ứng dụng; thử kéo bản đồ và phóng to/thu nhỏ quanh Bắc Giang–Bắc Ninh. Chụp ảnh màn hình và báo nếu bản đồ trống hoặc có lỗi.
-
-Bản thử nghiệm chỉ vẽ một số lớp vector cơ bản, chưa có nhãn địa danh/glyph, tìm kiếm, tải dữ liệu hay độ phủ toàn quốc. Chủ dự án đã xác nhận APK mở và hiển thị bản đồ khi bật chế độ máy bay trên Android thật; đây là bằng chứng offline trong phạm vi MBTiles vùng thử nghiệm, không phải bản đồ dẫn đường thực tế.
+Workflow **Android CI** tự chạy khi có thay đổi trong `android/**` hoặc chính workflow đó. CI build `:app:assembleDebug` và lưu artifact 14 ngày. Workflow **Test data pipeline** chạy unit test Python cho `data-pipeline/**`.
 
 ## Giấy phép
-Giấy phép của mã nguồn và dữ liệu sẽ được công bố sau khi rà soát quyền sử dụng từng thành phần. Dữ liệu OpenStreetMap và các nguồn bên thứ ba có điều khoản riêng.
 
-
-## APK thử nghiệm MBTiles toàn quốc + nhãn tiếng Việt
-Workflow **Android national MBTiles + Vietnamese labels test (manual)** đã được thêm trên nhánh mặc định. Workflow tải MBTiles từ benchmark run [46539680700](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/46539680700), kiểm tra SHA-256 rồi đóng gói cùng font Noto Sans vào APK. Dữ liệu không được commit vào Git.
-
-Cách chạy bằng điện thoại:
-1. Mở tab **Actions**.
-2. Chọn **Android national MBTiles + Vietnamese labels test (manual)**.
-3. Chọn **Run workflow** trên nhánh **main**.
-4. Chờ job hoàn tất; tải artifact **navi-map-national-mbtiles-vietnamese-label-test-apk**.
-5. Giải nén ZIP, cài APK. Có thể cần gỡ bản debug trước nếu Android báo xung đột chữ ký.
-6. Bật chế độ máy bay, mở ứng dụng và kiểm tra nhãn đường tại Bắc Giang, Bắc Ninh, Hà Nội, Đà Nẵng, TP.HCM ở zoom 9–11.
-
-Workflow này chưa được chạy và artifact MBTiles nguồn có thời hạn lưu 3 ngày. Kết quả benchmark đã xác nhận dữ liệu có tên đường ở các đô thị mẫu, nhưng chỉ kiểm thử thiết bị mới xác nhận được style/font và đọc MBTiles quốc gia có hoạt động offline.
+Giấy phép của mã nguồn và dữ liệu sẽ được công bố sau khi rà soát quyền sử dụng từng thành phần. Dữ liệu OpenStreetMap (ODbL 1.0) và các nguồn bên thứ ba có điều khoản riêng.
