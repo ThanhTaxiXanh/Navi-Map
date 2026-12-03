@@ -85,3 +85,11 @@ Nguồn tọa độ:
 - WorkManager yêu cầu kết nối mạng; hỗ trợ HTTP Range để tiếp tục từ tệp .part sau gián đoạn, tối đa năm lần thử.
 - HTTP 4xx, sai kích thước hoặc sai SHA-256 là lỗi kết thúc; phần tải dở không được cài. Khi mạng/HTTP 5xx gián đoạn, phần tải dở được giữ để thử tiếp.
 - Chỉ thay thế tệp MBTiles đang dùng sau khi gói mới đủ kích thước và SHA-256 đúng; nếu thay thế lỗi thì khôi phục bản cũ.
+
+
+## Build kiểm chứng sau phiên 34
+
+- Run 47013903865 SUCCESS, source commit 5b30581a3bfbf64322636daef6b398d122488f15. APK artifact 15675133227, 31,178,807 bytes (ZIP), hết hạn 2026-12-17T01:45:21Z.
+- APK app-debug.apk 62,463,131 bytes; SHA-256 11a0621ecffc0922dba9ab777ccc732274a05b5a284b89484e1ea4c75d0fd221. Kiểm tra ZIP APK: có NotoSans-Regular.ttf + OFL license, không có file .mbtiles.
+- Workflow được khôi phục về workflow_dispatch-only sau build.
+- Kiểm tra URL manifest data-latest hiện trả HTTP 404 vì chưa phát hành Release asset. Không publish khi chưa được chủ dự án chấp thuận.
