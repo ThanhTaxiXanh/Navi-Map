@@ -93,3 +93,20 @@ Nguồn tọa độ:
 - APK app-debug.apk 62,463,131 bytes; SHA-256 11a0621ecffc0922dba9ab777ccc732274a05b5a284b89484e1ea4c75d0fd221. Kiểm tra ZIP APK: có NotoSans-Regular.ttf + OFL license, không có file .mbtiles.
 - Workflow được khôi phục về workflow_dispatch-only sau build.
 - Kiểm tra URL manifest data-latest hiện trả HTTP 404 vì chưa phát hành Release asset. Không publish khi chưa được chủ dự án chấp thuận.
+
+
+## Release dữ liệu Offline đã phát hành — 2026-12-03
+
+- Release công khai: https://github.com/ThanhTaxiXanh/Navi-Map/releases/tag/data-latest
+- Manifest URL cố định đã có: https://github.com/ThanhTaxiXanh/Navi-Map/releases/download/data-latest/manifest.json
+- MBTiles URL: https://github.com/ThanhTaxiXanh/Navi-Map/releases/download/data-latest/vietnam-national-z0-14.mbtiles
+- Tệp MBTiles: 385,613,824 bytes; SHA-256 `46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506`.
+- Manifest: 1,727 bytes; SHA-256 `c253d68f4d0e76c419f2b21dce82e07b39a018dec759b6d7e945f393aef199df`.
+- NOTICE: 595 bytes; SHA-256 `f76bfd3d9954425109fb108e16b718e9a04feb88daa8af85a77e0995c2c2da9f`.
+- Nguồn: Geofabrik Vietnam / OpenStreetMap snapshot 2026-11-27; zoom 0–14; 482,712 tiles; 16 vector layers; transportation_name có mặt; SQLite integrity_check=ok; bounds 100.60679,6.21835,114.64079,23.50247.
+- Attribution trong metadata: © OpenMapTiles và © OpenStreetMap contributors; NOTICE nêu ODbL 1.0 và liên kết nguồn.
+- Release publish run 47017579748 SUCCESS. Workflow đã khôi phục về workflow_dispatch-only ở WIP HEAD 32d23c57eabeae1a1812581dd20f9bbba9346e90; không còn trigger tự động publish.
+- Release asset đã được tải ngược bằng GitHub CLI trong cùng workflow; size/hash MBTiles và schema/hash/URL manifest được xác minh lại.
+- Giới hạn phủ: bounds kết thúc gần 114.64°E, chưa bao phủ hết phần phía đông Trường Sa. Gói tile không chứa ranh giới biển/chủ quyền; sáu marker/nhãn đảo là lớp overlay riêng trong app.
+- App build 47013903865 đã có parser schema v1 và URL đúng. Chưa thử tải trực tiếp trên điện thoại; cần cài APK Online/Offline build trước đó, vào Cài đặt → Tải bản đồ Offline, chờ tải xong, sau đó bật chế độ máy bay để kiểm tra.
+
