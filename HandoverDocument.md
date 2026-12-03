@@ -1,7 +1,7 @@
-Trạng thái: ĐANG CHẠY — phiên 33 (2026-12-03). Mục tiêu: tinh gọn hiển thị biển đảo theo ưu tiên của chủ dự án: chỉ tập trung ba nhãn tổng quan Biển Đông, Quần đảo Hoàng Sa và Quần đảo Trường Sa; không mở rộng inventory/nhãn cho các đảo nhỏ. Làm trên WIP riêng, build/test, không merge/publish.
+Trạng thái: ĐÃ BÀN GIAO — phiên 33 (2026-12-03). Đã tinh gọn overlay còn ba nhãn tổng quan; Android national MBTiles APK build SUCCESS. Chờ chủ dự án kiểm tra hiển thị thực tế.
 Phiên số: 33 · AI/mode: GPT-6 · Ngày: 2026-12-03
 Main HEAD đầu phiên: 63b974a8ba852380a479c7e60ea6c8dc21a9bf8f.
-WIP nhãn biển đảo đang giữ: wip/2026-12-01-sea-island-labels @ 6684baa1a855f96c0b855fb1744dcab04662f65a. Các WIP audit/benchmark/font giữ nguyên; PR #1/#2 OPEN.
+WIP nhãn biển đảo: wip/2026-12-01-sea-island-labels @ 12d9e45a08da7ea372f58a3b83e29f35b1316d22. Workflow build đã khôi phục manual-only; không merge WIP. PR #1/#2 vẫn OPEN.
 
 # HandoverDocument.md — Bản bàn giao
 
@@ -460,3 +460,16 @@ So sánh từng nhánh tại snapshot main `9ce0b22dc9b05d5485857d08fbfb36c8b22b
 - Test run 46903501892 SUCCESS trên WIP HEAD cuối: 3 parser + 7 comparator = 10/10 PASS. Audit workflow vẫn manual-only.
 - Chưa osmium merge, chưa check-refs -r trên dữ liệu hợp nhất, chưa Planetiler/MBTiles/APK. Không merge WIP vào main, không publish/deploy. Không thêm polygon/đường biên/claim.
 - Next: review candidate name inventory, kiểm tra referential integrity input/extract và chọn cách dùng SEA snapshot duy nhất hoặc extract phù hợp trước khi build MBTiles. Không ghép nguyên SEA 3.7 GB với Vietnam PBF một cách mù quáng.
+
+## Kết quả phiên 33 — tập trung Hoàng Sa và Trường Sa
+
+- Chủ dự án yêu cầu ưu tiên hai quần đảo Hoàng Sa/Trường Sa và Biển Đông; không cần hiển thị đầy đủ đảo nhỏ, đá, bãi. Đã chuyển hướng khỏi kiểm kê 64 candidate và không tiếp tục công việc đó nếu không ảnh hưởng trực tiếp tới hai nhãn chính.
+- WIP `wip/2026-12-01-sea-island-labels`: sửa `MainActivity.kt` commit bca25609fbd461a0b7b125ede2cf080fae0aa2f6. Overlay còn đúng ba điểm `Biển Đông`, `Quần đảo Hoàng Sa`, `Quần đảo Trường Sa`; bỏ hậu tố dài “(Việt Nam)”, tăng cỡ chữ hai quần đảo; xóa layer tổng quát `island-labels` để tránh rối nhãn đảo nhỏ. Giữ `water_name` chỉ render `name:vi`.
+- `docs/sea-island-labels.md` cập nhật ở commit 9763f7713c8de807ed7a0053f725c13763cd6b53: chỉ ba nhãn tổng quan; điểm neo chỉ là locator, không phải ranh giới; không đặt mục tiêu hiển thị đủ các đảo nhỏ.
+- Workflow `.github/workflows/android-national-mbtiles-test.yml` sửa checkout theo `${{ github.ref }}` (trước đó hardcode nhánh offline-glyphs) và thêm bước parse JSON style để assert đúng ba nhãn, không có layer island-labels. One-shot push trigger ở commit f32bb0a3e978d63b678d5354d931975440d8f194 đã được khôi phục manual-only ở commit 12d9e45a08da7ea372f58a3b83e29f35b1316d22. WIP HEAD cuối phiên là 12d9e45a08da7ea372f58a3b83e29f35b1316d22.
+- Android build run 47008012479 / job 143918219483 COMPLETED/SUCCESS, checkout commit f32bb0a3e978d63b678d5354d931975440d8f194. Download MBTiles artifact, SHA-256 verification, font hash checks, focused-label validation và Gradle `:app:assembleDebug` đều SUCCESS. Log xác nhận `BUILD SUCCESSFUL in 23s`.
+- APK artifact 15671518983: `navi-map-national-mbtiles-vietnamese-label-test-apk`, 60,012,469 bytes ZIP, SHA-256 `0982a001ab140e0a19488822fe5d861f89fec7f6b1a714dbdf9545ca19653740`, expires 2026-12-17T01:02:18Z. Evidence artifact 15672328073: 1,447 bytes ZIP, SHA-256 `0f806604962a614c4710a06c28494c519525735ba1d0a4cb6f104165738dcb19`.
+- APK chứa MBTiles national z0–11: 31,051,776 bytes, SQLite integrity OK, 8,386 tiles; bounds 100.60679,6.21835,114.64079,23.50247. Điểm neo Trường Sa 114.4167E vẫn nằm trong bounds, nhưng vùng phía đông tới 117°20'E chưa được phủ đầy đủ. Hai nhãn overlay độc lập với tile data; khi pan tới phía đông ngoài bounds có thể thiếu nền/địa vật. Không mở rộng dữ liệu đảo nhỏ trong phiên này.
+- Đã tải artifact và kiểm tra ZIP; APK bên trong 91,297,414 bytes, SHA-256 `b3b45abfa788ecd5c5cbe69608c1ca89a774842dc7f3a3bddd870707f0ece9ff`. Không có thiết bị Android trong CI nên chưa xác minh trực quan; cần chủ dự án cài APK và xem ba nhãn ở zoom 5–14, sau đó bật airplane mode.
+- Không thay đổi main app, không merge WIP, không publish/deploy. Bước tiếp theo: kiểm tra trực quan ba nhãn trên Android thật; nếu đạt, review riêng diff WIP trước khi quyết định tích hợp. Không cần tiếp tục audit các đảo nhỏ.
+
