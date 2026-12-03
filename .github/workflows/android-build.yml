@@ -50,6 +50,10 @@ jobs:
         working-directory: android
         run: gradle wrapper --gradle-version 9.9.3 --gradle-distribution-sha256-sum 4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b
 
+      - name: Run unit tests
+        working-directory: android
+        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
+
       - name: Build debug APK
         working-directory: android
         run: ./gradlew --no-daemon --stacktrace :app:assembleDebug

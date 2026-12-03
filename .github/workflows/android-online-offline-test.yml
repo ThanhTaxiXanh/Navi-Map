@@ -92,17 +92,25 @@ jobs:
           test "$(git hash-object "$FONT_DIR/NotoSans-Regular.ttf")" = "ebd7703f6906b4810dac8112f9188adfb0427495"
           test "$(git hash-object "$FONT_DIR/OFL-1.1.txt")" = "d952d62c065f3f35fb83a173496e90b21525aef3"
 
+      - name: Run unit tests (Vietnamese place query normalization)
+        working-directory: android
+        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
+
       - name: Build debug APK
         working-directory: android
         run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
 
-      - name: Verify APK has font and no bundled MBTiles
+      - name: Verify APK has font and no bundled data files
         run: |
           set -euo pipefail
           APK="$(ls android/app/build/outputs/apk/debug/*.apk | head -n 1)"
           unzip -l "$APK" | grep -q 'assets/fonts/NotoSans-Regular.ttf'
           if unzip -l "$APK" | grep -qi '\.mbtiles'; then
             echo "APK must not bundle MBTiles"
+            exit 1
+          fi
+          if unzip -l "$APK" | grep -qi 'places\.db'; then
+            echo "APK must not bundle places.db"
             exit 1
           fi
           sha256sum "$APK" | tee apk-sha256.txt
