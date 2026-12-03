@@ -445,7 +445,7 @@ class MainActivity : ComponentActivity() {
         val islandLabels = SymbolLayer("vn-major-island-labels", "vn-major-islands")
             .withProperties(
                 PropertyFactory.textField(Expression.get("name:vi")),
-                PropertyFactory.textFont("Open Sans Regular"),
+                PropertyFactory.textFont(arrayOf("Open Sans Regular")),
                 PropertyFactory.textSize(12f),
                 PropertyFactory.textColor("#68452f"),
                 PropertyFactory.textHaloColor("#ffffff"),
