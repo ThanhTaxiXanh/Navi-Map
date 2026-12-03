@@ -1,0 +1,49 @@
+name: Test data pipeline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data-pipeline/**"
+      - ".github/workflows/test-data-pipeline.yml"
+  pull_request:
+    paths:
+      - "data-pipeline/**"
+      - ".github/workflows/test-data-pipeline.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: navi-map-data-pipeline-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Data pipeline unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+
+      - name: Validate shell and Python syntax
+        run: |
+          set -euo pipefail
+          bash -n data-pipeline/scripts/benchmark-planetiler.sh
+          python -m py_compile data-pipeline/scripts/build-places-db.py data-pipeline/scripts/audit-sea-island-labels.py
+
+      - name: Run data pipeline unit tests
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s data-pipeline/tests -p 'test_*.py' -v
