@@ -2,15 +2,15 @@
 
 ## Phạm vi
 
-Bổ sung ba nhãn dạng điểm để bản đồ offline thể hiện địa danh tiếng Việt. Đây chỉ là **điểm neo chữ trên bản đồ**, không phải đường cơ sở, ranh giới hành chính, đường yêu sách hay mô tả phạm vi chủ quyền. Không bổ sung polygon hoặc đường biên biển.
+Bổ sung ba nhãn tổng quan dạng điểm cho bản đồ offline: **Biển Đông**, **Quần đảo Hoàng Sa**, **Quần đảo Trường Sa**. Ưu tiên nhận diện hai quần đảo chính; không đặt mục tiêu kiểm kê/hiển thị đầy đủ các đảo nhỏ, đá và bãi. Điểm neo chỉ là vị trí đặt chữ, không phải đường cơ sở, ranh giới hành chính, đường yêu sách hay mô tả phạm vi chủ quyền. Không bổ sung polygon hoặc đường biên biển.
 
 ## Điểm neo và căn cứ
 
 | Nhãn | Điểm neo (kinh độ, vĩ độ) | Cách xác định |
 |---|---:|---|
 | Biển Đông | 110.0004, 13.5000 | Điểm định vị địa danh trong OpenStreetMap Wiki |
-| Quần đảo Hoàng Sa (Việt Nam) | 112.0350, 16.4170 | Tâm gần đúng của hộp tọa độ cực Bắc/Nam/Đông/Tây được công bố bởi UBND huyện Hoàng Sa, Đà Nẵng |
-| Quần đảo Trường Sa (Việt Nam) | 114.4167, 9.4167 | Tâm gần đúng của phạm vi vĩ độ 6°50'–12°00'N, kinh độ 111°30'–117°20'E được công bố bởi cơ quan du lịch tỉnh Khánh Hòa |
+| Quần đảo Hoàng Sa | 112.0350, 16.4170 | Tâm gần đúng của hộp tọa độ cực Bắc/Nam/Đông/Tây được công bố bởi UBND huyện Hoàng Sa, Đà Nẵng |
+| Quần đảo Trường Sa | 114.4167, 9.4167 | Tâm gần đúng của phạm vi vĩ độ 6°50'–12°00'N, kinh độ 111°30'–117°20'E được công bố bởi cơ quan du lịch tỉnh Khánh Hòa |
 
 Các tọa độ chỉ nhằm đặt nhãn, được làm tròn; không dùng để suy ra ranh giới hoặc diện tích. Phạm vi MBTiles hiện tại có bounds đến 114.64079°E, nên chưa bao phủ hết phần phía đông của phạm vi Trường Sa được nêu trong nguồn Khánh Hòa. Điểm neo nhãn vẫn nằm trong bounds, nhưng dữ liệu địa hình/đảo phía đông cần được đánh giá riêng.
 
@@ -27,6 +27,6 @@ Không sao chép bản đồ, hình ảnh hoặc đường hình học từ các
 ## Hiển thị
 
 - water_name chỉ render khi có name:vi, tránh tự động đưa tên ngoại ngữ của các vùng biển tranh chấp lên bản đồ.
-- Lớp place bổ sung nhãn các đối tượng class=island.
-- Ba nhãn điểm riêng do Navi-Map quản lý luôn dùng tiếng Việt.
+- Ba nhãn điểm riêng do Navi-Map quản lý luôn dùng tiếng Việt; hai nhãn quần đảo được ưu tiên kích thước lớn hơn nhãn địa danh nền.
+- Không bật lớp nhãn đại trà cho mọi đối tượng `place/class=island`; tên đảo nhỏ chỉ xuất hiện nếu có dữ liệu nền phù hợp và không phải mục tiêu bắt buộc.
 - Không thay đổi các lớp đường biên; không vẽ đường phân định hoặc đường yêu sách.
