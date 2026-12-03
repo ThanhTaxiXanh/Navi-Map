@@ -599,3 +599,4 @@ private const val OFFLINE_STYLE_JSON = """
 """
 
 // CI validation: Online is the default; Offline MBTiles is downloaded on demand from Settings.
+// User-selected Offline data is never packaged into the APK.
