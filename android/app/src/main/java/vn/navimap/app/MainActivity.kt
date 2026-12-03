@@ -4,18 +4,22 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,11 +50,14 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
@@ -74,6 +81,8 @@ private const val MANIFEST_URL =
 private const val PREFS_NAME = OfflineMbtilesDownloadWorker.PREFS_NAME
 private const val PREF_USE_OFFLINE = "use_offline"
 private const val UNIQUE_DOWNLOAD_NAME = "navi-map-offline-mbtiles"
+private const val PLACES_MARKER_SOURCE = "vn-selected-place"
+private const val EMPTY_FEATURE_COLLECTION = "{\"type\":\"FeatureCollection\",\"features\":[]}"
 
 private data class OfflinePackageManifest(
     val downloadUrl: String,
@@ -82,6 +91,14 @@ private data class OfflinePackageManifest(
     val dataVersion: String,
     val minZoom: Int,
     val maxZoom: Int
+)
+
+private data class PlacesPackageManifest(
+    val downloadUrl: String,
+    val sizeBytes: Long,
+    val sha256: String,
+    val dataVersion: String,
+    val placeCount: Int
 )
 
 class MainActivity : ComponentActivity() {
@@ -100,14 +117,30 @@ class MainActivity : ComponentActivity() {
             preferences.edit().putBoolean(PREF_USE_OFFLINE, false).apply()
         }
 
+        val placesFile = placesDatabaseFile()
+        val savedPlacesHash = preferences.getString(PlacesDownload.PREF_SHA256, null)
+        val placesReady = placesFile.isFile && savedPlacesHash != null &&
+            sha256(placesFile) == savedPlacesHash && PlacesIndex.inspect(placesFile) != null
+        if (!placesReady) {
+            preferences.edit()
+                .remove(PlacesDownload.PREF_SHA256)
+                .remove(PlacesDownload.PREF_SIZE)
+                .remove(PlacesDownload.PREF_VERSION)
+                .remove(PlacesDownload.PREF_PLACE_COUNT)
+                .apply()
+        }
+
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    MapScreen(savedInstanceState, initialOffline, offlineReady)
+                    MapScreen(savedInstanceState, initialOffline, offlineReady, placesReady)
                 }
             }
         }
     }
+
+    private fun placesDatabaseFile(): File =
+        File(File(filesDir, PlacesDownload.DIRECTORY), PlacesDownload.FILE_NAME)
 
     private fun offlineTilesFile(): File {
         val directory = getExternalFilesDir("maps") ?: filesDir
@@ -168,11 +201,68 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun fetchPlacesManifest(): PlacesPackageManifest {
+        val connection = (URL(PlacesDownload.MANIFEST_URL).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15_000
+            readTimeout = 20_000
+            instanceFollowRedirects = true
+            requestMethod = "GET"
+        }
+        try {
+            if (connection.responseCode !in 200..299) {
+                throw IOException("Chưa có places.db được phát hành (HTTP " + connection.responseCode + ")")
+            }
+            val body = connection.inputStream.bufferedReader().use { it.readText() }
+            val json = JSONObject(body)
+            if (json.getInt("schema_version") != 1) throw IOException("Phiên bản places.db không được hỗ trợ")
+            if (json.optString("package_id") != "navi-map-places") throw IOException("Gói places.db không đúng")
+            val downloadUrl = json.getString("download_url")
+            val parsedUrl = URL(downloadUrl)
+            val hash = json.getString("sha256").lowercase()
+            val size = json.getLong("size_bytes")
+            val placeCount = json.getInt("place_count")
+            if (parsedUrl.protocol != "https" || parsedUrl.host != "github.com" ||
+                !parsedUrl.path.startsWith("/ThanhTaxiXanh/Navi-Map/releases/download/data-latest/")
+            ) {
+                throw IOException("Manifest chứa URL tải places.db không được phép")
+            }
+            if (!hash.matches(Regex("[a-f0-9]{64}")) || size <= 0L || placeCount <= 0) {
+                throw IOException("Thông tin places.db trong manifest không hợp lệ")
+            }
+            return PlacesPackageManifest(
+                downloadUrl = downloadUrl,
+                sizeBytes = size,
+                sha256 = hash,
+                dataVersion = json.optString("source", "không rõ"),
+                placeCount = placeCount
+            )
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun markerFeatureCollection(place: PlaceSuggestion): String {
+        val feature = JSONObject()
+            .put("type", "Feature")
+            .put(
+                "geometry",
+                JSONObject()
+                    .put("type", "Point")
+                    .put("coordinates", JSONArray().put(place.lon).put(place.lat))
+            )
+            .put("properties", JSONObject().put("name:vi", place.displayName))
+        return JSONObject()
+            .put("type", "FeatureCollection")
+            .put("features", JSONArray().put(feature))
+            .toString()
+    }
+
     @Composable
     private fun MapScreen(
         savedInstanceState: Bundle?,
         initialOffline: Boolean,
-        initialOfflineReady: Boolean
+        initialOfflineReady: Boolean,
+        initialPlacesReady: Boolean
     ) {
         var mapReference by remember { mutableStateOf<MapLibreMap?>(null) }
         var useOffline by remember { mutableStateOf(initialOffline) }
@@ -187,6 +277,22 @@ class MainActivity : ComponentActivity() {
         }
         var downloadProgress by remember { mutableStateOf(0) }
         var workId by remember { mutableStateOf<UUID?>(null) }
+        var placesReady by remember { mutableStateOf(initialPlacesReady) }
+        var placesInfo by remember {
+            mutableStateOf(if (initialPlacesReady) PlacesIndex.inspect(placesDatabaseFile()) else null)
+        }
+        var placesWorkId by remember { mutableStateOf<UUID?>(null) }
+        var placesProgress by remember { mutableStateOf(0) }
+        var loadingPlacesManifest by remember { mutableStateOf(false) }
+        var placesStatus by remember {
+            mutableStateOf(
+                if (initialPlacesReady) "Đã có places.db tìm kiếm địa danh trên thiết bị."
+                else "Chưa có dữ liệu tìm kiếm địa danh."
+            )
+        }
+        var searchQuery by remember { mutableStateOf("") }
+        var suggestions by remember { mutableStateOf<List<PlaceSuggestion>>(emptyList()) }
+        var selectedPlace by remember { mutableStateOf<PlaceSuggestion?>(null) }
         val scope = rememberCoroutineScope()
         val context = LocalContext.current
         val preferences = remember { getSharedPreferences(PREFS_NAME, MODE_PRIVATE) }
@@ -201,6 +307,29 @@ class MainActivity : ComponentActivity() {
                     addOnlineIslandOverlay(style)
                 }
             }
+        }
+
+        LaunchedEffect(searchQuery, placesReady) {
+            if (!placesReady || searchQuery.isBlank()) {
+                suggestions = emptyList()
+                return@LaunchedEffect
+            }
+            delay(150)
+            val query = searchQuery
+            suggestions = withContext(Dispatchers.IO) {
+                PlacesIndex.search(placesDatabaseFile(), query, 8)
+            }
+        }
+
+        LaunchedEffect(selectedPlace, mapReference) {
+            val map = mapReference ?: return@LaunchedEffect
+            val style = map.style ?: return@LaunchedEffect
+            val source = style.getSource(PLACES_MARKER_SOURCE) as? GeoJsonSource
+                ?: return@LaunchedEffect
+            val place = selectedPlace
+            source.setGeoJson(
+                if (place == null) EMPTY_FEATURE_COLLECTION else markerFeatureCollection(place)
+            )
         }
 
         DisposableEffect(workId) {
@@ -243,6 +372,49 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        DisposableEffect(placesWorkId) {
+            val id = placesWorkId
+            if (id == null) {
+                onDispose { }
+            } else {
+                val liveData = WorkManager.getInstance(context).getWorkInfoByIdLiveData(id)
+                val observer = Observer<WorkInfo?> { info ->
+                    if (info != null) {
+                        placesProgress = info.progress.getInt(
+                            OfflineMbtilesDownloadWorker.KEY_PROGRESS,
+                            placesProgress
+                        )
+                        when (info.state) {
+                            WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING, WorkInfo.State.BLOCKED -> {
+                                placesStatus = if (info.state == WorkInfo.State.RUNNING) {
+                                    "Đang tải places.db: " + placesProgress + "%"
+                                } else {
+                                    "Đang chờ tải places.db..."
+                                }
+                            }
+                            WorkInfo.State.SUCCEEDED -> {
+                                placesInfo = PlacesIndex.inspect(placesDatabaseFile())
+                                placesReady = placesInfo != null
+                                placesStatus = "Đã tải và xác minh places.db."
+                                placesWorkId = null
+                            }
+                            WorkInfo.State.FAILED -> {
+                                placesStatus = info.outputData.getString(OfflineMbtilesDownloadWorker.KEY_ERROR)
+                                    ?: "Tải places.db thất bại."
+                                placesWorkId = null
+                            }
+                            WorkInfo.State.CANCELLED -> {
+                                placesStatus = "Đã hủy tải places.db."
+                                placesWorkId = null
+                            }
+                        }
+                    }
+                }
+                liveData.observe(this@MainActivity as LifecycleOwner, observer)
+                onDispose { liveData.removeObserver(observer) }
+            }
+        }
+
         Box(modifier = Modifier.fillMaxSize()) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
@@ -262,6 +434,62 @@ class MainActivity : ComponentActivity() {
             )
 
             if (!showSettings) {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(12.dp)
+                        .background(Color.White.copy(alpha = 0.95f))
+                        .padding(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        singleLine = true,
+                        label = { Text("Tìm địa danh") },
+                        modifier = Modifier.width(220.dp)
+                    )
+                    if (!placesReady) {
+                        Text(
+                            "Chưa có dữ liệu tìm kiếm — tải trong ⚙ Cài đặt.",
+                            fontSize = 11.sp,
+                            color = Color.DarkGray
+                        )
+                    }
+                    suggestions.forEach { place ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    selectedPlace = place
+                                    searchQuery = place.displayName
+                                    suggestions = emptyList()
+                                    mapReference?.animateCamera(
+                                        CameraUpdateFactory.newLatLngZoom(
+                                            LatLng(place.lat, place.lon),
+                                            13.0
+                                        )
+                                    )
+                                }
+                                .padding(vertical = 6.dp)
+                        ) {
+                            Text(
+                                place.displayName,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 13.sp
+                            )
+                            Text(
+                                place.placeType + " · OSM " + place.osmId,
+                                fontSize = 11.sp,
+                                color = Color.Gray
+                            )
+                        }
+                    }
+                    if (selectedPlace != null) {
+                        TextButton(onClick = { selectedPlace = null }) {
+                            Text("Bỏ ghim")
+                        }
+                    }
+                }
                 Row(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
@@ -412,6 +640,101 @@ class MainActivity : ComponentActivity() {
                         color = Color.Gray,
                         fontSize = 12.sp
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Tìm kiếm địa danh", fontWeight = FontWeight.SemiBold)
+                    Text(
+                        if (placesReady) {
+                            "Đã có places.db trên thiết bị" +
+                                (placesInfo?.let { " (" + it.placeCount + " địa danh)" } ?: "") + "."
+                        } else {
+                            "Chưa có places.db trên thiết bị."
+                        }
+                    )
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                loadingPlacesManifest = true
+                                placesStatus = "Đang kiểm tra phiên bản places.db..."
+                                try {
+                                    val packageManifest = withContext(Dispatchers.IO) {
+                                        fetchPlacesManifest()
+                                    }
+                                    val input = Data.Builder()
+                                        .putString(OfflineMbtilesDownloadWorker.KEY_URL, packageManifest.downloadUrl)
+                                        .putString(OfflineMbtilesDownloadWorker.KEY_SHA256, packageManifest.sha256)
+                                        .putLong(OfflineMbtilesDownloadWorker.KEY_SIZE, packageManifest.sizeBytes)
+                                        .putString(OfflineMbtilesDownloadWorker.KEY_VERSION, packageManifest.dataVersion)
+                                        .putString(OfflineMbtilesDownloadWorker.KEY_FILE_NAME, PlacesDownload.FILE_NAME)
+                                        .putString(OfflineMbtilesDownloadWorker.KEY_DIRECTORY, PlacesDownload.DIRECTORY)
+                                        .putString(OfflineMbtilesDownloadWorker.KEY_PREF_SHA256, PlacesDownload.PREF_SHA256)
+                                        .putString(OfflineMbtilesDownloadWorker.KEY_PREF_VERSION, PlacesDownload.PREF_VERSION)
+                                        .build()
+                                    val request = OneTimeWorkRequestBuilder<OfflineMbtilesDownloadWorker>()
+                                        .setInputData(input)
+                                        .setConstraints(
+                                            Constraints.Builder()
+                                                .setRequiredNetworkType(NetworkType.CONNECTED)
+                                                .build()
+                                        )
+                                        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                                        .build()
+                                    WorkManager.getInstance(context).enqueueUniqueWork(
+                                        PlacesDownload.UNIQUE_WORK_NAME,
+                                        ExistingWorkPolicy.KEEP,
+                                        request
+                                    )
+                                    placesWorkId = request.id
+                                    placesProgress = 0
+                                    placesStatus = "Đã bắt đầu tải places.db (" +
+                                        packageManifest.placeCount + " địa danh)."
+                                } catch (error: Exception) {
+                                    placesStatus = error.message ?: "Không kiểm tra được places.db."
+                                } finally {
+                                    loadingPlacesManifest = false
+                                }
+                            }
+                        },
+                        enabled = !loadingPlacesManifest && placesWorkId == null
+                    ) {
+                        Text(
+                            if (loadingPlacesManifest) "Đang kiểm tra..."
+                            else "Tải dữ liệu tìm kiếm (3 MB)"
+                        )
+                    }
+                    if (placesWorkId != null) {
+                        Text("Tiến độ tải places.db: " + placesProgress + "%")
+                    }
+                    Text(placesStatus, color = Color(0xFF34495E))
+                    if (placesReady) {
+                        TextButton(
+                            onClick = {
+                                placesDatabaseFile().delete()
+                                File(
+                                    placesDatabaseFile().parentFile,
+                                    PlacesDownload.FILE_NAME + ".previous"
+                                ).delete()
+                                preferences.edit()
+                                    .remove(PlacesDownload.PREF_SHA256)
+                                    .remove(PlacesDownload.PREF_SIZE)
+                                    .remove(PlacesDownload.PREF_VERSION)
+                                    .remove(PlacesDownload.PREF_PLACE_COUNT)
+                                    .apply()
+                                placesReady = false
+                                placesInfo = null
+                                suggestions = emptyList()
+                                selectedPlace = null
+                                searchQuery = ""
+                                placesStatus = "Đã xóa dữ liệu tìm kiếm địa danh."
+                            }
+                        ) {
+                            Text("Xóa dữ liệu tìm kiếm")
+                        }
+                    }
+                    Text(
+                        "places.db được tải từ Release data-latest, kiểm tra SHA-256 trước khi dùng; nếu tải lỗi, dữ liệu cũ vẫn được giữ.",
+                        color = Color.Gray,
+                        fontSize = 12.sp
+                    )
                 }
             }
         }
@@ -420,6 +743,7 @@ class MainActivity : ComponentActivity() {
     private fun addOnlineIslandOverlay(style: Style) {
         style.addSource(GeoJsonSource("vn-sea-labels", SEA_LABELS_GEOJSON))
         style.addSource(GeoJsonSource("vn-major-islands", MAJOR_ISLANDS_GEOJSON))
+        style.addSource(GeoJsonSource(PLACES_MARKER_SOURCE, EMPTY_FEATURE_COLLECTION))
 
         val archipelagoLabels = SymbolLayer("vn-archipelago-labels", "vn-sea-labels")
             .withProperties(
@@ -458,6 +782,29 @@ class MainActivity : ComponentActivity() {
             )
         islandLabels.setMinZoom(7f)
         style.addLayer(islandLabels)
+
+        val selectedDot = CircleLayer("vn-selected-place-dot", PLACES_MARKER_SOURCE)
+            .withProperties(
+                PropertyFactory.circleRadius(7f),
+                PropertyFactory.circleColor("#d1453b"),
+                PropertyFactory.circleStrokeColor("#ffffff"),
+                PropertyFactory.circleStrokeWidth(2f)
+            )
+        style.addLayer(selectedDot)
+
+        val selectedLabel = SymbolLayer("vn-selected-place-label", PLACES_MARKER_SOURCE)
+            .withProperties(
+                PropertyFactory.textField(Expression.get("name:vi")),
+                PropertyFactory.textFont(arrayOf("Open Sans Regular")),
+                PropertyFactory.textSize(13f),
+                PropertyFactory.textColor("#8b2f27"),
+                PropertyFactory.textHaloColor("#ffffff"),
+                PropertyFactory.textHaloWidth(1.6f),
+                PropertyFactory.textOffset(arrayOf(0f, 1.6f)),
+                PropertyFactory.textAllowOverlap(true),
+                PropertyFactory.textIgnorePlacement(true)
+            )
+        style.addLayer(selectedLabel)
     }
 
     private fun offlineStyleJson(): String {
@@ -535,6 +882,7 @@ private const val OFFLINE_STYLE_JSON = """
   },
   "sources": {
     "local": {"type":"vector","url":"__TILE_URI__"},
+    "vn-selected-place": {"type":"geojson","data":{"type":"FeatureCollection","features":[]}},
     "vn-sea-labels": {
       "type":"geojson",
       "data": {
@@ -593,6 +941,15 @@ private const val OFFLINE_STYLE_JSON = """
       "id":"vn-major-island-labels","type":"symbol","source":"vn-major-islands","minzoom":7,
       "layout":{"text-field":["get","name:vi"],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],7,10,11,12,14,13],"text-max-width":10,"text-allow-overlap":true,"text-ignore-placement":true},
       "paint":{"text-color":"#68452f","text-halo-color":"#ffffff","text-halo-width":1.4}
+    },
+    {
+      "id":"vn-selected-place-dot","type":"circle","source":"vn-selected-place",
+      "paint":{"circle-radius":7,"circle-color":"#d1453b","circle-stroke-color":"#ffffff","circle-stroke-width":2}
+    },
+    {
+      "id":"vn-selected-place-label","type":"symbol","source":"vn-selected-place",
+      "layout":{"text-field":["get","name:vi"],"text-font":["Noto Sans Regular"],"text-size":13,"text-offset":[0,1.6],"text-allow-overlap":true,"text-ignore-placement":true},
+      "paint":{"text-color":"#8b2f27","text-halo-color":"#ffffff","text-halo-width":1.6}
     },
     {
       "id":"road-labels","type":"symbol","source":"local","source-layer":"transportation_name","minzoom":10,

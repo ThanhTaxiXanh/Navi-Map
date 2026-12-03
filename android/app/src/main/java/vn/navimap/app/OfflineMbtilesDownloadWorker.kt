@@ -29,6 +29,11 @@ class OfflineMbtilesDownloadWorker(
             ?: return failure("Thiếu SHA-256")
         val expectedBytes = inputData.getLong(KEY_SIZE, -1L)
         val version = inputData.getString(KEY_VERSION) ?: "unknown"
+        // Cho phép dùng lại worker này cho gói khác (places.db): tên tệp, khóa prefs, thư mục.
+        val fileName = inputData.getString(KEY_FILE_NAME) ?: FILE_NAME
+        val prefShaKey = inputData.getString(KEY_PREF_SHA256) ?: PREF_SHA256
+        val prefVersionKey = inputData.getString(KEY_PREF_VERSION) ?: PREF_DATA_VERSION
+        val directoryName = inputData.getString(KEY_DIRECTORY)
         if (!expectedHash.matches(Regex("[a-f0-9]{64}")) || expectedBytes <= 0L) {
             return failure("Manifest dữ liệu không hợp lệ")
         }
@@ -43,7 +48,11 @@ class OfflineMbtilesDownloadWorker(
             return failure("Chỉ chấp nhận asset HTTPS của GitHub Release data-latest")
         }
 
-        val directory = applicationContext.getExternalFilesDir("maps") ?: applicationContext.filesDir
+        val directory = if (directoryName == null) {
+            applicationContext.getExternalFilesDir("maps") ?: applicationContext.filesDir
+        } else {
+            File(applicationContext.filesDir, directoryName)
+        }
         if (!directory.exists() && !directory.mkdirs()) return failure("Không tạo được thư mục bản đồ")
         val stats = StatFs(directory.absolutePath)
         val requiredBytes = (expectedBytes * 1.2).toLong()
@@ -51,9 +60,9 @@ class OfflineMbtilesDownloadWorker(
             return failure("Không đủ dung lượng trống. Cần tối thiểu " + (requiredBytes / 1_000_000_000.0).formatGb() + " GB")
         }
 
-        val target = File(directory, FILE_NAME)
-        val part = File(directory, "$FILE_NAME.part")
-        val backup = File(directory, "$FILE_NAME.previous")
+        val target = File(directory, fileName)
+        val part = File(directory, "$fileName.part")
+        val backup = File(directory, "$fileName.previous")
         if (target.isFile && target.length() == expectedBytes && sha256(target) == expectedHash) {
             return success(expectedHash, version)
         }
@@ -61,7 +70,7 @@ class OfflineMbtilesDownloadWorker(
         if (part.exists() && part.length() > expectedBytes) part.delete()
         if (part.isFile && part.length() == expectedBytes) {
             if (sha256(part) == expectedHash) {
-                return installAndSucceed(part, target, backup, expectedHash, version)
+                return installAndSucceed(part, target, backup, expectedHash, version, prefShaKey, prefVersionKey)
             }
             part.delete()
         }
@@ -134,7 +143,7 @@ class OfflineMbtilesDownloadWorker(
             if (actualHash != expectedHash) {
                 throw SecurityException("SHA-256 không khớp; đã hủy gói tải")
             }
-            installAndSucceed(part, target, backup, expectedHash, version)
+            installAndSucceed(part, target, backup, expectedHash, version, prefShaKey, prefVersionKey)
         } catch (error: Exception) {
             if (error is IOException && !isStopped && runAttemptCount < MAX_ATTEMPTS) {
                 return Result.retry()
@@ -152,7 +161,9 @@ class OfflineMbtilesDownloadWorker(
         target: File,
         backup: File,
         expectedHash: String,
-        version: String
+        version: String,
+        prefShaKey: String,
+        prefVersionKey: String
     ): Result {
         backup.delete()
         if (target.exists() && !target.renameTo(backup)) {
@@ -165,8 +176,8 @@ class OfflineMbtilesDownloadWorker(
         backup.delete()
         applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
-            .putString(PREF_SHA256, expectedHash)
-            .putString(PREF_DATA_VERSION, version)
+            .putString(prefShaKey, expectedHash)
+            .putString(prefVersionKey, version)
             .apply()
         return success(expectedHash, version)
     }
@@ -227,6 +238,10 @@ class OfflineMbtilesDownloadWorker(
         const val KEY_VERSION = "data_version"
         const val KEY_PROGRESS = "progress"
         const val KEY_ERROR = "error"
+        const val KEY_FILE_NAME = "file_name"
+        const val KEY_DIRECTORY = "directory"
+        const val KEY_PREF_SHA256 = "pref_sha256_key"
+        const val KEY_PREF_VERSION = "pref_version_key"
         const val PREFS_NAME = "navi_map_settings"
         const val PREF_SHA256 = "offline_sha256"
         const val PREF_DATA_VERSION = "offline_data_version"
