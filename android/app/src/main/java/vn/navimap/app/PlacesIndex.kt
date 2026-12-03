@@ -62,33 +62,29 @@ object PlacesIndex {
         }
     }
 
+    @Throws(Exception::class)
     fun search(file: File, text: String, limit: Int = 8): List<PlaceSuggestion> {
         val pattern = PlacesQuery.buildLikePattern(text) ?: return emptyList()
         if (!file.isFile) return emptyList()
-        return try {
-            open(file).use { database ->
-                val results = mutableListOf<PlaceSuggestion>()
-                val max = limit.coerceIn(1, 20).toString()
-                database.rawQuery(SEARCH_SQL, arrayOf(pattern, pattern, max))
-                    .use { cursor ->
-                        while (cursor.moveToNext()) {
-                            results.add(
-                                PlaceSuggestion(
-                                    osmId = cursor.getLong(0),
-                                    name = cursor.getString(1),
-                                    displayName = cursor.getString(2),
-                                    placeType = cursor.getString(3),
-                                    lat = cursor.getDouble(4),
-                                    lon = cursor.getDouble(5)
-                                )
+        return open(file).use { database ->
+            val results = mutableListOf<PlaceSuggestion>()
+            val max = limit.coerceIn(1, 20).toString()
+            database.rawQuery(SEARCH_SQL, arrayOf(pattern, pattern, max))
+                .use { cursor ->
+                    while (cursor.moveToNext()) {
+                        results.add(
+                            PlaceSuggestion(
+                                osmId = cursor.getLong(0),
+                                name = cursor.getString(1),
+                                displayName = cursor.getString(2),
+                                placeType = cursor.getString(3),
+                                lat = cursor.getDouble(4),
+                                lon = cursor.getDouble(5)
                             )
-                        }
+                        )
                     }
-                results
-            }
-        } catch (error: Exception) {
-            Log.w(TAG, "Tìm địa danh thất bại", error)
-            emptyList()
+                }
+            results
         }
     }
 

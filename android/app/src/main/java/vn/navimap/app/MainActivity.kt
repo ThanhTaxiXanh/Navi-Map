@@ -293,6 +293,7 @@ class MainActivity : ComponentActivity() {
         var searchQuery by remember { mutableStateOf("") }
         var suggestions by remember { mutableStateOf<List<PlaceSuggestion>>(emptyList()) }
         var searching by remember { mutableStateOf(false) }
+        var searchError by remember { mutableStateOf<String?>(null) }
         var selectedPlace by remember { mutableStateOf<PlaceSuggestion?>(null) }
         val scope = rememberCoroutineScope()
         val context = LocalContext.current
@@ -323,6 +324,10 @@ class MainActivity : ComponentActivity() {
                 suggestions = withContext(Dispatchers.IO) {
                     PlacesIndex.search(placesDatabaseFile(), query, 8)
                 }
+                searchError = null
+            } catch (error: Exception) {
+                suggestions = emptyList()
+                searchError = error.message ?: error.javaClass.simpleName
             } finally {
                 searching = false
             }
@@ -512,6 +517,13 @@ class MainActivity : ComponentActivity() {
                                 color = Color.Gray
                             )
                         }
+                    }
+                    searchError?.let { message ->
+                        Text(
+                            "Lỗi tìm kiếm: " + message,
+                            fontSize = 11.sp,
+                            color = Color(0xFFB00020)
+                        )
                     }
                 }
                 Row(
