@@ -179,7 +179,7 @@ jobs:
         run: |
           set -euo pipefail
           gh release create data-latest \
-            release-staging/vietnam-national-z0-14.mbtiles \
+            release-staging/benchmark-data/vietnam-national-z0-14.mbtiles \
             release-staging/manifest.json \
             release-staging/NOTICE.txt \
             --target main \
