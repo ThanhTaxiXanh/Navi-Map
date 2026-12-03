@@ -1,15 +1,26 @@
 # HandoverDocument.md — Bản bàn giao
 
-Trạng thái: ĐANG CHẠY — phiên 32 (2026-12-03). Mục tiêu: nâng cấp audit 64 candidate name:vi từ kiểm kê tag sang review có thể tái lập: trích geometry/tọa độ và metadata, lấy lịch sử OSM/Wikidata và phân nhóm trường hợp cần nguồn độc lập. Không tự động chọn tên hay sửa style/overlay.
+Trạng thái: ĐANG CHẠY — phiên 32 (2026-12-03). Mục tiêu: hoàn tất audit geometry 64 candidate name:vi, khắc phục exporter tạo bản ghi hình học kép, và review các trường hợp thiếu geometry/mâu thuẫn không gian. Không tự động chọn tên hay sửa style/overlay.
 Phiên số: 32 · AI/mode: GPT-6 · Ngày: 2026-12-03
 Main HEAD đầu phiên: fcd4889040f8223e2f7dd4f8b98cefefc6f69686.
 WIP candidate-review HEAD đầu phiên: 6a768986a37c7c6c9a5ba917060d64807d3117a5.
 WIP audit workflow manual-only; latest audit run 46987616497 attempt 2 SUCCESS, artifact 15667312998. PR #1/#2 vẫn OPEN; không thay đổi các WIP khác.
 Mục tiêu cụ thể: lấy object geometry và OSM metadata cho 64 IDs, xây bảng review có bằng chứng/độ tin cậy; chỉ nguồn công khai và không phát sinh chi phí.
-Cập nhật tiến độ: geometry exporter + 3 unit tests đã thêm trên WIP; test run 46996736660 SUCCESS 13/13 tests. Full audit run 46996807989/job 143878314859 checkout 5ad86555fd7caa518a28ae3bcca0a655046f5d01 đang chạy ở bước Audit matching Geofabrik snapshots, chưa có artifact. Workflow audit đã khôi phục manual-only ở WIP commit 746b911a6e6110e18caa6a465466a27ebaca99d6.
+Cập nhật tiến độ: geometry exporter + 3 unit tests đã thêm trên WIP; test run 46996736660 SUCCESS 13/13 tests. Full audit run 46996807989/job 143878314859 checkout 5ad86555fd7caa518a28ae3bcca0a655046f5d01 SUCCESS. Artifact 15671212174 (100.403 bytes; SHA-256 ZIP 8f32a07e12178df824598dafc4a2aa14f1957c64d5af7240a84bbb98e2b49d35; hết hạn 2026-12-10T00:31:59Z). Snapshot overlap PASS; candidate relation integrity PASS; source relation completeness chỉ diagnostic; workflow audit manual-only.
 WIP candidate report commit dfe4507b55dcfed3f37a37914c4553d930f503ec đã thêm crosswalk QDND/AMTI và các mismatch cần ưu tiên: Subi Reef/Đá Chử Bích, Johnson Patch/Bãi Vũng Mây, Alicia Annie Reef/Đảo Sơn Ca, Mischief Reef/Đảo Mĩ Tế Bắc, Huayang Islet/Đảo Hoa Dương, Gaven Reefs South/Đá Tiểu Nam Huân.
 
 Rủi ro: API rate limits/khả năng truy cập OSM; OSM tags/history không tự thân là xác minh authoritative; Wikidata cần kiểm tra references chứ không chỉ ID. Không merge PBF/WIP, không chạy Planetiler/MBTiles/APK, không publish/deploy. Không cần thao tác điện thoại.
+
+## Kết quả geometry audit phiên 32 — run 46996807989
+
+- Run 46996807989 / job 143878314859 SUCCESS, checkout SHA 5ad86555fd7caa518a28ae3bcca0a655046f5d01. Artifact 15671212174, 100.403 bytes, ZIP SHA-256 8f32a07e12178df824598dafc4a2aa14f1957c64d5af7240a84bbb98e2b49d35, expires 2026-12-10T00:31:59Z.
+- Snapshot overlap QA PASS: 51.767.453 shared IDs; version/content/metadata mismatch = 0; right_only=0; left_only=37.259.977. SEA/Vietnam/eastern extract node→way checks PASS. Candidate PBF check-refs -r PASS, missing node/way/relation members = 0. Source regional relation completeness remains DIAGNOSTIC_ONLY.
+- Smart eastern extract 7.808.283 bytes, 1.207.305 nodes, 53.113 ways, 1.048 relations; candidate PBF 2.056.803 bytes, 340.395 nodes, 3.235 ways, 148 relations.
+- Geometry exporter summary: expected 64 candidate objects; 63 exported; missing geometry r6375983; 114 GeoJSON features = 51 LineString + 61 MultiPolygon + 2 Point. TSV reveals 51 object IDs each emitted twice (same bbox/vertex count, LineString + MultiPolygon), because exporter currently retains both representations from osmium export. This is output duplication, not 51 distinct OSM objects. Need fix exporter to select one preferred geometry per object (prefer MultiPolygon, else LineString/Point) and update tests/summary to distinguish object count from feature count.
+- Spatial checks: w159002390 bbox 114.4877221–114.4952882E, 9.8475775–9.8555135N; w159002397 bbox 114.5064329–114.516746E, 9.8631694–9.8735738N. They are separate nearby geometries, not duplicate same-location features despite same name:vi.
+- Priority crosswalk geometry notes: w537200587 Subi Island bbox 114.0585911–114.1035064E, 10.9062455–10.9451488N; w914181775 Johnson Patch bbox 111.5488593–111.5748832E, 7.803666–7.8601604N; r7160348 Alicia Annie Reef bbox 115.4262506–115.4651754E, 9.3479981–9.418579N; r11887493 Mischief Is. bbox 115.4979806–115.5793549E, 9.8973596–9.9338421N; w435371531 Huayang Islet bbox 112.8255987–112.8323525E, 8.8619733–8.8685829N; w159002347 Gaven Reefs South bbox 114.2471671–114.2894014E, 10.1528206–10.1697766N. Geometry locates the OSM objects but does not itself verify their names.
+- Candidate r6375983 Jackson Atoll has valid member references in candidate PBF but no exportable geometry from osmium export; requires inspecting relation type/member roles and source/history. No candidate names have been approved for style/overlay. No PBF merge, Planetiler, MBTiles/APK, or device test.
+- Next: fix exporter deduplication, add tests for same object with LineString + MultiPolygon and for missing geometry; optionally add relation metadata/member summary for r6375983. Keep WIP branch and manual-only workflow.
 
 ## Kết quả cuối phiên 31 — smart extract và candidate relation integrity
 
