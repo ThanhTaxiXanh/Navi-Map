@@ -2,10 +2,6 @@ name: Publish validated Offline MBTiles data-latest
 
 on:
   workflow_dispatch:
-  push:
-    branches: [wip/2026-12-03-online-offline-islands]
-    paths:
-      - ".github/workflows/publish-offline-data.yml"
 
 permissions:
   contents: read
