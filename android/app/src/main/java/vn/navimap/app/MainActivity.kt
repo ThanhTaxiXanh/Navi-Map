@@ -140,13 +140,16 @@ class MainActivity : ComponentActivity() {
             }
             val body = connection.inputStream.bufferedReader().use { it.readText() }
             val json = JSONObject(body)
+            if (json.getInt("schema_version") != 1) throw IOException("Phiên bản manifest không được hỗ trợ")
             val downloadUrl = json.getString("download_url")
             val parsedUrl = URL(downloadUrl)
             val hash = json.getString("sha256").lowercase()
             val size = json.getLong("size_bytes")
             val minZoom = json.getInt("min_zoom")
             val maxZoom = json.getInt("max_zoom")
-            if (parsedUrl.protocol != "https" || parsedUrl.host != "github.com") {
+            if (parsedUrl.protocol != "https" || parsedUrl.host != "github.com" ||
+                !parsedUrl.path.startsWith("/ThanhTaxiXanh/Navi-Map/releases/download/data-latest/")
+            ) {
                 throw IOException("Manifest chứa URL tải không được phép")
             }
             if (!hash.matches(Regex("[a-f0-9]{64}")) || size <= 0L || minZoom != 0 || maxZoom < 14) {
