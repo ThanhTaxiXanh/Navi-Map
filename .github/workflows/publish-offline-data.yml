@@ -33,8 +33,8 @@ jobs:
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
         with:
           artifact-ids: "15455433626"
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          repository: \${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
           run-id: "46580133291"
           path: release-staging
 
@@ -161,7 +161,7 @@ jobs:
 
       - name: Verify release tag is not already occupied
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           if git ls-remote --exit-code --tags origin refs/tags/data-latest >/dev/null 2>&1; then
@@ -175,7 +175,7 @@ jobs:
 
       - name: Create public data-latest release and upload verified assets
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           gh release create data-latest \
@@ -188,7 +188,7 @@ jobs:
 
       - name: Verify published release and assets
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EXPECTED_SHA256: 46f51ba65d6172694bce303838b9fcedff19793f4fb1f99cd164b909fe51e506
           EXPECTED_SIZE: "385613824"
         run: |
