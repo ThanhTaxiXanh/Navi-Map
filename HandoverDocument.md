@@ -1,4 +1,4 @@
-Trạng thái: ĐANG CHẠY — phiên 36 (2026-12-03). Đối soát ba tệp nền tảng với repo, sửa các chỗ lệch, sửa hai workflow phụ thuộc artifact sắp hết hạn, thêm pipeline places.db.
+Trạng thái: ĐÃ BÀN GIAO — phiên 36 (2026-12-03). Đã đối soát ba tệp nền tảng với repo, sửa các chỗ lệch, sửa hai workflow phụ thuộc artifact sắp hết hạn, thêm pipeline places.db. Build APK quốc gia chạy lại từ `main` chưa có kết quả cuối tại thời điểm bàn giao.
 
 Phiên số: 36 · AI/mode: auto · Ngày: 2026-12-03
 Main HEAD đầu phiên: `b00df26` (working tree sạch, `origin/main` trùng). Bản bàn giao của phiên 1–35 đã chuyển nguyên văn sang [docs/archive/handover-sessions-1-35.md](docs/archive/handover-sessions-1-35.md).
@@ -37,6 +37,13 @@ Nguồn kiểm chứng: git (log/branch/diff), GitHub API (Actions runs, artifac
 - Thêm `data-pipeline/tests/test_build_places_db.py` (12 test, không cần mạng) và workflow `.github/workflows/test-data-pipeline.yml` chạy trên `main`.
 - Thêm `docs/places-db.md` mô tả lược đồ, quy tắc chuẩn hóa/xếp hạng và giới hạn hiện tại.
 - Chưa merge nhánh WIP `online-offline-islands`; không đổi mã app; không publish dữ liệu mới; không đổi secrets/quyền/settings.
+
+## Kết quả CI sau khi push (commit `f081da9`)
+
+- `test-data-pipeline.yml` (run [47031092589](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/47031092589), job 143995848341): SUCCESS 6 giây — `bash -n`, `py_compile` và **12/12 unit test PASS** (`Ran 12 tests ... OK`), xác nhận FTS5 có sẵn trên runner và chuẩn hóa/khớp tìm kiếm chạy đúng.
+- `audit-sea-island-labels.yml` (run [47031092330](https://github.com/ThanhTaxiXanh/Navi-Map/actions/runs/47031092330), job 143995848380): SUCCESS 28 giây — tải MBTiles trực tiếp từ Release `data-latest`, kiểm SHA-256 rồi giải mã tile. Kết quả giống phiên 19: dữ liệu **không** có nhãn "Biển Đông"/"Quần đảo Hoàng Sa"/"Quần đảo Trường Sa"; có `place` village "Song Tử Tây" và `water_name` "S. Triton Straits". Report artifact `15682668917`, 55.382 bytes.
+- `android-national-mbtiles-test.yml` (job 143995847864): **đang chạy** tại thời điểm bàn giao — bước tải/kiểm MBTiles từ Release là bước cần xác nhận; Gradle không thay đổi so với các lần đã xanh.
+- `android-build.yml` không chạy vì phiên này không sửa `android/**`.
 
 ## Đang dở
 

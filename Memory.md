@@ -8,6 +8,8 @@
 - Việc mới (GĐ1): `data-pipeline/scripts/build-places-db.py` dựng places.db SQLite FTS5 từ luồng OPL; chuẩn hóa NFC → casefold → `đ`→`d` → NFD bỏ dấu → gộp khoảng trắng; `search_terms` gồm name/name:vi/name:latin/official/short/alt/old/loc; `rank` theo place + `(10 - admin_level) * 25`; metadata `schema_version 1`; ghi tệp `.part` rồi `os.replace`.
 - Test: `data-pipeline/tests/test_build_places_db.py` 12 test không cần mạng (chuẩn hóa có dấu/không dấu/NFD/chữ hoa, lọc node hợp lệ, metadata, cụm một phần, thứ tự theo rank, truy vấn rỗng, dựng lại tệp) + workflow `.github/workflows/test-data-pipeline.yml` (py_compile + unittest trên main). Tài liệu `docs/places-db.md`.
 - Chưa làm: chưa sinh places.db toàn quốc trong Actions, app chưa đọc places.db, chưa merge nhánh WIP online-offline, chưa kiểm thử thiết bị, không publish dữ liệu mới, không đổi secrets/quyền.
+- Push 3 commit lên main: `e3bd9b9` (docs), `54ecb8f` (ci), `f081da9` (feat). CI sau push: `test-data-pipeline` run `47031092589` SUCCESS, 12/12 test PASS (job 143995848341, 6s); `audit-sea-island-labels` run `47031092330` SUCCESS 28s, tải MBTiles từ Release + kiểm SHA-256 OK, report artifact 15682668917 (55.382 bytes), dữ liệu vẫn không có nhãn Biển Đông/Hoàng Sa/Trường Sa nên lớp overlay điểm vẫn cần; `android-national-mbtiles-test` job 143995847864 **đang chạy** khi bàn giao (chưa có kết quả cuối); `android-build` không chạy do không sửa `android/**`.
+
 
 
 ## Phiên 35 — 2026-12-03: phát hành gói Offline data-latest
