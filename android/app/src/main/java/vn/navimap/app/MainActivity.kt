@@ -292,6 +292,7 @@ class MainActivity : ComponentActivity() {
         }
         var searchQuery by remember { mutableStateOf("") }
         var suggestions by remember { mutableStateOf<List<PlaceSuggestion>>(emptyList()) }
+        var searching by remember { mutableStateOf(false) }
         var selectedPlace by remember { mutableStateOf<PlaceSuggestion?>(null) }
         val scope = rememberCoroutineScope()
         val context = LocalContext.current
@@ -312,12 +313,18 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(searchQuery, placesReady) {
             if (!placesReady || searchQuery.isBlank()) {
                 suggestions = emptyList()
+                searching = false
                 return@LaunchedEffect
             }
             delay(150)
-            val query = searchQuery
-            suggestions = withContext(Dispatchers.IO) {
-                PlacesIndex.search(placesDatabaseFile(), query, 8)
+            searching = true
+            try {
+                val query = searchQuery
+                suggestions = withContext(Dispatchers.IO) {
+                    PlacesIndex.search(placesDatabaseFile(), query, 8)
+                }
+            } finally {
+                searching = false
             }
         }
 
@@ -487,6 +494,23 @@ class MainActivity : ComponentActivity() {
                     if (selectedPlace != null) {
                         TextButton(onClick = { selectedPlace = null }) {
                             Text("Bỏ ghim")
+                        }
+                    }
+                    if (placesReady && searchQuery.isNotBlank()) {
+                        if (searching) {
+                            Text("Đang tìm...", fontSize = 11.sp, color = Color.Gray)
+                        } else if (suggestions.isEmpty()) {
+                            Text(
+                                "Không tìm thấy địa danh phù hợp.",
+                                fontSize = 11.sp,
+                                color = Color.Gray
+                            )
+                        } else {
+                            Text(
+                                suggestions.size.toString() + " gợi ý",
+                                fontSize = 11.sp,
+                                color = Color.Gray
+                            )
                         }
                     }
                 }

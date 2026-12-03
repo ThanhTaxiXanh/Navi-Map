@@ -22,6 +22,17 @@ object PlacesQuery {
         return WHITESPACE.replace(builder, " ").trim()
     }
 
+    /** Mẫu LIKE trên cột search_terms đã chuẩn hóa (% và _ được escape bằng \). */
+    fun buildLikePattern(text: String): String? {
+        val normalized = normalize(text)
+        if (normalized.isEmpty()) return null
+        val escaped = normalized
+            .replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+        return "%" + escaped + "%"
+    }
+
     /** Biểu thức MATCH an toàn cho FTS5: một cụm từ đã chuẩn hóa, không lỗi cú pháp. */
     fun buildMatchQuery(text: String): String? {
         val normalized = normalize(text)

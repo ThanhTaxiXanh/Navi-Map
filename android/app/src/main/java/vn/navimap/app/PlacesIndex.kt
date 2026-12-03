@@ -1,6 +1,7 @@
 package vn.navimap.app
 
 import android.database.sqlite.SQLiteDatabase
+import android.util.Log
 import java.io.File
 
 data class PlaceSuggestion(
@@ -15,21 +16,24 @@ data class PlaceSuggestion(
 data class PlacesInfo(val placeCount: Int, val dataVersion: String)
 
 /**
- * Đọc places.db (SQLite FTS5 do data-pipeline dựng) để gợi ý địa danh.
- * Tệp được tải từ Release `data-latest` và kiểm SHA-256 trước khi dùng.
+ * Đọc places.db (do data-pipeline dựng) để gợi ý địa danh.
+ * SQLite trên Android không chắc có module FTS5, nên truy vấn dùng cột
+ * `search_terms` đã chuẩn hóa sẵn (LIKE) — cùng kết quả, chạy được mọi máy.
  */
 object PlacesIndex {
+    private const val TAG = "PlacesIndex"
+
     private const val SEARCH_SQL = """
-        SELECT p.osm_id,
-               p.name,
-               p.display_name,
-               p.place_type,
-               p.lat,
-               p.lon
-        FROM places_fts
-        JOIN places AS p ON p.id = places_fts.rowid
-        WHERE places_fts MATCH ?
-        ORDER BY p.rank DESC, p.name ASC, p.osm_id ASC
+        SELECT osm_id,
+               name,
+               display_name,
+               place_type,
+               lat,
+               lon
+        FROM places
+        WHERE search_terms LIKE ? ESCAPE '\'
+           OR display_name LIKE ? ESCAPE '\'
+        ORDER BY rank DESC, name ASC, osm_id ASC
         LIMIT ?
     """
 
@@ -52,18 +56,20 @@ object PlacesIndex {
                     dataVersion = metadata["source"] ?: "không rõ"
                 )
             }
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            Log.w(TAG, "places.db không dùng được", error)
             null
         }
     }
 
     fun search(file: File, text: String, limit: Int = 8): List<PlaceSuggestion> {
-        val match = PlacesQuery.buildMatchQuery(text) ?: return emptyList()
+        val pattern = PlacesQuery.buildLikePattern(text) ?: return emptyList()
         if (!file.isFile) return emptyList()
         return try {
             open(file).use { database ->
                 val results = mutableListOf<PlaceSuggestion>()
-                database.rawQuery(SEARCH_SQL, arrayOf(match, limit.coerceIn(1, 20).toString()))
+                val max = limit.coerceIn(1, 20).toString()
+                database.rawQuery(SEARCH_SQL, arrayOf(pattern, pattern, max))
                     .use { cursor ->
                         while (cursor.moveToNext()) {
                             results.add(
@@ -80,7 +86,8 @@ object PlacesIndex {
                     }
                 results
             }
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            Log.w(TAG, "Tìm địa danh thất bại", error)
             emptyList()
         }
     }

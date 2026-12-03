@@ -26,4 +26,11 @@ class PlacesQueryTest {
         assertNull(PlacesQuery.buildMatchQuery("   "))
         assertEquals("\"a1 b2\"", PlacesQuery.buildMatchQuery("a\"1 b2"))
     }
+
+    @Test
+    fun buildsLikePatternWithEscapedWildcards() {
+        assertEquals("%ha noi%", PlacesQuery.buildLikePattern("Hà Nội"))
+        assertEquals("%100\\%%", PlacesQuery.buildLikePattern("100%"))
+        assertNull(PlacesQuery.buildLikePattern("  "))
+    }
 }
