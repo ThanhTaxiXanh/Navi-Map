@@ -1,3 +1,8 @@
+Trạng thái: ĐANG CHẠY — phiên 33 (2026-12-03). Mục tiêu: tinh gọn hiển thị biển đảo theo ưu tiên của chủ dự án: chỉ tập trung ba nhãn tổng quan Biển Đông, Quần đảo Hoàng Sa và Quần đảo Trường Sa; không mở rộng inventory/nhãn cho các đảo nhỏ. Làm trên WIP riêng, build/test, không merge/publish.
+Phiên số: 33 · AI/mode: GPT-6 · Ngày: 2026-12-03
+Main HEAD đầu phiên: 63b974a8ba852380a479c7e60ea6c8dc21a9bf8f.
+WIP nhãn biển đảo đang giữ: wip/2026-12-01-sea-island-labels @ 6684baa1a855f96c0b855fb1744dcab04662f65a. Các WIP audit/benchmark/font giữ nguyên; PR #1/#2 OPEN.
+
 # HandoverDocument.md — Bản bàn giao
 
 Trạng thái: ĐÃ BÀN GIAO — phiên 32 (2026-12-03). Đã hoàn tất audit geometry, sửa exporter và cập nhật review không gian cho 64 candidate name:vi. Không tự động chọn tên hay sửa style/overlay.
