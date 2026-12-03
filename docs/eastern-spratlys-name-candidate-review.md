@@ -170,3 +170,51 @@ Các object còn lại giữ trạng thái UNVERIFIED_NAME cho tới khi có ngu
 - AMTI/CSIS, trang riêng Đảo Vĩnh Viễn: https://amti.csis.org/dao-vinh-vien/?lang=vi
 
 **Quyết định tạm thời:** không có tên nào được tự động duyệt vào style/overlay. Các mục được nguồn độc lập hỗ trợ chỉ xác nhận tên ở cấp thực thể rộng; hậu tố A/B/C/D/E, geometry nhỏ bên trong rạn và phân loại island/islet/reef vẫn cần review riêng. Các tên mâu thuẫn được gắn cờ chặn hiển thị mặc định cho đến khi hoàn tất geometry/history review.
+
+
+## Rà soát geometry và vị trí — audit snapshot 261127 (2026-12-03)
+
+### Kết quả export
+
+- Audit run 46996807989 SUCCESS; artifact 15671212174. Candidate PBF qua `osmium check-refs --check-relations`: không thiếu node trong way, node/way trong relation.
+- Inventory có 64 object name:vi. Geometry export có 63 object và thiếu geometry cho `r6375983` (Jackson Atoll).
+- GeoJSON thô có 114 feature record: 51 way được xuất hai dạng `LineString` và `MultiPolygon` với cùng OSM ID, bbox và số vertex; 10 object khác chỉ có một geometry dạng MultiPolygon; 2 node có Point. Đây là hai biểu diễn của cùng object, không phải 51 cặp đối tượng OSM độc lập.
+- Exporter đã được sửa trên WIP commit 509aa7fe để chỉ giữ một geometry/object, ưu tiên Polygon/MultiPolygon hơn đường viền LineString. Test regression mới xác nhận một OSM way có cả LineString + MultiPolygon chỉ xuất một feature MultiPolygon. Test workflow run 47007102388 SUCCESS (3 inventory + 7 overlap + 4 geometry tests). Bản artifact run 46996807989 vẫn là output trước khi sửa; kết quả 63 object/63 feature sau chọn ưu tiên được suy ra từ artifact hiện có, chưa phải artifact audit chạy lại bằng script mới.
+- Bbox toàn bộ geometry candidate xuất được: 111.4672603, 7.1613063, 117.4217411, 11.4698678. Bbox center chỉ là locator; không dùng làm điểm điều hướng hay vị trí pháp lý.
+
+### Các vị trí giúp phân biệt đối tượng
+
+| OSM object | Bbox (lon/lat) | Nhận định geometry |
+|---|---|---|
+| w537200587 — Đảo Chử Bích / Subi Island | 114.0585911–114.1035064E; 10.9062455–10.9451488N | Vị trí trùng khu vực Subi Reef; tranh luận chính là tên tiếng Việt và phân loại đảo/rạn, không phải tọa độ |
+| w914181775 — Bãi Vũng Mây / Johnson Patch | 111.5488593–111.5748832E; 7.803666–7.8601604N | Vị trí không trùng các điểm Vũng Mây/Cô Lin thường được AMTI/IBRU liệt kê; gắn cờ nghi nhầm tên |
+| r7160348 — Đảo Sơn Ca / Alicia Annie Reef | 115.4262506–115.4651754E; 9.3479981–9.418579N | Không trùng Sand Cay/Đảo Sơn Ca (khoảng 10.37N, 114.48E); IBRU ghi Alicia Annie Reef có tên Việt khác “Đá Suối Ngọc”; gắn cờ mismatch mạnh |
+| r11887493 — Đảo Mĩ Tế Bắc / Mischief Is. | 115.4979806–115.5793549E; 9.8973596–9.9338421N | Đúng vùng Mischief Reef; chưa đủ cơ sở kết luận “Đảo Mĩ Tế Bắc” sai vì OSM có thể đang mô tả đảo nhân tạo/thực thể con thay vì toàn rạn |
+| w435371531 — Đảo Hoa Dương / Huayang Islet | 112.8255987–112.8323525E; 8.8619733–8.8685829N | Nằm đúng khu vực Cuarteron Reef/Bãi Châu Viên; có thể là islet bên trong rạn, không tự động coi là cùng thực thể với toàn reef |
+| w159002347 — Đá Tiểu Nam Huân / Gaven Reefs South | 114.2471671–114.2894014E; 10.1528206–10.1697766N | Gần khu vực Gaven Reefs; hậu tố South có thể chỉ phần phía nam, chưa có nguồn đủ xác nhận tên riêng |
+| w159002390 — đá Ninh Hoà | 114.4877221–114.4952882E; 9.8475775–9.8555135N | Một polygon riêng |
+| w159002397 — đá Ninh Hoà | 114.5064329–114.516746E; 9.8631694–9.8735738N | Polygon khác, cách object trên khoảng vài km; không phải geometry trùng, nhưng dùng cùng name:vi/name tiếng Trung nên cần xác minh tên/quan hệ cụm |
+
+### Đối chiếu tên được củng cố bởi vị trí
+
+- Các cặp Song Tử Tây/Southwest Cay (`w238275873`), Trường Sa Đông/Central Reef (`w244139917`), Sinh Tồn Đông/Grierson Reef (`w1489841497`), Đá Lớn/Discovery Great Reef (`w159002379`), Tiên Nữ/Tennent Reef (`r16228430`), Bến Lạc/West York Island (`w126171950`), Bình Nguyên/Flat Island (`w332529925`), Vĩnh Viễn/Nanshan Island (`w332529933`), Song Tử Đông/Northeast Cay (`w332539799`), Loại Ta/Loaita Island (`w525384185`) và Công Đo/Commodore Reef (`r8007974`) có bbox phù hợp với các đối chiếu độc lập đã ghi ở trên. Đây là xác nhận tương thích vị trí + tên cấp thực thể rộng, không chứng minh mọi hậu tố/loại địa vật.
+- `r7160348` không phải Sand Cay: bbox cách xa Sand Cay; IBRU Maritime Briefing mô tả Alicia Annie Reef ở khoảng 9°22'N, 115°27'E và ghi tên Việt “Đá Suối Ngọc”, trong khi Sand Cay ở khoảng 10°22'N, 114°28'E. Giữ `name:vi=Đảo Sơn Ca` ở trạng thái cần sửa/đối chiếu, không render mặc định.
+- `w914181775` không khớp vị trí Bãi Vũng Mây theo các crosswalk độc lập đã tra; IBRU 1996 ghi Bãi Vũng Mây/Cô Lin ở khu Collins/Johnson North khoảng 9°45'N, 114°13.7'E, cách xa bbox OSM Johnson Patch. AMTI có crosswalk Vũng Mây cho Rifleman Bank; hai nguồn không hoàn toàn đồng nhất về phạm vi tên, nên không tự chọn thay thế. Chặn nhãn mặc định cho tới khi xác minh history/source.
+- `w537200587` có vị trí đúng vùng Subi Reef nhưng name:vi “Đảo Chử Bích” không tương ứng tên Việt AMTI nêu “Đá Su Bi”. Không tự thay tên nếu chưa truy lịch sử và nguồn.
+- `r11887493` đúng vùng Mischief Reef; AMTI gọi toàn reef là “Đá Vành Khăn”. Tên OSM “Đảo Mĩ Tế Bắc” có thể phản ánh đảo nhân tạo/đối tượng con; cần phân biệt đối tượng trước khi đánh giá.
+- `w435371531` Huayang Islet nằm trong khu Cuarteron Reef; AMTI nêu tên Việt cho toàn reef là “Bãi Châu Viên”, nhưng không phủ định tên riêng của islet. Giữ riêng, không gộp.
+- `w159002347` Gaven Reefs South có vị trí ở rìa nam khu Gaven; tên cụm rộng “Đá Ga Ven” không đủ để kết luận tên phần phía nam sai.
+
+### Geometry không xuất được: r6375983 — Jackson Atoll
+
+- OSM inventory: `natural=reef`, `name:vi=Cồn san hô Jackson`, `name=Jackson Atoll`; candidate relation qua `check-refs -r` nhưng `osmium export` không tạo geometry. Đây có thể là relation dùng để nhóm các thực thể hoặc loại relation không được exporter chuyển thành polygon; chưa biết type/member roles do artifact hiện tại không lưu relation XML/OPL đầy đủ.
+- NUS Centre for International Law công bố tọa độ tham khảo Jackson Atoll khoảng 10°29′52.82″N, 115°44′54.36″E và bản đồ bathymetry/reef flats. Đây chỉ là locator từ nguồn ngoài, không thay thế geometry của OSM relation và không được dùng tự tạo polygon.
+- Việc tiếp theo nếu cần hiển thị: xuất OPL/XML riêng cho relation và member roles từ candidate PBF ở một lượt audit sau; xác định type, members, geometry semantics và nguồn trước khi quyết định.
+
+### Nguồn bổ sung
+
+- AMTI/CSIS Chinese-occupied features tracker: https://amti.csis.org/island-tracker/spratlyscn/ (crosswalk Subi Reef = Đá Su Bi; Mischief Reef = Đá Vành Khăn; Cuarteron Reef = Bãi Châu Viên; Gaven Reefs = Đá Ga Ven).
+- International Boundaries Research Unit, *A Briefing on the Spratly Islands*, Maritime Briefing (1995/1996), bảng tên đa ngữ và vị trí; bản PDF: https://www.dur.ac.uk/media/durham-university/research-/research-centres/ibru-centre-for-borders-research/maps-and-databases/publications-database/Maritime-Briefings-%28Vol.-2-no.-1%29.pdf
+- National University of Singapore, Centre for International Law, *Jackson Atoll* (2017), tọa độ và bathymetry: https://cil.nus.edu.sg/wp-content/uploads/2017/08/Jackson-Atoll-Final.pdf
+
+**Quyết định sau geometry review:** không tự động đưa bất kỳ tên nào vào style/overlay. Tạm chặn nhãn mặc định cho `w914181775` và `r7160348`; tiếp tục điều tra `w537200587`; giữ `r11887493`, `w435371531`, `w159002347` ở trạng thái phân biệt thực thể con/cụm. `r6375983` không có geometry OSM xuất được. Không sửa OSM tags, không thêm polygon/đường biên và không suy luận chủ quyền từ nhãn.
