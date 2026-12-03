@@ -39,6 +39,8 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.LifecycleOwner
 import androidx.work.BackoffPolicy
 import androidx.work.Data
+import androidx.work.Constraints
+import androidx.work.NetworkType
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
@@ -353,6 +355,7 @@ class MainActivity : ComponentActivity() {
                                         .build()
                                     val request = OneTimeWorkRequestBuilder<OfflineMbtilesDownloadWorker>()
                                         .setInputData(input)
+                                        .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                                         .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
                                         .build()
                                     WorkManager.getInstance(context).enqueueUniqueWork(
@@ -418,7 +421,7 @@ class MainActivity : ComponentActivity() {
         val archipelagoLabels = SymbolLayer("vn-archipelago-labels", "vn-sea-labels")
             .withProperties(
                 PropertyFactory.textField(Expression.get("name:vi")),
-                PropertyFactory.textFont("Open Sans Regular"),
+                PropertyFactory.textFont(arrayOf("Open Sans Regular")),
                 PropertyFactory.textSize(14f),
                 PropertyFactory.textColor("#355f78"),
                 PropertyFactory.textHaloColor("#ffffff"),
