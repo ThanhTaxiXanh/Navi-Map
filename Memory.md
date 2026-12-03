@@ -1,3 +1,9 @@
+## Phiên 38 (tiếp) — trạng thái places.db lúc bàn giao
+
+- Test unit sau khi sửa fixture: run `47060355903` SUCCESS (fixture OPL đúng, 15 test PASS); run `47060242275` đỏ trước đó là do fixture tôi viết sai, không phải mã.
+- Run `47060429472` (workflow places.db, head `24b9677`): attempt 1 FAILURE **do hạ tầng** — `curl: (7) Failed to connect to download.geofabrik.de port 443` sau 8 lần retry nội bộ (exit 7), chưa tới bước dựng places.db. Đã rerun job theo quy ước (1 lần); attempt 2 (job `144095532749`) **đang tải dữ liệu** khi bàn giao. **Chưa có** places.db mới với giải mã đúng; chưa xác minh "ha noi" tìm được Hà Nội — phải chờ `places-db-summary.json` (`query_diagnostics`, `self_checks`). Trigger push đã trả về manual-only.
+
+
 ## Phiên 38 — 2026-12-03: đóng PR #1/#2 và sinh places.db
 
 - PR #1 (font Noto Sans + nhãn tiếng Việt offline) và PR #2 (benchmark Planetiler toàn quốc) đã **đóng** theo yêu cầu chủ dự án (nội dung đã nằm trên `main`). Không xoá nhánh WIP; 6 nhánh WIP vẫn giữ nguyên.

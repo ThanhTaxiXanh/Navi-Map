@@ -2,12 +2,6 @@ name: Build places.db from Geofabrik snapshot (manual)
 
 on:
   workflow_dispatch:
-  # Một lần: chạy lại sau khi sửa giải mã OPL %xxxx% (mã điểm Unicode).
-  push:
-    branches: [main]
-    paths:
-      - "data-pipeline/**"
-      - ".github/workflows/build-places-db.yml"
 
 permissions:
   contents: read
