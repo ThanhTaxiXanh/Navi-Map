@@ -45,7 +45,7 @@ Chi tiết cấu hình, nguồn dữ liệu và tiêu chí kiểm tra: [docs/dat
 
 ## places.db — tìm kiếm địa danh
 
-`data-pipeline/scripts/build-places-db.py` dựng `places.db` (SQLite FTS5) với chuẩn hóa tiếng Việt có dấu/không dấu và xếp hạng theo loại địa điểm. Pipeline và kiểm thử đã có; app chưa đọc places.db. Chi tiết: [docs/places-db.md](docs/places-db.md).
+`data-pipeline/scripts/build-places-db.py` dựng `places.db` (SQLite FTS5) với chuẩn hóa tiếng Việt có dấu/không dấu và xếp hạng theo loại địa điểm. Workflow **Build places.db from Geofabrik snapshot (manual)** sinh places.db toàn quốc trong Actions và upload artifact `navi-map-places-db`. App chưa đọc places.db. Chi tiết: [docs/places-db.md](docs/places-db.md).
 
 ## Tài liệu dự án
 

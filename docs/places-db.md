@@ -59,10 +59,24 @@ bản ghi. Hai hàm này là điểm vào để app dùng lại cùng quy tắc.
 hóa có dấu/không dấu/NFD/chữ hoa, lọc đúng node hợp lệ, metadata, tìm theo cụm
 một phần, thứ tự theo `rank`, truy vấn rỗng và dựng lại tệp.
 
+## Chạy trong GitHub Actions
+
+Workflow `.github/workflows/build-places-db.yml` (manual-only) làm toàn bộ chuỗi:
+
+1. Cài `osmium-tool 1.16.0-1build1`, chạy unit test và `py_compile` trước khi tải dữ liệu.
+2. Tải `vietnam-261127.osm.pbf` cùng sidecar `.md5` từ Geofabrik (retry 8 lần, kiểm md5 và ghi SHA-256).
+3. `osmium tags-filter vietnam-261127.osm.pbf n/place -o places-nodes.osm.pbf`, ghi `fileinfo`.
+4. `osmium cat -f opl places-nodes.osm.pbf | build-places-db.py - places.db`.
+5. Kiểm `PRAGMA integrity_check`, `schema_version`, số địa danh, phân bố `place`, rồi chạy truy vấn mẫu (`ha noi`, `Hà Nội`, `da nang`, `bac ninh`, `sai gon`, `phu quoc`, `đà lạt`) qua chính hàm `search()` của script.
+6. Upload artifact `navi-map-places-db` (places.db, `places-db-summary.json`, các tệp SHA-256/MD5/fileinfo) giữ 7 ngày.
+
+Cách chạy bằng điện thoại: tab **Actions** → **Build places.db from Geofabrik snapshot (manual)** → **Run workflow** → chọn `main` → **Run workflow**.
+
 ## Trạng thái và giới hạn
 
-- Đã có: script dựng places.db, quy tắc chuẩn hóa, xếp hạng, kiểm thử tự động.
-- Chưa có: sinh places.db toàn quốc trong Actions, đóng gói/ký gói dữ liệu,
-  đọc places.db trong app, tìm kiếm trên giao diện.
+- Đã có: script dựng places.db, quy tắc chuẩn hóa, xếp hạng, kiểm thử tự động, workflow sinh places.db toàn quốc.
+- Chưa có: đọc places.db trong app, màn hình tìm kiếm, manifest/gói phân phối riêng cho places.db (đang chờ chủ dự án quyết định).
+- places.db không được commit vào Git (`.gitignore`) và chưa phát hành trong Release.
 - Dữ liệu là OpenStreetMap (ODbL 1.0); khi phân phối phải kèm attribution
   © OpenStreetMap contributors.
+
