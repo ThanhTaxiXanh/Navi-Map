@@ -1,0 +1,102 @@
+name: Publish places.db to Release data-latest
+
+on:
+  workflow_dispatch:
+  # Một lần: kích hoạt khi thêm workflow này, sau đó trả về manual-only.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-places-db.yml"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: navi-map-publish-places-db
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish verified places.db
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Find latest successful places.db build
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run_id=$(gh api --method GET \
+            "repos/${GITHUB_REPOSITORY}/actions/workflows/build-places-db.yml/runs" \
+            -f status=success -f per_page=1 --jq '.workflow_runs[0].id')
+          if [ -z "$run_id" ] || [ "$run_id" = "null" ]; then
+            echo "Chua co run places.db thanh cong" >&2
+            exit 1
+          fi
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "Run nguon: $run_id"
+
+      - name: Download places.db artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p publish
+          gh run download "${{ steps.find.outputs.run_id }}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --name navi-map-places-db --dir publish
+          ls -l publish
+
+      - name: Verify places.db before publishing
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import sqlite3
+          from pathlib import Path
+
+          db = sqlite3.connect("publish/places.db")
+          integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+          if integrity != "ok":
+              raise SystemExit(f"SQLite integrity_check: {integrity}")
+          metadata = dict(db.execute("SELECT key, value FROM metadata"))
+          if metadata.get("schema_version") != "1":
+              raise SystemExit(f"schema_version khong hop le: {metadata.get('schema_version')}")
+          total = db.execute("SELECT COUNT(*) FROM places").fetchone()[0]
+          if total < 5000:
+              raise SystemExit(f"Qua it dia danh: {total}")
+          summary = json.loads(Path("publish/places-db-summary.json").read_text(encoding="utf-8"))
+          if summary.get("place_count") != total:
+              raise SystemExit("place_count trong summary khac places.db")
+          diagnostics = summary.get("query_diagnostics", {})
+          matched = sum(1 for item in diagnostics.values() if item.get("count", 0) > 0)
+          if matched < 5:
+              raise SystemExit(f"Qua it truy van co ket qua: {matched}/{len(diagnostics)}")
+          print(json.dumps(
+              {
+                  "place_count": total,
+                  "database_bytes": Path("publish/places.db").stat().st_size,
+                  "schema_version": metadata.get("schema_version"),
+                  "source": metadata.get("source"),
+                  "query_diagnostics": diagnostics,
+              },
+              ensure_ascii=False,
+          ))
+          PY
+          sha256sum publish/places.db | tee publish/places.db.sha256
+
+      - name: Upload places.db to Release data-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view data-latest --repo "${GITHUB_REPOSITORY}" >/dev/null
+          gh release upload data-latest \
+            publish/places.db \
+            publish/places-db-summary.json \
+            publish/places.db.sha256 \
+            --repo "${GITHUB_REPOSITORY}" --clobber
+          gh release view data-latest --repo "${GITHUB_REPOSITORY}" --json assets \
+            --jq '.assets[] | select(.name | test("places")) | {name, size, digest}'

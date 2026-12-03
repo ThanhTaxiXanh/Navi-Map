@@ -79,6 +79,17 @@ Workflow `.github/workflows/build-places-db.yml` (manual-only) làm toàn bộ c
 
 Cách chạy bằng điện thoại: tab **Actions** → **Build places.db from Geofabrik snapshot (manual)** → **Run workflow** → chọn `main` → **Run workflow**.
 
+## Kết quả lần chạy đầu (2026-12-03)
+
+Run `47060429472` (attempt 2, job `144095532749`) SUCCESS:
+
+- places.db: **22.471 địa danh, 3.117.056 bytes**, SHA-256 `9e239223666b89b45afdfcbeea086f6791ce4d25e96704ca6d0ee5c14e21e694`, artifact `navi-map-places-db` (ID 15696239219, giữ 7 ngày).
+- Phân bố: village 8.714, neighbourhood 4.417, hamlet 3.251, quarter 3.228, town 1.293, suburb 1.151, city 139, locality 118, square 53, city_block 41.
+- Tự nhất quán FTS: 5/5 địa danh lấy từ DB tìm lại đúng `osm_id`.
+- `query_diagnostics` (đếm / mẫu): `ha noi` 1 → "Hà Nội"; `Hà Nội` 1; `da nang` 3; `bac ninh` 3; `sai gon` 2 → "Thành phố Hồ Chí Minh", "Sài Gòn"; `phu quoc` 1; `đà lạt` 5.
+- Run `47047751572` (attempt 1) đỏ ở cổng tên cố định và run `47060429472` attempt 1 đỏ do Geofabrik từ chối kết nối — cả hai đã được xử lý (cổng tự nhất quán + rerun).
+- Phát hành: workflow **Publish places.db to Release data-latest** tải artifact của run thành công gần nhất, kiểm lại trong publish rồi `gh release upload data-latest places.db places-db-summary.json places.db.sha256 --clobber`.
+
 ## Trạng thái và giới hạn
 
 - Đã có: script dựng places.db, quy tắc chuẩn hóa, xếp hạng, kiểm thử tự động, workflow sinh places.db toàn quốc.

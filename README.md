@@ -45,7 +45,7 @@ Chi tiết cấu hình, nguồn dữ liệu và tiêu chí kiểm tra: [docs/dat
 
 ## places.db — tìm kiếm địa danh
 
-`data-pipeline/scripts/build-places-db.py` dựng `places.db` (SQLite FTS5) với chuẩn hóa tiếng Việt có dấu/không dấu và xếp hạng theo loại địa điểm. Workflow **Build places.db from Geofabrik snapshot (manual)** sinh places.db toàn quốc trong Actions và upload artifact `navi-map-places-db`. App chưa đọc places.db. Chi tiết: [docs/places-db.md](docs/places-db.md).
+`data-pipeline/scripts/build-places-db.py` dựng `places.db` (SQLite FTS5) với chuẩn hóa tiếng Việt có dấu/không dấu và xếp hạng theo loại địa điểm. Workflow **Build places.db from Geofabrik snapshot (manual)** đã sinh places.db toàn quốc: **22.471 địa danh, 3.117.056 bytes**, SHA-256 `9e239223666b89b45afdfcbeea086f6791ce4d25e96704ca6d0ee5c14e21e694` (artifact `navi-map-places-db`, run 47060429472). Tìm kiếm đã đúng: "ha noi" → Hà Nội, "bac ninh" → Bắc Ninh, "sai gon" → TP. Hồ Chí Minh/Sài Gòn, "da nang", "phu quoc", "đà lạt" đều có kết quả. Workflow **Publish places.db to Release data-latest** đưa file này vào Release để app tải. App chưa đọc places.db. Chi tiết: [docs/places-db.md](docs/places-db.md).
 
 ## Tài liệu dự án
 
