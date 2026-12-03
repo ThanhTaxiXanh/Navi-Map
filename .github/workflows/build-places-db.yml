@@ -1,0 +1,155 @@
+name: Build places.db from Geofabrik snapshot (manual)
+
+on:
+  workflow_dispatch:
+  # Kích hoạt một lần khi workflow này được thêm vào main; sau đó trả về manual-only.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-places-db.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: navi-map-build-places-db
+  cancel-in-progress: false
+
+env:
+  PBF_NAME: vietnam-261127.osm.pbf
+  PBF_URL: https://download.geofabrik.de/asia/vietnam/vietnam-261127.osm.pbf
+
+jobs:
+  build:
+    name: Build and validate places.db
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned Osmium tool
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes osmium-tool=1.16.0-1build1
+          osmium --version
+
+      - name: Validate scripts before downloading data
+        run: |
+          set -euo pipefail
+          python -m py_compile data-pipeline/scripts/build-places-db.py
+          python -m unittest discover -s data-pipeline/tests -p 'test_*.py' -v
+
+      - name: Download and verify Geofabrik snapshot
+        run: |
+          set -euo pipefail
+          mkdir -p build-places
+          cd build-places
+          curl --fail --location --retry 8 --retry-delay 10 --retry-max-time 1800 \
+            --connect-timeout 30 --retry-connrefused \
+            "$PBF_URL.md5" --output "$PBF_NAME.md5"
+          curl --fail --location --retry 8 --retry-delay 10 --retry-max-time 1800 \
+            --connect-timeout 30 --retry-connrefused \
+            "$PBF_URL" --output "$PBF_NAME"
+          md5sum --check "$PBF_NAME.md5" | tee pbf-md5-check.txt
+          sha256sum "$PBF_NAME" | tee pbf-sha256.txt
+          ls -l "$PBF_NAME"
+
+      - name: Filter place nodes
+        run: |
+          set -euo pipefail
+          cd build-places
+          osmium tags-filter "$PBF_NAME" n/place -o places-nodes.osm.pbf
+          osmium fileinfo -e places-nodes.osm.pbf | tee places-nodes-fileinfo.txt
+
+      - name: Build places.db
+        run: |
+          set -euo pipefail
+          cd build-places
+          osmium cat -f opl places-nodes.osm.pbf \
+            | python3 ../data-pipeline/scripts/build-places-db.py - places.db \
+                --source "Geofabrik Vietnam OSM snapshot 2026-11-27 (place nodes)"
+
+      - name: Validate places.db and run sample searches
+        run: |
+          set -euo pipefail
+          cd build-places
+          python3 - <<'PY'
+          import importlib.util
+          import json
+          import sqlite3
+          import sys
+          from pathlib import Path
+
+          spec = importlib.util.spec_from_file_location(
+              "build_places_db", "../data-pipeline/scripts/build-places-db.py"
+          )
+          module = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = module
+          spec.loader.exec_module(module)
+
+          db = sqlite3.connect("places.db")
+          integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+          if integrity != "ok":
+              raise SystemExit(f"SQLite integrity_check: {integrity}")
+          metadata = dict(db.execute("SELECT key, value FROM metadata"))
+          if metadata.get("schema_version") != "1":
+              raise SystemExit(f"schema_version khong hop le: {metadata.get('schema_version')}")
+          total = db.execute("SELECT COUNT(*) FROM places").fetchone()[0]
+          if total < 5000:
+              raise SystemExit(f"Qua it dia danh: {total}")
+          by_type = [
+              {"place_type": row[0], "count": row[1]}
+              for row in db.execute(
+                  "SELECT place_type, COUNT(*) AS c FROM places GROUP BY place_type ORDER BY c DESC"
+              )
+          ]
+          if not {item["place_type"] for item in by_type} & {"city", "town"}:
+              raise SystemExit("Thieu place=city/town")
+          samples = {}
+          for query in ["ha noi", "Hà Nội", "da nang", "bac ninh", "sai gon", "phu quoc", "đà lạt"]:
+              rows = [dict(row) for row in module.search(db, query, 5)]
+              samples[query] = rows
+              if not rows:
+                  raise SystemExit(f"Khong tim thay ket qua cho: {query}")
+          summary = {
+              "schema_version": metadata.get("schema_version"),
+              "source": metadata.get("source"),
+              "place_count": total,
+              "database_bytes": Path("places.db").stat().st_size,
+              "by_place_type": by_type,
+              "search_samples": samples,
+          }
+          Path("places-db-summary.json").write_text(
+              json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(
+              {"place_count": total, "database_bytes": summary["database_bytes"], "by_place_type": by_type[:10]},
+              ensure_ascii=False,
+          ))
+          PY
+          sha256sum places.db | tee places-db-sha256.txt
+
+      - name: Upload places.db and evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: navi-map-places-db
+          path: |
+            build-places/places.db
+            build-places/places-db-summary.json
+            build-places/places-db-sha256.txt
+            build-places/pbf-sha256.txt
+            build-places/pbf-md5-check.txt
+            build-places/places-nodes-fileinfo.txt
+          if-no-files-found: warn
+          retention-days: 7
