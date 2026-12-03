@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -297,6 +298,7 @@ class MainActivity : ComponentActivity() {
         var selectedPlace by remember { mutableStateOf<PlaceSuggestion?>(null) }
         val scope = rememberCoroutineScope()
         val context = LocalContext.current
+        val keyboard = LocalSoftwareKeyboardController.current
         val preferences = remember { getSharedPreferences(PREFS_NAME, MODE_PRIVATE) }
 
         LaunchedEffect(mapReference, useOffline, offlineFile) {
@@ -449,7 +451,7 @@ class MainActivity : ComponentActivity() {
                 Column(
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(12.dp)
+                        .padding(start = 12.dp, top = 56.dp)
                         .background(Color.White.copy(alpha = 0.95f))
                         .padding(8.dp)
                 ) {
@@ -458,7 +460,7 @@ class MainActivity : ComponentActivity() {
                         onValueChange = { searchQuery = it },
                         singleLine = true,
                         label = { Text("Tìm địa danh") },
-                        modifier = Modifier.width(220.dp)
+                        modifier = Modifier.width(240.dp)
                     )
                     if (!placesReady) {
                         Text(
@@ -475,6 +477,7 @@ class MainActivity : ComponentActivity() {
                                     selectedPlace = place
                                     searchQuery = place.displayName
                                     suggestions = emptyList()
+                                    keyboard?.hide()
                                     mapReference?.animateCamera(
                                         CameraUpdateFactory.newLatLngZoom(
                                             LatLng(place.lat, place.lon),
