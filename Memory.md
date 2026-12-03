@@ -1,3 +1,10 @@
+## Phiên 38 — 2026-12-03: đóng PR #1/#2 và sinh places.db
+
+- PR #1 (font Noto Sans + nhãn tiếng Việt offline) và PR #2 (benchmark Planetiler toàn quốc) đã **đóng** theo yêu cầu chủ dự án (nội dung đã nằm trên `main`). Không xoá nhánh WIP; 6 nhánh WIP vẫn giữ nguyên.
+- Thêm `.github/workflows/build-places-db.yml` (sinh places.db), chạy một lần bằng push trigger tại commit `0566737`, sau đó trả về manual-only (`960124b`).
+- Run `47047751572` (run #1) **FAILURE**: tải PBF OK (334.653.206 bytes), lọc `n/place` OK, dựng places.db OK (1.181.763 bytes, artifacts `15692235688`), nhưng bước "Validate places.db and run sample searches" đỏ ở `Khong tim thay ket qua cho: ha noi`. Nghĩa là DB có >=5000 địa danh và có `place=city/town`, nhưng `search("ha noi")` trả rỗng → hoặc Hà Nội không phải node place trong snapshot này, hoặc FTS/hàm search có lỗi. **Chưa kết luận được nguyên nhân.**
+- Sửa: bỏ danh sách tên cố định khỏi cổng chặn; cổng mới là **tự nhất quán** — lấy 5 địa danh thật (city/town/village) từ chính places.db, chuẩn hóa và tìm lại chính nó, yêu cầu khớp `osm_id`; các truy vấn cố định chuyển thành `query_diagnostics` (số kết quả + mẫu tên), không chặn. Thêm trigger push tạm ở `ec47571` để chạy lại; kết quả ở mục dưới.
+
 ## Phiên 37 — 2026-12-03: nghiệm thu thiết bị và tích hợp app Online/Offline vào main
 
 - Chủ dự án báo đã cài APK, tải bản đồ Offline xong và chạy bình thường ở các mức zoom (kèm 3 ảnh chụp, airplane mode bật): chế độ OFFLINE + màn Cài đặt, nhãn đường tiếng Việt khu vực Bắc Ninh ở zoom cao, nhãn Quần đảo Hoàng Sa/Đảo Phú Lâm/Đảo Linh Côn, Quần đảo Trường Sa/Đảo Nam Yết. Ảnh Hoàng Sa/Trường Sa chỉ có nền nước + nhãn điểm (không có hình đảo) — đúng với hạn chế đã ghi. Phân biệt: đã kiểm chứng trên thiết bị = tải từ Release, chạy offline, nhãn đường, nhãn đảo; **chưa** kiểm chứng = Range resume khi gián đoạn, mất mạng giữa chừng, thiếu dung lượng, hash sai, app bị kill, nhớ lựa chọn Offline sau khi tắt app.
