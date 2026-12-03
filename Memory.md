@@ -1,3 +1,14 @@
+## Phiên 33 — tinh gọn nhãn Hoàng Sa và Trường Sa (đang chạy, 2026-12-03)
+
+- Người dùng xác định ưu tiên sản phẩm: tập trung hiển thị hai quần đảo chính Hoàng Sa và Trường Sa; giữ nhãn Biển Đông; không cần hiển thị đầy đủ các đảo nhỏ/đá/bãi. Không mở rộng kiểm kê 64 candidates hay tiếp tục xác minh các đảo nhỏ trừ khi ảnh hưởng trực tiếp tới nhãn tổng quan.
+- Đối soát đầu phiên: main HEAD 63b974a8ba852380a479c7e60ea6c8dc21a9bf8f; đọc SKILL.md, Memory.md, HandoverDocument.md theo thứ tự; kiểm tra 15 commits, 6 WIP branches, 10 Actions runs và PR #1/#2 (OPEN). Mở Handover phiên 33 commit 3070fd52b7aeb1550e7cca77676d80dc3f257bcc.
+- WIP app giữ riêng: `wip/2026-12-01-sea-island-labels`. Đã sửa `MainActivity.kt` commit bca25609fbd461a0b7b125ede2cf080fae0aa2f6: chỉ giữ ba overlay point labels `Biển Đông`, `Quần đảo Hoàng Sa`, `Quần đảo Trường Sa`; rút gọn tên bỏ hậu tố “(Việt Nam)”; bỏ layer tổng quát `island-labels` để không làm rối bởi nhãn đảo nhỏ; tăng cỡ chữ hai nhãn quần đảo. Giữ water_name có name:vi.
+- Cập nhật `docs/sea-island-labels.md` commit 9763f7713c8de807ed7a0053f725c13763cd6b53: mục tiêu ba nhãn tổng quan; không đặt mục tiêu kiểm kê/hiển thị đầy đủ đảo nhỏ/đá/bãi; điểm neo không phải ranh giới.
+- Sửa `.github/workflows/android-national-mbtiles-test.yml`: checkout theo `github.ref` thay vì hardcode nhánh offline-glyphs; thêm bước parse JSON style nhúng và kiểm tra đúng ba nhãn, không có layer island-labels. Workflow đã kích hoạt one-shot push trên nhánh WIP ở commit f32bb0a3e978d63b678d5354d931975440d8f194 rồi khôi phục manual-only ở commit 12d9e45a08da7ea372f58a3b83e29f35b1316d22.
+- Preflight trực tiếp style JSON PASS: đúng 3 nhãn; layer IDs gồm sea-name và overlay; không còn generic island-labels. Regex parse Kotlin raw string đã kiểm chứng bằng parse JSON.
+- Android national MBTiles build run 47008012479, job 143918219483, checkout head f32bb0a3e978d63b678d5354d931975440d8f194; hiện IN_PROGRESS. Job đã setup; đang checkout, các bước sau chưa chạy. Chưa có artifact/build PASS. Workflow hiện trên WIP đã trở lại workflow_dispatch-only; xác minh sau.
+- Không thay đổi main app, không merge WIP, không publish/deploy. Nếu build PASS, kiểm tra artifact APK và evidence; cập nhật Handover/Memory. Người dùng có thể cần cài APK mới để xác nhận trực quan ba nhãn trên Android và airplane mode; CI không thay thế device test.
+
 ## Kết quả phiên 32 — geometry audit và review địa danh (2026-12-03)
 
 - Main đầu phiên fcd4889040f8223e2f7dd4f8b98cefefc6f69686; Handover mở phiên 32 commit 1dbf7b751740c188e7f042846cc5ad4f46c94d37. Đã đọc SKILL.md, Memory.md, HandoverDocument.md; đối soát 15 commit, 6 nhánh WIP, 10 Actions runs và PR #1/#2. PR #1/#2 vẫn OPEN; không thay đổi WIP khác.
