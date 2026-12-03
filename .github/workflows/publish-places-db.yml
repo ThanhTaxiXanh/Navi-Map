@@ -2,6 +2,11 @@ name: Publish places.db to Release data-latest
 
 on:
   workflow_dispatch:
+  # Một lần: chạy lại để bổ sung places-manifest.json, sau đó manual-only.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-places-db.yml"
 
 permissions:
   contents: write
@@ -82,6 +87,46 @@ jobs:
           PY
           sha256sum publish/places.db | tee publish/places.db.sha256
 
+      - name: Write places manifest
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import sqlite3
+          from pathlib import Path
+
+          db = sqlite3.connect("publish/places.db")
+          metadata = dict(db.execute("SELECT key, value FROM metadata"))
+          total = db.execute("SELECT COUNT(*) FROM places").fetchone()[0]
+          sha256 = Path("publish/places.db.sha256").read_text(encoding="utf-8").split()[0]
+          manifest = {
+              "schema_version": int(metadata["schema_version"]),
+              "package_id": "navi-map-places",
+              "file": "places.db",
+              "size_bytes": Path("publish/places.db").stat().st_size,
+              "sha256": sha256,
+              "place_count": total,
+              "source": metadata.get("source"),
+              "created_at": metadata.get("created_at"),
+              "normalization": metadata.get("normalization"),
+              "tokenizer": metadata.get("tokenizer"),
+              "download_url": (
+                  "https://github.com/"
+                  + os.environ["GITHUB_REPOSITORY"]
+                  + "/releases/download/data-latest/places.db"
+              ),
+              "license": "ODbL 1.0",
+              "attribution": "© OpenStreetMap contributors",
+          }
+          if manifest["size_bytes"] != 0 and total <= 0:
+              raise SystemExit("place_count khong hop le")
+          Path("publish/places-manifest.json").write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(manifest, ensure_ascii=False))
+          PY
+
       - name: Upload places.db to Release data-latest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -90,6 +135,7 @@ jobs:
           gh release view data-latest --repo "${GITHUB_REPOSITORY}" >/dev/null
           gh release upload data-latest \
             publish/places.db \
+            publish/places-manifest.json \
             publish/places-db-summary.json \
             publish/places.db.sha256 \
             --repo "${GITHUB_REPOSITORY}" --clobber
