@@ -6,6 +6,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "data-pipeline/**"
       - ".github/workflows/build-places-db.yml"
 
 permissions:
