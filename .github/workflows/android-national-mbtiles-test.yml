@@ -23,7 +23,7 @@ jobs:
       - name: Checkout Vietnamese-label test branch
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: wip/2026-11-30-offline-glyphs
+          ref: ${{ github.ref }}
           persist-credentials: false
 
       - name: Download validated national MBTiles artifact
@@ -63,6 +63,32 @@ jobs:
           test "$(git hash-object "$FONT_DIR/NotoSans-Regular.ttf")" = "ebd7703f6906b4810dac8112f9188adfb0427495"
           test "$(git hash-object "$FONT_DIR/OFL-1.1.txt")" = "d952d62c065f3f35fb83a173496e90b21525aef3"
           sha256sum "$FONT_DIR/NotoSans-Regular.ttf" | tee benchmark-logs-noto-font-sha256.txt
+
+      - name: Validate focused sea and archipelago labels
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          source = Path("android/app/src/main/java/vn/navimap/app/MainActivity.kt").read_text(encoding="utf-8")
+          match = re.search(r'return\\s+"""(.*?)"""\\.trimIndent\\(\\)', source, re.DOTALL)
+          if not match:
+              raise SystemExit("Cannot locate embedded offline MapLibre style")
+          style_text = match.group(1).replace("$tileUri", "mbtiles://validation")
+          style = json.loads(style_text)
+          expected = {"Biển Đông", "Quần đảo Hoàng Sa", "Quần đảo Trường Sa"}
+          features = style["sources"]["vn-sea-island-labels"]["data"]["features"]
+          actual = {feature["properties"]["name:vi"] for feature in features}
+          if actual != expected or len(features) != 3:
+              raise SystemExit(f"Unexpected overlay labels: {sorted(actual)}")
+          layer_ids = {layer["id"] for layer in style["layers"]}
+          if "island-labels" in layer_ids:
+              raise SystemExit("Generic small-island label layer must remain disabled")
+          if not {"water-name-labels-vi", "vn-sea-island-overlay-labels"}.issubset(layer_ids):
+              raise SystemExit("Required Vietnamese sea/archipelago label layers are missing")
+          print("PASS: Biển Đông + Hoàng Sa + Trường Sa only; generic small-island labels disabled")
+          PY
 
       - name: Set up Java
         uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
