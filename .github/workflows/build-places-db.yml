@@ -2,11 +2,6 @@ name: Build places.db from Geofabrik snapshot (manual)
 
 on:
   workflow_dispatch:
-  # Kích hoạt một lần khi workflow này được thêm vào main; sau đó trả về manual-only.
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/build-places-db.yml"
 
 permissions:
   contents: read
