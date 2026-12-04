@@ -955,16 +955,22 @@ private const val OFFLINE_STYLE_JSON = """
     {"id":"water","type":"fill","source":"local","source-layer":"water","paint":{"fill-color":"#a9d4e8"}},
     {"id":"waterway","type":"line","source":"local","source-layer":"waterway","paint":{"line-color":"#69a9cf","line-width":1.2}},
     {"id":"transportation","type":"line","source":"local","source-layer":"transportation","paint":{"line-color":"#8b8175","line-width":1.1}},
+    {"id":"boundary","type":"line","source":"local","source-layer":"boundary",
+      "paint":{"line-color":"#b09fbf","line-width":["interpolate",["linear"],["zoom"],3,0.6,8,1.2],"line-dasharray":[3,2]}},
+    {"id":"park-fill","type":"fill","source":"local","source-layer":"park",
+      "paint":{"fill-color":"#d3e6c4","fill-opacity":0.55}},
+    {"id":"building-fill","type":"fill","source":"local","source-layer":"building","minzoom":14,
+      "paint":{"fill-color":"#e3dccd","fill-opacity":0.6}},
     {
-      "id":"place-labels","type":"symbol","source":"local","source-layer":"place","minzoom":5,
-      "filter":["match",["get","class"],["city","town","village","hamlet","suburb","neighbourhood"],true,false],
-      "layout":{"text-field":["coalesce",["get","name:vi"],["get","name"],["get","name:latin"]],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],5,10,9,13,14,15],"text-max-width":9,"text-anchor":"center","text-allow-overlap":false},
+      "id":"place-labels","type":"symbol","source":"local","source-layer":"place","minzoom":3,
+      "filter":["match",["get","class"],["country","state","province","region","city","town","village","hamlet","suburb","quarter","neighbourhood"],true,false],
+      "layout":{"text-field":["coalesce",["get","name:vi"],["get","name"],["get","name:latin"]],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],3,11,6,12,10,13,14,15],"text-max-width":9,"text-anchor":"center","text-allow-overlap":false},
       "paint":{"text-color":"#34495e","text-halo-color":"#ffffff","text-halo-width":1.2}
     },
     {
       "id":"water-name-labels-vi","type":"symbol","source":"local","source-layer":"water_name","minzoom":5,
-      "filter":["has","name:vi"],
-      "layout":{"text-field":["get","name:vi"],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],5,10,9,13,14,15],"text-max-width":10,"text-allow-overlap":false},
+      "filter":["any",["has","name:vi"],["has","name"]],
+      "layout":{"text-field":["coalesce",["get","name:vi"],["get","name"]],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],5,10,9,13,14,15],"text-max-width":10,"text-allow-overlap":false},
       "paint":{"text-color":"#52758a","text-halo-color":"#ffffff","text-halo-width":1.3}
     },
     {
@@ -989,6 +995,12 @@ private const val OFFLINE_STYLE_JSON = """
       "id":"vn-selected-place-label","type":"symbol","source":"vn-selected-place",
       "layout":{"text-field":["get","name:vi"],"text-font":["Noto Sans Regular"],"text-size":13,"text-offset":[0,1.6],"text-allow-overlap":true,"text-ignore-placement":true},
       "paint":{"text-color":"#8b2f27","text-halo-color":"#ffffff","text-halo-width":1.6}
+    },
+    {
+      "id":"poi-labels","type":"symbol","source":"local","source-layer":"poi","minzoom":14,
+      "filter":["all",["any",["has","name"],["has","name:vi"]],["match",["get","class"],["shop","restaurant","hospital","school","university","airport","railway","bus","town_hall","park","museum","attraction","lodging","grocery","fuel","place_of_worship","college"],true,false]],
+      "layout":{"text-field":["coalesce",["get","name:vi"],["get","name"]],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],14,10,16,12],"text-max-width":8,"text-anchor":"top","text-offset":[0,0.6],"text-allow-overlap":false},
+      "paint":{"text-color":"#5d4a3f","text-halo-color":"#ffffff","text-halo-width":1.1}
     },
     {
       "id":"road-labels","type":"symbol","source":"local","source-layer":"transportation_name","minzoom":10,

@@ -30,6 +30,7 @@ Nguồn: Geofabrik Vietnam / OpenStreetMap snapshot 2026-11-27; 482.712 tiles, z
 ## Nhãn đường và đảo
 
 - Offline style vẽ `transportation_name` từ zoom 10 đến 14, ưu tiên `name:vi`, rồi `name`, `name:latin`, `ref`.
+- Bổ sung lớp cho bản đồ Offline đỡ trống (phiên 42): `boundary` (viền ranh giới, z3+), `park-fill`, `building-fill` (z14+), nhãn `place` từ z3 gồm cả `country`/`state`/`province`/`region` (trước đây lọc bỏ nên zoom xa không có nhãn nào), tên `water_name` ưu tiên `name:vi` rồi `name`, và nhãn `poi` (z14+, các loại chính: shop, restaurant, hospital, school, airport, park, museum, fuel…). Style Offline vẫn gọn hơn style Online của OpenFreeMap (không có đủ lớp như housenumber, aeroway, mountain_peak).
 - Ba nhãn tổng quan: Biển Đông, Quần đảo Hoàng Sa, Quần đảo Trường Sa. Sáu điểm nhãn đảo chính:
 
 | Quần đảo | Nhãn | Kinh độ, vĩ độ |
