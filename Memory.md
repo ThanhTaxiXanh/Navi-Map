@@ -1,3 +1,11 @@
+## Phiên 42 — 2026-12-03: làm giàu style bản đồ Offline
+
+- Chủ dự án báo: tìm địa danh đã hết lỗi, có gợi ý (xác nhận bản sửa phiên 41), nhưng **bản đồ Offline không hiện nhãn nào và thiếu rất nhiều**.
+- Kiểm MBTiles `manifest.json` của Release `data-latest`: đủ 16 lớp (`place`, `poi`, `boundary`, `building`, `park`, `water_name`, `transportation_name`…), z0–14, 482.712 tiles, bounds/hash như cũ → **dữ liệu không đổi**. So `git diff f53985f..HEAD` cho `MainActivity.kt`: style Offline không bị sửa ngoài việc thêm lớp ghim → lỗi là **style Offline quá sơ lược** (chỉ background/landcover/landuse/water/waterway/transportation + 1 lớp nhãn `place` lọc mất `country`/`state`/`province` nên zoom xa không có nhãn nào), không phải lỗi tải dữ liệu.
+- Sửa (`84af64c`): `place-labels` minzoom 3 + thêm class `country/state/province/region`, cỡ chữ theo zoom; thêm `boundary` (viền ranh giới), `park-fill`, `building-fill` (z14+), `poi-labels` (z14+, loại chính), `water_name` ưu tiên `name:vi` rồi `name`. Ghi vào `docs/offline-download-and-island-labels.md`.
+- **Chưa xác nhận trên máy**: các lớp mới (boundary/park/building/poi) hiển thị đúng, nhãn `place` ở zoom xa (z3–6) có hiện, và độ dày đặc có vừa mắt không. Style Offline mới vẫn gọn hơn Online của OpenFreeMap (thiếu housenumber, aeroway, mountain_peak, poi phụ).
+
+
 ## Phiên 41 — 2026-12-03: sửa lỗi không hiện gợi ý tìm địa danh
 
 - Chủ dự án báo (kèm 3 ảnh): đã cài APK và tải places.db (Cài đặt hiện "Đã có places.db … (22471 địa danh)"), nhưng gõ "ha noi"/"bac ninh" **không hiện gợi ý**.
